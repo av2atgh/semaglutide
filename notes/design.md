@@ -48,6 +48,12 @@ fingerprint:
 | A2 | 13–20 | 445 Å² | 10 | upper TMD / ECL walls |
 | A3 | 21–36 | 755 Å² | 18 | ECD groove; affinity, not activation |
 
+Seven residues are shared between subsite A1 and the orforglipron pocket
+(Leu141, Leu144, Tyr145, Tyr148, Met233, Leu384, Leu388), so the two assays are
+not independent: the non-peptide pocket abuts the upper rim of the deep peptide
+subsite. A compound that scores in both is the most interesting outcome, and
+also the one most likely to be an artefact of the shared hydrophobic wall.
+
 A1 and A2 are each the size of one drug-like molecule. A1 is the target of
 choice for an agonist mimic; A3 would, at best, give a competitive blocker of
 peptide binding. This is the honest reformulation of the first task: *find a
@@ -131,6 +137,9 @@ be tested*, mostly secretion assays with no evidence of receptor binding.
 - 6XOX is 3.1 Å: side-chain positions in the reference fingerprint carry real
   uncertainty, which is why 6X1A (2.5 Å) is kept as an independent reference for
   the same pocket and hits are required to behave in both.
+- Ligand typing fails silently for a few chemotypes: BETP (a sulfoximine-like
+  S(+)(O-) group) produces no pose at all, so the control set reports 86 of 87
+  dockable. Such failures are printed, never scored as zeros.
 - Natural products are enriched in aggregators, redox-cyclers and
   pan-assay-interference scaffolds; glycosides and saponins that score well will
   usually be unable to reach a TMD pocket in vivo. Permeability and
@@ -138,6 +147,6 @@ be tested*, mostly secretion assays with no evidence of receptor binding.
 
 ## 8. Next steps
 
-1. Orforglipron self-dock control, then decoy calibration on both sites.
+1. Decoy calibration on both sites (needs a library pool downloaded).
 2. Full COCONUT/LOTUS screen on the orforglipron pocket (assay B) and on A1.
 3. Selectivity counter-screen, then shortlist with taxonomic provenance.

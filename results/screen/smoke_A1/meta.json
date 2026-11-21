@@ -1,0 +1,46 @@
+{
+ "target": "7KI0",
+ "subsite": "A1",
+ "tag": "smoke_A1",
+ "n_docked": 5,
+ "n_pass": 3,
+ "box": {
+  "center": [
+   112.68,
+   122.48,
+   151.67
+  ],
+  "size": [
+   23.47,
+   15.87,
+   20.54
+  ]
+ },
+ "hotspots": [
+  "R:Trp306|aromatic",
+  "R:Trp306|hydrophobic",
+  "R:Val237|hydrophobic",
+  "R:Leu141|hydrophobic",
+  "R:Arg190|hydrophobic",
+  "R:Arg190|ionic",
+  "R:Arg190|polar",
+  "R:Tyr148|aromatic",
+  "R:Tyr148|hydrophobic",
+  "R:Leu388|hydrophobic",
+  "R:Gln234|hydrophobic",
+  "R:Gln234|polar",
+  "R:Asp372|hydrophobic",
+  "R:Asp372|polar"
+ ],
+ "composite_weights": {
+  "dG": 1.0,
+  "rec": 1.0,
+  "hot": 1.0,
+  "shape": 0.5,
+  "pharm": 0.5
+ },
+ "library": "data/ligands/controls.csv",
+ "seed": 42,
+ "exhaustiveness": 4,
+ "num_modes": 3
+}
