@@ -21,23 +21,32 @@ set -u
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 PY=${PY:-python3}
-# This is a shared 10-core machine, so the run stays a minority tenant: 2
-# workers x 2 smina threads = 4 of 10 cores, at nice 15, and every stage waits
-# for the 1-minute load average to fall below LOAD_MAX before it starts.
+# This machine is an M2 Pro: 6 performance + 4 efficiency cores. Measured
+# throughput (scripts/16_bench_workers.py, exhaustiveness 8):
+#
+#   1 worker x 2 threads, nice   3.04 lig/min   silent
+#   2 workers x 2 threads, nice  6.08 lig/min   silent   <- the setting
+#   3 workers x 2 threads        8.10 lig/min   audible
+#   4 workers x 2 threads        9.15 lig/min   fan at full
+#
+# Two workers scale perfectly and nice costs nothing at that width, because
+# `nice` on Apple silicon means background QoS, i.e. the efficiency cores. Past
+# two workers the gain per degree of heat collapses, so the run stays at two,
+# and every stage waits for the load average to fall below LOAD_MAX first.
 SHARDS=${SHARDS:-2}
 CPU=${CPU:-2}
 NICE=${NICE:-"nice -n 15"}
-LOAD_MAX=${LOAD_MAX:-5.0}
+LOAD_MAX=${LOAD_MAX:-6.0}
 LOAD_WAIT=${LOAD_WAIT:-60}
 LOAD_TRIES=${LOAD_TRIES:-120}
-EXH=${EXH:-8}
+EXH=${EXH:-16}
 LOGS=$ROOT/results/logs
 mkdir -p "$LOGS"
 
 TIER1_KEEP=${TIER1_KEEP:-8000}
 TIER2_KEEP_B=${TIER2_KEEP_B:-1200}
-STRAT_N=${STRAT_N:-10000}
-TIER2_KEEP_A1=${TIER2_KEEP_A1:-900}
+STRAT_N=${STRAT_N:-20000}
+TIER2_KEEP_A1=${TIER2_KEEP_A1:-1200}
 POOL_LIMIT=${POOL_LIMIT:-150000}
 TOP_CONFIRM=${TOP_CONFIRM:-25}
 

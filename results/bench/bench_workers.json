@@ -1,0 +1,47 @@
+[
+ {
+  "step": "1x2n",
+  "workers": 1,
+  "cpu": 2,
+  "nice": true,
+  "wall_s": 39.48803210258484,
+  "ligands_per_min": 3.0388954224980216,
+  "load_after": "2.50"
+ },
+ {
+  "step": "2x2n",
+  "workers": 2,
+  "cpu": 2,
+  "nice": true,
+  "wall_s": 39.45708107948303,
+  "ligands_per_min": 6.08255840102667,
+  "load_after": "4.27"
+ },
+ {
+  "step": "2x2",
+  "workers": 2,
+  "cpu": 2,
+  "nice": false,
+  "wall_s": 39.49876809120178,
+  "ligands_per_min": 6.076138867061507,
+  "load_after": "4.62"
+ },
+ {
+  "step": "3x2",
+  "workers": 3,
+  "cpu": 2,
+  "nice": false,
+  "wall_s": 44.441417932510376,
+  "ligands_per_min": 8.100551619363342,
+  "load_after": "6.04"
+ },
+ {
+  "step": "4x2",
+  "workers": 4,
+  "cpu": 2,
+  "nice": false,
+  "wall_s": 52.456547021865845,
+  "ligands_per_min": 9.150430732696114,
+  "load_after": "8.13"
+ }
+]
