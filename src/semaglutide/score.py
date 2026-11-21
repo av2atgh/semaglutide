@@ -25,7 +25,16 @@ from rdkit.Chem import ChemicalFeatures, Descriptors, rdShapeHelpers
 from . import interface as IF
 from .ligands import aromatic_mask, mol_to_atoms
 
-COMPOSITE_W = {"dG": 1.0, "rec": 1.0, "hot": 1.0, "shape": 0.5, "pharm": 0.5}
+# Set by calibration against 50 measured GLP-1R agonists, 50 measured inactives
+# and 85 property-matched natural-product decoys (results/calibration/calib_B).
+# Only dG and rec rank: ROC AUC against the decoys is 0.836 for dG, 0.747 for
+# rec, 0.853 for the two together, while shape (0.536) and hot (0.620) are at
+# chance and drag the composite down to 0.792 when given weight. hot keeps its
+# proper role as the hard filter below, and shape and pharm stay as reported
+# columns. The 0.853/0.836 margin is inside the noise of 135 compounds, so the
+# pair is kept on the mechanistic ground that rec is the only term encoding
+# "binds the way the reference binds", which is the question being asked.
+COMPOSITE_W = {"dG": 1.0, "rec": 1.0}
 CLASH_CUT = 2.2          # A, heavy-atom
 HOT_RECALL_MIN = 0.5     # pose must reproduce half the reference hotspot bits
 

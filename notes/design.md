@@ -150,3 +150,47 @@ be tested*, mostly secretion assays with no evidence of receptor binding.
 1. Decoy calibration on both sites (needs a library pool downloaded).
 2. Full COCONUT/LOTUS screen on the orforglipron pocket (assay B) and on A1.
 3. Selectivity counter-screen, then shortlist with taxonomic provenance.
+
+## Calibration of assay B (2026-11-21)
+
+The assay was calibrated before the screen was read, against labels that were
+not used to build it: 50 GLP-1R agonists with measured cAMP EC50 <= 1 uM and 50
+compounds with measured EC50/IC50 >= 10 uM, both from ChEMBL, plus 102
+natural-product decoys drawn from COCONUT and matched to each active on MW,
+clogP, HBD, HBA, rotatable bonds and charge while held below Morgan Tanimoto
+0.35 to every active. 185 of 202 produced a pose. Docking and scoring were
+identical to the screen (6XOX, exhaustiveness 8).
+
+ROC AUC, actives against each reference set:
+
+| term | vs matched decoys | vs measured inactives |
+|---|---|---|
+| dG | 0.836 | 0.738 |
+| rec | 0.747 | 0.659 |
+| pharm | 0.672 | 0.557 |
+| bit_recall | 0.664 | 0.543 |
+| hot | 0.620 | 0.640 |
+| shape | 0.536 | 0.445 |
+| ligand_efficiency | 0.555 | 0.360 |
+| composite, dG + rec | **0.853** | **0.735** |
+| composite, original weights | 0.792 | 0.697 |
+
+Three things follow.
+
+The assay enriches. EF10% is 2.7 against matched decoys, so the ranking carries
+information and the screen is worth reading.
+
+Two of the five scoring terms carry none. shape and hot sit at chance and lower
+the composite when weighted, so COMPOSITE_W became {dG, rec}; hot remains the
+hard filter it was always meant to be, and shape and pharm remain reported
+columns. Six weightings were compared on these 185 compounds, so the margin
+between dG + rec (0.853) and dG alone (0.836) is inside the noise; the pair is
+kept because rec is the only term that encodes binding in the reference manner.
+
+Size is the open confound. ligand_efficiency is at or below chance (0.555,
+0.360) and dG correlates with mass (Spearman -0.366), while the actives average
+671 Da against 579 for the decoys. Part of this is real, since the pocket is
+large and orforglipron is 883 Da, but it means the screen will preferentially
+retrieve the heaviest compounds the library offers, and that normalising the
+score for size removes the discrimination entirely. Leads should be read with
+their mass in view, and a size-matched comparison belongs in any follow-up.

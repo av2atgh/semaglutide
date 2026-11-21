@@ -1,0 +1,54 @@
+{
+ "shards": [
+  "results/calibration/calib_B_0-of-2",
+  "results/calibration/calib_B_1-of-2"
+ ],
+ "n_compounds": 185,
+ "n_pass": 184,
+ "meta": {
+  "target": "6XOX",
+  "subsite": null,
+  "tag": "calib_B_0-of-2",
+  "n_docked": 96,
+  "n_pass": 95,
+  "box": {
+   "center": [
+    152.46,
+    143.94,
+    119.46
+   ],
+   "size": [
+    19.98,
+    24.22,
+    21.52
+   ]
+  },
+  "hotspots": [
+   "R:Tyr145|aromatic",
+   "R:Tyr145|hydrophobic",
+   "R:Lys197|hydrophobic",
+   "R:Lys197|ionic",
+   "R:Lys197|polar",
+   "R:Trp33|aromatic",
+   "R:Trp33|hydrophobic",
+   "R:Leu201|hydrophobic",
+   "R:Leu141|hydrophobic",
+   "R:Phe230|aromatic",
+   "R:Phe230|hydrophobic",
+   "R:Glu138|hydrophobic",
+   "R:Glu138|ionic",
+   "R:Pro137|hydrophobic"
+  ],
+  "composite_weights": {
+   "dG": 1.0,
+   "rec": 1.0,
+   "hot": 1.0,
+   "shape": 0.5,
+   "pharm": 0.5
+  },
+  "labelled": "data/ligands/chembl_glp1r.csv",
+  "pool": "data/libraries/coconut_screen.csv",
+  "n_active": 25,
+  "n_inactive": 71
+ }
+}

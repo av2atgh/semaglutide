@@ -21,6 +21,9 @@ set -u
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 PY=${PY:-python3}
+# stdout to a log file is block-buffered, which hides every progress line
+# until a stage ends; unattended runs are only watchable if they flush.
+export PYTHONUNBUFFERED=1
 # This machine is an M2 Pro: 6 performance + 4 efficiency cores. Measured
 # throughput (scripts/16_bench_workers.py, exhaustiveness 8):
 #
@@ -33,13 +36,21 @@ PY=${PY:-python3}
 # `nice` on Apple silicon means background QoS, i.e. the efficiency cores. Past
 # two workers the gain per degree of heat collapses, so the run stays at two,
 # and every stage waits for the load average to fall below LOAD_MAX first.
+#
+# Those rates were measured on 400-560 Da controls and do not transfer: the
+# ChEMBL actives reach 900 Da and 14 rotatable bonds, and at exhaustiveness 16
+# they cost ~4 min each, 12x the benchmark. Docking time grows with the search
+# space, not with the compound count, so exhaustiveness stays at 8 (the value
+# the self-docking validation was done at, 1.9-2.1 A) and the calibration draws
+# 3 decoys per active rather than 10. Both are chosen so the calibration AUC
+# lands in hours and the screens still fit the window.
 SHARDS=${SHARDS:-2}
 CPU=${CPU:-2}
 NICE=${NICE:-"nice -n 15"}
 LOAD_MAX=${LOAD_MAX:-6.0}
 LOAD_WAIT=${LOAD_WAIT:-60}
 LOAD_TRIES=${LOAD_TRIES:-120}
-EXH=${EXH:-16}
+EXH=${EXH:-8}
 LOGS=$ROOT/results/logs
 mkdir -p "$LOGS"
 
@@ -48,6 +59,7 @@ TIER2_KEEP_B=${TIER2_KEEP_B:-1200}
 STRAT_N=${STRAT_N:-20000}
 TIER2_KEEP_A1=${TIER2_KEEP_A1:-1200}
 POOL_LIMIT=${POOL_LIMIT:-150000}
+N_PER_ACTIVE=${N_PER_ACTIVE:-3}
 TOP_CONFIRM=${TOP_CONFIRM:-25}
 
 say() { echo "[$(date '+%F %T')] $*"; }
@@ -89,6 +101,10 @@ parallel_shards() {  # parallel_shards <logprefix> <cmd template with {S}>
   wait_for_load
   local pids=()
   for i in $(seq 0 $((SHARDS-1))); do
+    # shards build the same reference files in the same directory, so a
+    # simultaneous start lets one read the other's half-written PDB; stagger
+    # them past that setup instead of relying on the retry
+    [ "$i" -gt 0 ] && sleep 20
     local cmd=()
     for arg in "$@"; do cmd+=("${arg//\{S\}/$i/$SHARDS}"); done
     ( run "${name}_$i" "${cmd[@]}" ) &
@@ -131,7 +147,7 @@ stage_calib_B() {
   [ -f results/calibration/calib_B/scores.csv ] && { say "skip calib_B"; return; }
   parallel_shards calib_B $PY -I scripts/05_calibrate.py --target 6XOX \
     --labelled data/ligands/chembl_glp1r.csv --pool data/libraries/coconut_screen.csv \
-    --n-active 50 --n-inactive 50 --n-per-active 10 --tag calib_B \
+    --n-active 50 --n-inactive 50 --n-per-active "$N_PER_ACTIVE" --tag calib_B \
     --pool-limit "$POOL_LIMIT" \
     --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
   run calib_B_merge $PY -I scripts/15_merge.py \
