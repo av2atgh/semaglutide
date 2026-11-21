@@ -1,0 +1,111 @@
+{
+ "pdb": "6XOX",
+ "name": "GLP-1R / LY3502970 (orforglipron) / Gs (cryo-EM)",
+ "ligand": "V6G",
+ "box": {
+  "center": [
+   152.46,
+   143.94,
+   119.46
+  ],
+  "size": [
+   19.98,
+   24.22,
+   21.52
+  ]
+ },
+ "n_reference_contacts": 23,
+ "hotspot_bits": [
+  "R:Tyr145|aromatic",
+  "R:Tyr145|hydrophobic",
+  "R:Lys197|hydrophobic",
+  "R:Lys197|ionic",
+  "R:Lys197|polar",
+  "R:Trp33|aromatic",
+  "R:Trp33|hydrophobic",
+  "R:Leu201|hydrophobic",
+  "R:Leu141|hydrophobic",
+  "R:Phe230|aromatic",
+  "R:Phe230|hydrophobic",
+  "R:Glu138|hydrophobic",
+  "R:Glu138|ionic",
+  "R:Pro137|hydrophobic"
+ ],
+ "crystal_pose_affinity": -14.16654,
+ "n_poses": 4,
+ "top_pose": {
+  "dG": -14.49363,
+  "rec": 0.7637540453074434,
+  "bit_recall": 0.9,
+  "hot": 0.8571428571428571,
+  "n_contact_res": 24,
+  "clashes": 0,
+  "shape": 0.6482077460881146,
+  "pharm": 0.84375,
+  "ligand_efficiency": -0.22297892307692307,
+  "dG_rel_ref": -0.3270900000000001,
+  "pose": 0,
+  "rmsd": 2.116315906184433
+ },
+ "best_rmsd": 1.2330455370591693,
+ "poses": [
+  {
+   "dG": -14.49363,
+   "rec": 0.7637540453074434,
+   "bit_recall": 0.9,
+   "hot": 0.8571428571428571,
+   "n_contact_res": 24,
+   "clashes": 0,
+   "shape": 0.6482077460881146,
+   "pharm": 0.84375,
+   "ligand_efficiency": -0.22297892307692307,
+   "dG_rel_ref": -0.3270900000000001,
+   "pose": 0,
+   "rmsd": 2.116315906184433
+  },
+  {
+   "dG": -14.26731,
+   "rec": 0.8576051779935275,
+   "bit_recall": 0.9333333333333333,
+   "hot": 0.9285714285714286,
+   "n_contact_res": 21,
+   "clashes": 0,
+   "shape": 0.6699971933763682,
+   "pharm": 0.96875,
+   "ligand_efficiency": -0.21949707692307693,
+   "dG_rel_ref": -0.10077000000000069,
+   "pose": 1,
+   "rmsd": 1.2330455370591693
+  },
+  {
+   "dG": -12.42551,
+   "rec": 0.6731391585760518,
+   "bit_recall": 0.7666666666666667,
+   "hot": 0.7857142857142857,
+   "n_contact_res": 23,
+   "clashes": 0,
+   "shape": 0.4663283905611114,
+   "pharm": 0.75,
+   "ligand_efficiency": -0.19116169230769228,
+   "dG_rel_ref": 1.7410300000000003,
+   "pose": 2,
+   "rmsd": 2.700566876473846
+  },
+  {
+   "dG": -12.31324,
+   "rec": 0.6051779935275081,
+   "bit_recall": 0.7333333333333333,
+   "hot": 0.8571428571428571,
+   "n_contact_res": 21,
+   "clashes": 0,
+   "shape": 0.3791423001949318,
+   "pharm": 0.625,
+   "ligand_efficiency": -0.18943446153846155,
+   "dG_rel_ref": 1.853299999999999,
+   "pose": 3,
+   "rmsd": 3.140966318066904
+  }
+ ],
+ "pass_rmsd_2A": false,
+ "pass_hotspot": true
+}

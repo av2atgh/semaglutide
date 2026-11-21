@@ -1,0 +1,140 @@
+{
+ "pdb": "6X1A",
+ "name": "GLP-1R / PF-06882961 (danuglipron) (cryo-EM)",
+ "ligand": "UK4",
+ "box": {
+  "center": [
+   131.35,
+   116.78,
+   155.04
+  ],
+  "size": [
+   23.86,
+   16.41,
+   21.1
+  ]
+ },
+ "n_reference_contacts": 22,
+ "hotspot_bits": [
+  "R:Trp33|aromatic",
+  "R:Trp33|hydrophobic",
+  "R:Trp203|aromatic",
+  "R:Trp203|hydrophobic",
+  "R:Phe381|aromatic",
+  "R:Phe381|hydrophobic",
+  "R:Phe230|aromatic",
+  "R:Phe230|hydrophobic",
+  "R:Leu217|hydrophobic",
+  "R:Leu32|hydrophobic",
+  "R:Arg380|hydrophobic",
+  "R:Arg380|ionic",
+  "R:Arg380|polar",
+  "R:Lys197|hydrophobic",
+  "R:Lys197|polar"
+ ],
+ "crystal_pose_affinity": -12.74992,
+ "n_poses": 6,
+ "top_pose": {
+  "dG": -13.11643,
+  "rec": 0.7751322751322751,
+  "bit_recall": 0.7666666666666667,
+  "hot": 0.8666666666666667,
+  "n_contact_res": 18,
+  "clashes": 0,
+  "shape": 0.5550664384119997,
+  "pharm": 0.9090909090909091,
+  "ligand_efficiency": -0.31991292682926825,
+  "dG_rel_ref": -0.3665099999999999,
+  "pose": 0,
+  "rmsd": 1.9401258138106983
+ },
+ "best_rmsd": 0.9726052049182895,
+ "poses": [
+  {
+   "dG": -13.11643,
+   "rec": 0.7751322751322751,
+   "bit_recall": 0.7666666666666667,
+   "hot": 0.8666666666666667,
+   "n_contact_res": 18,
+   "clashes": 0,
+   "shape": 0.5550664384119997,
+   "pharm": 0.9090909090909091,
+   "ligand_efficiency": -0.31991292682926825,
+   "dG_rel_ref": -0.3665099999999999,
+   "pose": 0,
+   "rmsd": 1.9401258138106983
+  },
+  {
+   "dG": -12.94825,
+   "rec": 0.8015873015873016,
+   "bit_recall": 0.9,
+   "hot": 0.9333333333333333,
+   "n_contact_res": 22,
+   "clashes": 0,
+   "shape": 0.6511748445058743,
+   "pharm": 1.0,
+   "ligand_efficiency": -0.3158109756097561,
+   "dG_rel_ref": -0.19833000000000034,
+   "pose": 1,
+   "rmsd": 0.9726052049182895
+  },
+  {
+   "dG": -12.54512,
+   "rec": 0.8042328042328042,
+   "bit_recall": 0.9,
+   "hot": 1.0,
+   "n_contact_res": 20,
+   "clashes": 0,
+   "shape": 0.6223128558076303,
+   "pharm": 0.9545454545454546,
+   "ligand_efficiency": -0.3059785365853659,
+   "dG_rel_ref": 0.20479999999999876,
+   "pose": 2,
+   "rmsd": 1.5311772902398806
+  },
+  {
+   "dG": -10.56243,
+   "rec": 0.7275132275132276,
+   "bit_recall": 0.7,
+   "hot": 0.9333333333333333,
+   "n_contact_res": 21,
+   "clashes": 0,
+   "shape": 0.35124054569873475,
+   "pharm": 0.22727272727272727,
+   "ligand_efficiency": -0.25762024390243904,
+   "dG_rel_ref": 2.1874899999999986,
+   "pose": 3,
+   "rmsd": 11.67747965317191
+  },
+  {
+   "dG": -10.49315,
+   "rec": 0.7804232804232805,
+   "bit_recall": 0.8,
+   "hot": 1.0,
+   "n_contact_res": 19,
+   "clashes": 0,
+   "shape": 0.48386093178813094,
+   "pharm": 0.8636363636363636,
+   "ligand_efficiency": -0.25593048780487804,
+   "dG_rel_ref": 2.2567699999999995,
+   "pose": 4,
+   "rmsd": 3.136521240436181
+  },
+  {
+   "dG": -10.32304,
+   "rec": 0.5714285714285714,
+   "bit_recall": 0.6333333333333333,
+   "hot": 0.7333333333333333,
+   "n_contact_res": 20,
+   "clashes": 0,
+   "shape": 0.3460617162181203,
+   "pharm": 0.4090909090909091,
+   "ligand_efficiency": -0.25178146341463414,
+   "dG_rel_ref": 2.426879999999999,
+   "pose": 5,
+   "rmsd": 12.07309852405187
+  }
+ ],
+ "pass_rmsd_2A": true,
+ "pass_hotspot": true
+}

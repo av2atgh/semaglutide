@@ -1,0 +1,491 @@
+{
+ "pdb": "6XOX",
+ "name": "GLP-1R / LY3502970 (orforglipron) / Gs (cryo-EM)",
+ "site": "B",
+ "n_receptor_atoms": 2989,
+ "n_ligand_atoms": 65,
+ "ligand_is_peptide": false,
+ "buried_area_A2": 736.9,
+ "n_contact_residues": 23,
+ "contacts": [
+  {
+   "residue": "R:Ser31",
+   "resnum": 31,
+   "resname": "SER",
+   "n_atom_pairs": 3,
+   "min_dist": 3.330975382676982,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C16",
+    "C21"
+   ]
+  },
+  {
+   "residue": "R:Trp33",
+   "resnum": 33,
+   "resname": "TRP",
+   "n_atom_pairs": 21,
+   "min_dist": 3.5825753306804473,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C01",
+    "C02",
+    "C07",
+    "C08",
+    "C15",
+    "C45",
+    "C47"
+   ]
+  },
+  {
+   "residue": "R:Pro137",
+   "resnum": 137,
+   "resname": "PRO",
+   "n_atom_pairs": 9,
+   "min_dist": 3.836742628845464,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C25",
+    "C26",
+    "C33",
+    "N05",
+    "N06",
+    "O04"
+   ]
+  },
+  {
+   "residue": "R:Glu138",
+   "resnum": 138,
+   "resname": "GLU",
+   "n_atom_pairs": 11,
+   "min_dist": 3.8558312981768244,
+   "types": [
+    "hydrophobic",
+    "ionic"
+   ],
+   "ligand_parts": [
+    "C35",
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40",
+    "C41",
+    "N09",
+    "N10",
+    "O04"
+   ]
+  },
+  {
+   "residue": "R:Leu141",
+   "resnum": 141,
+   "resname": "LEU",
+   "n_atom_pairs": 14,
+   "min_dist": 3.6131529167750416,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C33",
+    "F01"
+   ]
+  },
+  {
+   "residue": "R:Leu144",
+   "resnum": 144,
+   "resname": "LEU",
+   "n_atom_pairs": 4,
+   "min_dist": 3.235152392082942,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C27",
+    "F01"
+   ]
+  },
+  {
+   "residue": "R:Tyr145",
+   "resnum": 145,
+   "resname": "TYR",
+   "n_atom_pairs": 23,
+   "min_dist": 3.3445383836936484,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C33",
+    "C35",
+    "C39",
+    "C40",
+    "F02",
+    "N10"
+   ]
+  },
+  {
+   "residue": "R:Tyr148",
+   "resnum": 148,
+   "resname": "TYR",
+   "n_atom_pairs": 5,
+   "min_dist": 3.8382439995393787,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C27",
+    "C33",
+    "F01",
+    "F02"
+   ]
+  },
+  {
+   "residue": "R:Lys197",
+   "resnum": 197,
+   "resname": "LYS",
+   "n_atom_pairs": 22,
+   "min_dist": 2.6123906675687123,
+   "types": [
+    "hydrophobic",
+    "ionic",
+    "polar"
+   ],
+   "ligand_parts": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C12",
+    "C13",
+    "C30",
+    "C31",
+    "C48",
+    "N03",
+    "N07",
+    "O01",
+    "O02"
+   ]
+  },
+  {
+   "residue": "R:Asp198",
+   "resnum": 198,
+   "resname": "ASP",
+   "n_atom_pairs": 4,
+   "min_dist": 4.467095364999519,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C35",
+    "C37",
+    "C38",
+    "F02"
+   ]
+  },
+  {
+   "residue": "R:Ala200",
+   "resnum": 200,
+   "resname": "ALA",
+   "n_atom_pairs": 2,
+   "min_dist": 4.248164427137904,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C47",
+    "C48"
+   ]
+  },
+  {
+   "residue": "R:Leu201",
+   "resnum": 201,
+   "resname": "LEU",
+   "n_atom_pairs": 15,
+   "min_dist": 3.5484815062220574,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C02",
+    "C30",
+    "C34",
+    "C36",
+    "C37",
+    "C44",
+    "C45",
+    "C47",
+    "C48",
+    "N08"
+   ]
+  },
+  {
+   "residue": "R:Lys202",
+   "resnum": 202,
+   "resname": "LYS",
+   "n_atom_pairs": 7,
+   "min_dist": 3.733169966663713,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C37",
+    "C41",
+    "N09"
+   ]
+  },
+  {
+   "residue": "R:Met204",
+   "resnum": 204,
+   "resname": "MET",
+   "n_atom_pairs": 1,
+   "min_dist": 4.0098938888703834,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C47"
+   ]
+  },
+  {
+   "residue": "R:Tyr205",
+   "resnum": 205,
+   "resname": "TYR",
+   "n_atom_pairs": 5,
+   "min_dist": 3.4927987345394067,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C21",
+    "C36",
+    "C37"
+   ]
+  },
+  {
+   "residue": "R:Tyr220",
+   "resnum": 220,
+   "resname": "TYR",
+   "n_atom_pairs": 8,
+   "min_dist": 3.611686863502959,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C44",
+    "C47",
+    "O05"
+   ]
+  },
+  {
+   "residue": "R:Cys226",
+   "resnum": 226,
+   "resname": "CYS",
+   "n_atom_pairs": 7,
+   "min_dist": 3.346125221805065,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C42",
+    "C43",
+    "O05"
+   ]
+  },
+  {
+   "residue": "R:Val229",
+   "resnum": 229,
+   "resname": "VAL",
+   "n_atom_pairs": 5,
+   "min_dist": 4.09651608076911,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C43",
+    "C48",
+    "O05"
+   ]
+  },
+  {
+   "residue": "R:Phe230",
+   "resnum": 230,
+   "resname": "PHE",
+   "n_atom_pairs": 13,
+   "min_dist": 3.4777384893059438,
+   "types": [
+    "aromatic",
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C04",
+    "C05",
+    "C06",
+    "C42",
+    "C43",
+    "C46"
+   ]
+  },
+  {
+   "residue": "R:Met233",
+   "resnum": 233,
+   "resname": "MET",
+   "n_atom_pairs": 2,
+   "min_dist": 3.8397507731622484,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C48"
+   ]
+  },
+  {
+   "residue": "R:Thr298",
+   "resnum": 298,
+   "resname": "THR",
+   "n_atom_pairs": 4,
+   "min_dist": 4.0642049653037775,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C01",
+    "C03",
+    "C05",
+    "C06"
+   ]
+  },
+  {
+   "residue": "R:Leu384",
+   "resnum": 384,
+   "resname": "LEU",
+   "n_atom_pairs": 3,
+   "min_dist": 3.769073891554793,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C32"
+   ]
+  },
+  {
+   "residue": "R:Leu388",
+   "resnum": 388,
+   "resname": "LEU",
+   "n_atom_pairs": 4,
+   "min_dist": 3.5736752790369835,
+   "types": [
+    "hydrophobic"
+   ],
+   "ligand_parts": [
+    "C27",
+    "C32",
+    "F01"
+   ]
+  }
+ ],
+ "fingerprint": {
+  "R:Ser31|hydrophobic": 3,
+  "R:Trp33|aromatic": 21,
+  "R:Trp33|hydrophobic": 21,
+  "R:Pro137|hydrophobic": 9,
+  "R:Glu138|hydrophobic": 11,
+  "R:Glu138|ionic": 11,
+  "R:Leu141|hydrophobic": 14,
+  "R:Leu144|hydrophobic": 4,
+  "R:Tyr145|aromatic": 23,
+  "R:Tyr145|hydrophobic": 23,
+  "R:Tyr148|aromatic": 5,
+  "R:Tyr148|hydrophobic": 5,
+  "R:Lys197|hydrophobic": 22,
+  "R:Lys197|ionic": 22,
+  "R:Lys197|polar": 22,
+  "R:Asp198|hydrophobic": 4,
+  "R:Ala200|hydrophobic": 2,
+  "R:Leu201|hydrophobic": 15,
+  "R:Lys202|hydrophobic": 7,
+  "R:Met204|hydrophobic": 1,
+  "R:Tyr205|hydrophobic": 5,
+  "R:Tyr205|aromatic": 5,
+  "R:Tyr220|aromatic": 8,
+  "R:Tyr220|hydrophobic": 8,
+  "R:Cys226|hydrophobic": 7,
+  "R:Val229|hydrophobic": 5,
+  "R:Phe230|hydrophobic": 13,
+  "R:Phe230|aromatic": 13,
+  "R:Met233|hydrophobic": 2,
+  "R:Thr298|hydrophobic": 4,
+  "R:Leu384|hydrophobic": 3,
+  "R:Leu388|hydrophobic": 4
+ },
+ "hotspot_bits": [
+  "R:Tyr145|aromatic",
+  "R:Tyr145|hydrophobic",
+  "R:Lys197|hydrophobic",
+  "R:Lys197|ionic",
+  "R:Lys197|polar",
+  "R:Trp33|aromatic",
+  "R:Trp33|hydrophobic",
+  "R:Leu201|hydrophobic",
+  "R:Leu141|hydrophobic",
+  "R:Phe230|aromatic",
+  "R:Phe230|hydrophobic",
+  "R:Glu138|hydrophobic",
+  "R:Glu138|ionic",
+  "R:Pro137|hydrophobic"
+ ],
+ "box": {
+  "center": [
+   152.46,
+   143.94,
+   119.46
+  ],
+  "size": [
+   19.98,
+   24.22,
+   21.52
+  ]
+ },
+ "ecd_contacts": [
+  "R:Ser31",
+  "R:Trp33"
+ ],
+ "tmd_contacts": [
+  "R:Pro137",
+  "R:Glu138",
+  "R:Leu141",
+  "R:Leu144",
+  "R:Tyr145",
+  "R:Tyr148",
+  "R:Lys197",
+  "R:Asp198",
+  "R:Ala200",
+  "R:Leu201",
+  "R:Lys202",
+  "R:Met204",
+  "R:Tyr205",
+  "R:Tyr220",
+  "R:Cys226",
+  "R:Val229",
+  "R:Phe230",
+  "R:Met233",
+  "R:Thr298",
+  "R:Leu384",
+  "R:Leu388"
+ ]
+}

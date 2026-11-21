@@ -1,0 +1,104 @@
+#  Control sets for the GLP-1R assays. SMILES are not stored here: they are
+#  fetched from PubChem by name (scripts/02_build_controls.py) so that no
+#  structure in this repo is typed from memory.
+#
+#  class:
+#    agonist_nonpeptide   small-molecule GLP-1R agonist (site B reference set)
+#    pam                  positive allosteric modulator of GLP-1R
+#    nam                  negative allosteric modulator / antagonist
+#    pathway_control      acts downstream or upstream, not on GLP-1R itself
+#    np_claimed           natural product with a published claim of GLP-1
+#                         axis activity (secretion, cAMP, or receptor); the
+#                         claim is NOT evidence of receptor binding and is
+#                         what the assay is meant to test
+#    np_scaffold          natural product included for chemotype coverage only
+#
+#  name	class	note
+orforglipron	agonist_nonpeptide	LY3502970; reference ligand V6G in 6XOX
+danuglipron	agonist_nonpeptide	PF-06882961; reference ligand UK4 in 6X1A
+Boc5	agonist_nonpeptide	non-peptide orthosteric agonist, cyclobutane core
+BETP	pam	ago-allosteric modulator, covalent at Cys347
+NNC0640	nam	negative allosteric modulator, TMD site (5VEX)
+forskolin	pathway_control	adenylyl cyclase activator; cAMP positive control
+exendin-4	pathway_control	peptide agonist; not a small-molecule candidate
+berberine	np_claimed	GLP-1 secretion / AMPK
+quercetin	np_claimed	reported GLP-1R allosteric activity
+luteolin	np_claimed	incretin axis
+apigenin	np_claimed	incretin axis
+genistein	np_claimed	GLP-1 secretion in GLUTag cells
+ursolic acid	np_claimed	glucose handling, GLP-1 axis
+oleanolic acid	np_claimed	TGR5 agonist, GLP-1 secretion
+betulinic acid	np_scaffold	pentacyclic triterpene scaffold
+corosolic acid	np_claimed	glucose lowering, banaba
+ginsenoside Rb1	np_claimed	GLP-1 secretion
+ginsenoside Rg1	np_claimed	GLP-1 axis
+compound K	np_claimed	ginsenoside metabolite
+protopanaxadiol	np_scaffold	ginsenoside aglycone
+puerarin	np_claimed	isoflavone glycoside
+curcumin	np_claimed	GLP-1 secretion
+resveratrol	np_claimed	GLP-1 secretion, SIRT1
+epigallocatechin gallate	np_claimed	catechin
+hesperetin	np_claimed	citrus flavanone
+naringenin	np_claimed	citrus flavanone
+baicalein	np_claimed	flavone
+chlorogenic acid	np_claimed	coffee phenolic, GLP-1 secretion
+mangiferin	np_claimed	xanthone glycoside
+glycyrrhizin	np_scaffold	saponin
+glycyrrhetinic acid	np_scaffold	triterpene aglycone
+dihydromyricetin	np_claimed	flavanonol
+honokiol	np_claimed	biphenyl neolignan
+magnolol	np_claimed	biphenyl neolignan
+silibinin	np_claimed	flavonolignan
+rutin	np_claimed	flavonol glycoside
+piperine	np_claimed	alkaloid amide
+capsaicin	np_claimed	TRPV1, GLP-1 secretion
+lithocholic acid	np_claimed	TGR5 agonist, GLP-1 secretion
+deoxycholic acid	np_claimed	TGR5 agonist
+chenodeoxycholic acid	np_claimed	FXR / TGR5
+andrographolide	np_claimed	labdane diterpene
+celastrol	np_claimed	leptin sensitiser, weight loss
+withaferin A	np_claimed	withanolide, weight loss
+astragaloside IV	np_claimed	cycloartane saponin
+icariin	np_claimed	prenylated flavonol glycoside
+nobiletin	np_claimed	polymethoxyflavone
+tangeretin	np_scaffold	polymethoxyflavone
+kaempferol	np_claimed	flavonol
+myricetin	np_claimed	flavonol
+isorhamnetin	np_scaffold	flavonol
+fisetin	np_scaffold	flavonol
+chrysin	np_scaffold	flavone
+wogonin	np_scaffold	flavone
+emodin	np_claimed	anthraquinone
+aloe-emodin	np_scaffold	anthraquinone
+urolithin A	np_claimed	gut metabolite, mitophagy
+ellagic acid	np_scaffold	polyphenol
+punicalagin	np_scaffold	ellagitannin
+procyanidin B2	np_scaffold	proanthocyanidin dimer
+cyanidin 3-glucoside	np_claimed	anthocyanin
+geniposide	np_claimed	iridoid glycoside, GLP-1R claimed agonist
+genipin	np_scaffold	iridoid aglycone
+catalpol	np_scaffold	iridoid glycoside
+swertiamarin	np_scaffold	secoiridoid
+amarogentin	np_scaffold	bitter secoiridoid, taste-receptor route
+mogroside V	np_claimed	sweet cucurbitane saponin
+stevioside	np_claimed	sweet glycoside, insulin secretion
+rebaudioside A	np_scaffold	sweet glycoside
+charantin	np_scaffold	bitter melon steroid glycoside
+4-hydroxyisoleucine	np_claimed	fenugreek amino acid
+trigonelline	np_scaffold	alkaloid
+fucoxanthin	np_claimed	carotenoid
+tanshinone IIA	np_scaffold	abietane quinone
+salvianolic acid B	np_scaffold	polyphenol
+asiatic acid	np_scaffold	triterpene
+madecassoside	np_scaffold	triterpene saponin
+gymnemic acid I	np_claimed	gymnema saponin, sweet-taste blocker
+mogrol	np_scaffold	cucurbitane aglycone
+thymoquinone	np_claimed	quinone
+sulforaphane	np_claimed	isothiocyanate
+allicin	np_scaffold	thiosulfinate
+eugenol	np_scaffold	phenylpropanoid
+cinnamaldehyde	np_claimed	GLP-1 secretion
+ferulic acid	np_scaffold	phenolic acid
+caffeic acid	np_scaffold	phenolic acid
+gallic acid	np_scaffold	phenolic acid
+protocatechuic acid	np_scaffold	phenolic acid

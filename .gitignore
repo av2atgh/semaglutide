@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+env/
+data/structures/*
+!data/structures/.gitkeep
+data/libraries/*
+!data/libraries/.gitkeep
+results/**/*.csv.gz
+results/**/*.sdf
+results/**/*.pdbqt
+*.log
+results/**/poses/
+results/**/*_receptor.pdb
+results/**/*_probe.sdf
