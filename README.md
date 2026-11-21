@@ -26,7 +26,9 @@ are in [`notes/design.md`](notes/design.md).
 | self-dock controls | done: danuglipron 1.94 Å top pose (0.97 Å best of 6), hotspot recall 0.87; orforglipron 2.12 Å (1.23 Å best of 4), recall 0.86 |
 | annotated control set resolved through PubChem | done: 87/88 compounds (`data/ligands/controls.csv`) |
 | screening pipeline, scoring, filters, selectivity counter-screen | code in place, smoke tested on both sites: danuglipron ranks first in site B (dG -10.8, hotspot recall 0.79) and in subsite A1 (-9.0, 0.57), above the NAM, forskolin, berberine and quercetin (`results/screen/smoke_*`) |
-| decoy calibration (ROC AUC, EF1%) | needs a library pool |
+| screening library | COCONUT 2 (11-2026, CC0) downloaded: 738,793 entries -> 372,457 dockable; LOTUS v11 for organism provenance. `notes/libraries.md` |
+| library funnel: prefilter tiers 1 (Gobbi pharmacophore + Morgan) and 2 (O3A alignment onto the reference pose, shape/pharmacophore/clash in the receptor frame) | code in place, smoke tested |
+| decoy calibration (ROC AUC, EF1%) | ready to run now that a pool exists |
 | production screen of COCONUT / LOTUS | not started |
 
 ## Layout

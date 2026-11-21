@@ -71,6 +71,15 @@ def shape_sim(mol_a, mol_b):
         return float("nan")
 
 
+def shape_sim_conf(mol, ref_mol, conf_id=-1, ref_conf_id=-1):
+    """Shape similarity of one conformer of mol to the reference pose."""
+    try:
+        return 1.0 - rdShapeHelpers.ShapeTanimotoDist(mol, ref_mol, confId1=conf_id,
+                                                      confId2=ref_conf_id)
+    except Exception:
+        return float("nan")
+
+
 def clashes(rec_atoms, pose_atoms, cut=CLASH_CUT):
     d = np.linalg.norm(rec_atoms.xyz[:, None, :] - pose_atoms.xyz[None, :, :], axis=-1)
     return int((d < cut).sum())
