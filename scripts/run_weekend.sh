@@ -7,6 +7,7 @@
 #   nohup scripts/run_weekend.sh > results/logs/weekend.log 2>&1 &
 #
 # Stages, in order; pass stage names to run a subset:
+#   tier1_B    pharmacophore/Morgan similarity over the whole library
 #   calib_B    calibrate assay B on measured ChEMBL actives + matched decoys
 #   tier2_B    align the tier-1 survivors onto the orforglipron pose
 #   screen_B   dock the tier-2 survivors into 6XOX, score vs the reference
@@ -20,29 +21,53 @@ set -u
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 PY=${PY:-python3}
-SHARDS=${SHARDS:-3}          # 3 workers x 2 smina threads on a 10-core box
+# This is a shared 10-core machine, so the run stays a minority tenant: 2
+# workers x 2 smina threads = 4 of 10 cores, at nice 15, and every stage waits
+# for the 1-minute load average to fall below LOAD_MAX before it starts.
+SHARDS=${SHARDS:-2}
 CPU=${CPU:-2}
+NICE=${NICE:-"nice -n 15"}
+LOAD_MAX=${LOAD_MAX:-5.0}
+LOAD_WAIT=${LOAD_WAIT:-60}
+LOAD_TRIES=${LOAD_TRIES:-120}
 EXH=${EXH:-8}
 LOGS=$ROOT/results/logs
 mkdir -p "$LOGS"
 
 TIER1_KEEP=${TIER1_KEEP:-8000}
-TIER2_KEEP_B=${TIER2_KEEP_B:-1500}
-STRAT_N=${STRAT_N:-15000}
-TIER2_KEEP_A1=${TIER2_KEEP_A1:-1200}
+TIER2_KEEP_B=${TIER2_KEEP_B:-1200}
+STRAT_N=${STRAT_N:-10000}
+TIER2_KEEP_A1=${TIER2_KEEP_A1:-900}
+POOL_LIMIT=${POOL_LIMIT:-150000}
 TOP_CONFIRM=${TOP_CONFIRM:-25}
 
 say() { echo "[$(date '+%F %T')] $*"; }
 
+wait_for_load() {  # hold off while someone else is using the machine
+  local i=0
+  while [ "$i" -lt "$LOAD_TRIES" ]; do
+    local l
+    l=$(uptime | sed -E 's/.*load averages?: *//' | awk '{print $1}' | tr -d ,)
+    if awk -v a="$l" -v b="$LOAD_MAX" 'BEGIN{exit !(a<b)}'; then
+      [ "$i" -gt 0 ] && say "load $l < $LOAD_MAX, resuming"
+      return 0
+    fi
+    [ "$i" = 0 ] && say "load $l >= $LOAD_MAX, waiting"
+    sleep "$LOAD_WAIT"
+    i=$((i+1))
+  done
+  say "load still high after $((LOAD_TRIES*LOAD_WAIT))s, going ahead anyway"
+}
+
 run() {  # run <logname> <cmd...>; retry once, never abort the script
   local name=$1; shift
   say "START $name"
-  if "$@" >>"$LOGS/$name.log" 2>&1; then
+  if $NICE "$@" >>"$LOGS/$name.log" 2>&1; then
     say "OK    $name"
     return 0
   fi
   say "RETRY $name"
-  if "$@" >>"$LOGS/$name.log" 2>&1; then
+  if $NICE "$@" >>"$LOGS/$name.log" 2>&1; then
     say "OK    $name (on retry)"
     return 0
   fi
@@ -52,6 +77,7 @@ run() {  # run <logname> <cmd...>; retry once, never abort the script
 
 parallel_shards() {  # parallel_shards <logprefix> <cmd template with {S}>
   local name=$1; shift
+  wait_for_load
   local pids=()
   for i in $(seq 0 $((SHARDS-1))); do
     local cmd=()
@@ -83,11 +109,21 @@ df.head(keep).to_csv(d + '/tier2.csv', index=False)
 print(len(fs), 'shards,', len(df), 'aligned ->', min(keep, len(df)), 'kept')" "$1" "$2"
 }
 
+stage_tier1_B() {
+  local d=data/libraries/prefilter_coconut_B
+  [ -f $d/tier1.csv ] && { say "skip tier1_B"; return; }
+  wait_for_load
+  run tier1_B $PY -I scripts/12_prefilter.py --target 6XOX --second-ref 6X1A \
+    --library data/libraries/coconut_screen.csv --tag coconut_B \
+    --tier1-keep "$TIER1_KEEP" --tier1-only
+}
+
 stage_calib_B() {
   [ -f results/calibration/calib_B/scores.csv ] && { say "skip calib_B"; return; }
   parallel_shards calib_B $PY -I scripts/05_calibrate.py --target 6XOX \
     --labelled data/ligands/chembl_glp1r.csv --pool data/libraries/coconut_screen.csv \
     --n-active 50 --n-inactive 50 --n-per-active 10 --tag calib_B \
+    --pool-limit "$POOL_LIMIT" \
     --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
   run calib_B_merge $PY -I scripts/15_merge.py \
     --dirs "results/calibration/calib_B_*-of-$SHARDS" --out results/calibration/calib_B
@@ -164,8 +200,9 @@ stage_select() {
       --top "$TOP_CONFIRM" --tag sel_A1 --exhaustiveness "$EXH" --cpu "$CPU"
 }
 
-STAGES=${*:-"calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 confirm select"}
-say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu, exhaustiveness $EXH"
+STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 confirm select"}
+say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu ($NICE), "\
+    "exhaustiveness $EXH, pausing whenever load >= $LOAD_MAX"
 for s in $STAGES; do
   "stage_$s"
 done

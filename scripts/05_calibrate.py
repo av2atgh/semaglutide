@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--exhaustiveness", type=int, default=8)
     ap.add_argument("--num-modes", type=int, default=5)
     ap.add_argument("--cpu", type=int, default=2)
-    ap.add_argument("--pool-limit", type=int, default=50000)
+    ap.add_argument("--pool-limit", type=int, default=150000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--shard", default=None, metavar="i/n")
     a = ap.parse_args()
@@ -87,8 +87,10 @@ def main():
 
     if a.pool and a.n_per_active:
         actives = [r for r in rows if r.get("label") == 1]
+        # the library CSV already carries the descriptors the matcher needs, so
+        # the pool is loaded without touching RDKit
         pool = SN.load_rows(os.path.join(ROOT, a.pool) if not os.path.isabs(a.pool)
-                            else a.pool, limit=a.pool_limit)
+                            else a.pool, limit=a.pool_limit, nofilter=True)
         dec = LB.property_decoys(actives, pool, n_per_active=a.n_per_active,
                                  seed=a.seed)
         for d in dec:

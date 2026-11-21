@@ -149,30 +149,48 @@ DECOY_TOL = dict(mw=25.0, clogp=1.0, hbd=1, hba=2, rotb=2, formal_charge=0)
 
 
 def property_decoys(actives, pool, n_per_active=25, max_sim=0.35, seed=0):
-    """DUD-E style decoys: property matched to each active, topologically distant."""
-    from rdkit.Chem import rdFingerprintGenerator
+    """DUD-E style decoys: property matched to each active, topologically distant.
+
+    Property matching is vectorised and fingerprints are computed only for
+    candidates that already match on properties (and cached), which is what
+    keeps this from dominating the run: a naive loop fingerprints the whole
+    pool once per active.
+    """
     from rdkit import DataStructs
+    from rdkit.Chem import rdFingerprintGenerator
 
     rng = np.random.default_rng(seed)
     gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
     a_fps = [gen.GetFingerprint(Chem.MolFromSmiles(a["smiles"])) for a in actives]
-    chosen, used = [], set()
-    order = rng.permutation(len(pool))
+
+    props = {k: np.array([c.get(k, np.nan) for c in pool], dtype=float)
+             for k in DECOY_KEYS}
+    smiles = np.array([c["smiles"] for c in pool], dtype=object)
+    fp_cache, used, chosen = {}, set(), []
+
     for a in actives:
+        ok = np.ones(len(pool), dtype=bool)
+        for k in DECOY_KEYS:
+            ok &= np.abs(props[k] - float(a.get(k, np.nan))) <= DECOY_TOL[k]
+        idx = np.where(ok)[0]
+        rng.shuffle(idx)
         got = 0
-        for j in order:
+        for j in idx:
             if got >= n_per_active:
                 break
-            c = pool[j]
-            if c["smiles"] in used:
+            smi = smiles[j]
+            if smi in used:
                 continue
-            if any(abs(c[k] - a[k]) > DECOY_TOL[k] for k in DECOY_KEYS):
-                continue
-            fp = gen.GetFingerprint(Chem.MolFromSmiles(c["smiles"]))
+            fp = fp_cache.get(j)
+            if fp is None:
+                mol = Chem.MolFromSmiles(smi)
+                if mol is None:
+                    continue
+                fp = fp_cache[j] = gen.GetFingerprint(mol)
             if max(DataStructs.BulkTanimotoSimilarity(fp, a_fps)) > max_sim:
                 continue
-            used.add(c["smiles"])
-            chosen.append(dict(c, decoy_for=a["name"], label=0))
+            used.add(smi)
+            chosen.append(dict(pool[j], decoy_for=a["name"], label=0))
             got += 1
     return chosen
 
