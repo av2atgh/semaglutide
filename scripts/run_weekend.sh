@@ -1,0 +1,172 @@
+#!/bin/bash
+# Unattended two-day run. Every stage is resumable (it skips when its output
+# exists), every shard failure is retried once and then skipped, and no failure
+# halts the run: the point is to use the whole window, not to stop at the first
+# bad ligand.
+#
+#   nohup scripts/run_weekend.sh > results/logs/weekend.log 2>&1 &
+#
+# Stages, in order; pass stage names to run a subset:
+#   calib_B    calibrate assay B on measured ChEMBL actives + matched decoys
+#   tier2_B    align the tier-1 survivors onto the orforglipron pose
+#   screen_B   dock the tier-2 survivors into 6XOX, score vs the reference
+#   sample_A1  chemotype-stratified sample for the peptide subsite
+#   tier2_A1   align that sample onto the semaglutide 7-12 segment
+#   screen_A1  dock the survivors into the A1 subsite of 7KI0
+#   confirm    re-dock the leaders in the second structure of each site
+#   select     counter-screen the leaders against GCGR, GIPR, GLP-2R
+
+set -u
+cd "$(dirname "$0")/.."
+ROOT=$(pwd)
+PY=${PY:-python3}
+SHARDS=${SHARDS:-3}          # 3 workers x 2 smina threads on a 10-core box
+CPU=${CPU:-2}
+EXH=${EXH:-8}
+LOGS=$ROOT/results/logs
+mkdir -p "$LOGS"
+
+TIER1_KEEP=${TIER1_KEEP:-8000}
+TIER2_KEEP_B=${TIER2_KEEP_B:-1500}
+STRAT_N=${STRAT_N:-15000}
+TIER2_KEEP_A1=${TIER2_KEEP_A1:-1200}
+TOP_CONFIRM=${TOP_CONFIRM:-25}
+
+say() { echo "[$(date '+%F %T')] $*"; }
+
+run() {  # run <logname> <cmd...>; retry once, never abort the script
+  local name=$1; shift
+  say "START $name"
+  if "$@" >>"$LOGS/$name.log" 2>&1; then
+    say "OK    $name"
+    return 0
+  fi
+  say "RETRY $name"
+  if "$@" >>"$LOGS/$name.log" 2>&1; then
+    say "OK    $name (on retry)"
+    return 0
+  fi
+  say "FAIL  $name -- continuing (see $LOGS/$name.log)"
+  return 1
+}
+
+parallel_shards() {  # parallel_shards <logprefix> <cmd template with {S}>
+  local name=$1; shift
+  local pids=()
+  for i in $(seq 0 $((SHARDS-1))); do
+    local cmd=()
+    for arg in "$@"; do cmd+=("${arg//\{S\}/$i/$SHARDS}"); done
+    ( run "${name}_$i" "${cmd[@]}" ) &
+    pids+=($!)
+  done
+  for p in "${pids[@]}"; do wait "$p"; done
+  say "shards done: $name"
+}
+
+head_csv() {  # head_csv <in> <out> <n>
+  $PY -I -c "
+import pandas as pd, sys
+pd.read_csv(sys.argv[1]).head(int(sys.argv[3])).to_csv(sys.argv[2], index=False)
+print('wrote', sys.argv[2])" "$1" "$2" "$3"
+}
+
+merge_tier2() {  # merge_tier2 <dir> <keep>
+  $PY -I -c "
+import glob, pandas as pd, sys
+d, keep = sys.argv[1], int(sys.argv[2])
+fs = sorted(glob.glob(d + '/tier2_*-of-*.csv'))
+if not fs:
+    raise SystemExit('no tier2 shards in ' + d)
+df = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
+df = df.drop_duplicates(subset='name').sort_values('align_score', ascending=False)
+df.head(keep).to_csv(d + '/tier2.csv', index=False)
+print(len(fs), 'shards,', len(df), 'aligned ->', min(keep, len(df)), 'kept')" "$1" "$2"
+}
+
+stage_calib_B() {
+  [ -f results/calibration/calib_B/scores.csv ] && { say "skip calib_B"; return; }
+  parallel_shards calib_B $PY -I scripts/05_calibrate.py --target 6XOX \
+    --labelled data/ligands/chembl_glp1r.csv --pool data/libraries/coconut_screen.csv \
+    --n-active 50 --n-inactive 50 --n-per-active 10 --tag calib_B \
+    --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
+  run calib_B_merge $PY -I scripts/15_merge.py \
+    --dirs "results/calibration/calib_B_*-of-$SHARDS" --out results/calibration/calib_B
+}
+
+stage_tier2_B() {
+  local d=data/libraries/prefilter_coconut_B
+  [ -f $d/tier2.csv ] && { say "skip tier2_B"; return; }
+  [ -f $d/tier1.csv ] || { say "tier2_B needs $d/tier1.csv (tier 1 run)"; return; }
+  parallel_shards tier2_B $PY -I scripts/12_prefilter.py --target 6XOX \
+    --second-ref 6X1A --library data/libraries/coconut_screen.csv --tag coconut_B \
+    --skip-tier1 --tier1-keep "$TIER1_KEEP" --tier2-keep 100000 --shard '{S}'
+  merge_tier2 $d "$TIER2_KEEP_B"
+}
+
+stage_screen_B() {
+  local d=data/libraries/prefilter_coconut_B
+  [ -f results/screen/coconut_B/scores.csv ] && { say "skip screen_B"; return; }
+  [ -f $d/tier2.csv ] || { say "screen_B needs $d/tier2.csv"; return; }
+  parallel_shards screen_B $PY -I scripts/04_screen.py --target 6XOX \
+    --library $d/tier2.csv --tag coconut_B --exhaustiveness "$EXH" --cpu "$CPU" \
+    --nofilter --drop-poses --shard '{S}'
+  run screen_B_merge $PY -I scripts/15_merge.py \
+    --dirs "results/screen/coconut_B_*-of-$SHARDS" --out results/screen/coconut_B
+}
+
+stage_sample_A1() {
+  [ -f data/libraries/coconut_strat.csv ] && { say "skip sample_A1"; return; }
+  run sample_A1 $PY -I scripts/14_stratified_sample.py --n "$STRAT_N"
+}
+
+stage_tier2_A1() {
+  local d=data/libraries/prefilter_coconut_A1
+  [ -f $d/tier2.csv ] && { say "skip tier2_A1"; return; }
+  parallel_shards tier2_A1 $PY -I scripts/12_prefilter.py --target 7KI0 \
+    --subsite A1 --library data/libraries/coconut_strat.csv --tag coconut_A1 \
+    --tier2-keep 100000 --shard '{S}'
+  merge_tier2 $d "$TIER2_KEEP_A1"
+}
+
+stage_screen_A1() {
+  local d=data/libraries/prefilter_coconut_A1
+  [ -f results/screen/coconut_A1/scores.csv ] && { say "skip screen_A1"; return; }
+  [ -f $d/tier2.csv ] || { say "screen_A1 needs $d/tier2.csv"; return; }
+  parallel_shards screen_A1 $PY -I scripts/04_screen.py --target 7KI0 --subsite A1 \
+    --library $d/tier2.csv --tag coconut_A1 --exhaustiveness "$EXH" --cpu "$CPU" \
+    --nofilter --drop-poses --shard '{S}'
+  run screen_A1_merge $PY -I scripts/15_merge.py \
+    --dirs "results/screen/coconut_A1_*-of-$SHARDS" --out results/screen/coconut_A1
+}
+
+stage_confirm() {
+  # a lead must behave in a second, independent structure of the same site
+  if [ -f results/screen/coconut_B/scores.csv ]; then
+    head_csv results/screen/coconut_B/scores.csv /tmp/lead_B.csv "$TOP_CONFIRM"
+    run confirm_B_6X1A $PY -I scripts/04_screen.py --target 6X1A \
+      --library /tmp/lead_B.csv --tag confirm_B_6X1A --exhaustiveness 16 \
+      --num-modes 9 --cpu "$CPU" --nofilter
+  fi
+  if [ -f results/screen/coconut_A1/scores.csv ]; then
+    head_csv results/screen/coconut_A1/scores.csv /tmp/lead_A1.csv "$TOP_CONFIRM"
+    run confirm_A1_6X18 $PY -I scripts/04_screen.py --target 6X18 --subsite A1 \
+      --library /tmp/lead_A1.csv --tag confirm_A1_6X18 --exhaustiveness 16 \
+      --num-modes 9 --cpu "$CPU" --nofilter
+  fi
+}
+
+stage_select() {
+  [ -f results/screen/coconut_B/scores.csv ] && \
+    run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B \
+      --top "$TOP_CONFIRM" --tag sel_B --exhaustiveness "$EXH" --cpu "$CPU"
+  [ -f results/screen/coconut_A1/scores.csv ] && \
+    run select_A1 $PY -I scripts/06_selectivity.py --from results/screen/coconut_A1 \
+      --top "$TOP_CONFIRM" --tag sel_A1 --exhaustiveness "$EXH" --cpu "$CPU"
+}
+
+STAGES=${*:-"calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 confirm select"}
+say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu, exhaustiveness $EXH"
+for s in $STAGES; do
+  "stage_$s"
+done
+say "weekend run finished"

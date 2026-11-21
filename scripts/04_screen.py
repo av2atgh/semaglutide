@@ -39,6 +39,9 @@ def main():
     ap.add_argument("--pad", type=float, default=5.0)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--nofilter", action="store_true")
+    ap.add_argument("--shard", default=None, metavar="i/n",
+                    help="dock shard i of n, for parallel workers; the tag gets "
+                         "the shard suffix so outputs do not collide")
     ap.add_argument("--drop-poses", action="store_true",
                     help="delete per-ligand pose files, keep only poses.sdf")
     a = ap.parse_args()
@@ -51,6 +54,13 @@ def main():
     rec_pdb = LG.receptor_pdb(target, cif, out)
     lib = a.library if os.path.isabs(a.library) else os.path.join(ROOT, a.library)
     rows = SN.load_rows(lib, a.limit, a.nofilter)
+    if a.shard:
+        i, n = (int(v) for v in a.shard.split("/"))
+        rows = rows[i::n]
+        a.tag = f"{a.tag}_{i}-of-{n}"
+        out = os.path.join(ROOT, "results", "screen", a.tag)
+        os.makedirs(out, exist_ok=True)
+        print(f"shard {i}/{n}: {len(rows)} compounds")
 
     print(f"{target.pdb} site {a.subsite or target.site}: box {site['box']}, "
           f"{site['n_ref_contacts']} reference contacts, "

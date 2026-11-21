@@ -128,6 +128,11 @@ def tier2(df, ref_mol, ref_feats, rec, keep, n_conf=10, seed=42, report_every=25
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", default="6XOX")
+    ap.add_argument("--subsite", default=None,
+                    help="peptide subsite (A1/A2/A3). The reference pose is then "
+                         "the peptide segment itself and tier 1 is skipped: a 2D "
+                         "similarity query against a peptide fragment would rank "
+                         "peptides, not pocket fillers")
     ap.add_argument("--second-ref", default="6X1A",
                     help="additional reference ligand for tier-1 similarity")
     ap.add_argument("--library", default="data/libraries/coconut_screen.csv")
@@ -137,6 +142,10 @@ def main():
     ap.add_argument("--n-conf", type=int, default=10)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--skip-tier1", action="store_true")
+    ap.add_argument("--tier1-only", action="store_true")
+    ap.add_argument("--shard", default=None, metavar="i/n",
+                    help="run tier 2 on shard i of n, for parallel workers; "
+                         "writes tier2_i-of-n.csv")
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
 
@@ -144,43 +153,66 @@ def main():
     os.makedirs(out, exist_ok=True)
     target = T.BY_PDB[a.target.upper()]
     cif = os.path.join(STRUCT, f"{target.pdb}.cif.gz")
-    ref_mol, _ = LG.reference_ligand_mol(target, cif, out)
-    refs = [ref_mol]
-    if a.second_ref:
-        t2 = T.BY_PDB[a.second_ref.upper()]
-        refs.append(LG.reference_ligand_mol(
-            t2, os.path.join(STRUCT, f"{t2.pdb}.cif.gz"), out)[0])
-    site = SN.reference_site(target, cif, workdir=out)
+    site = SN.reference_site(target, cif, subsite=a.subsite, workdir=out)
+    if a.subsite:
+        ref_mol, refs = site["ref_mol"], []
+        if ref_mol is None:
+            raise SystemExit(f"no reference pose for {target.pdb} subsite {a.subsite}")
+    else:
+        ref_mol, _ = LG.reference_ligand_mol(target, cif, out)
+        refs = [ref_mol]
+        if a.second_ref:
+            t2 = T.BY_PDB[a.second_ref.upper()]
+            refs.append(LG.reference_ligand_mol(
+                t2, os.path.join(STRUCT, f"{t2.pdb}.cif.gz"), out)[0])
 
     lib = a.library if os.path.isabs(a.library) else os.path.join(ROOT, a.library)
     df = pd.read_csv(lib)
     if a.limit:
         df = df.head(a.limit)
-    print(f"{len(df)} compounds, references: "
-          f"{[m.GetProp('_Name') for m in refs]}")
+    print(f"{len(df)} compounds, reference pose "
+          f"{ref_mol.GetProp('_Name')}"
+          + (f", tier-1 queries {[m.GetProp('_Name') for m in refs]}" if refs else ""))
 
     t1_path = os.path.join(out, "tier1.csv")
-    if a.skip_tier1 and os.path.exists(t1_path):
+    if a.subsite:
+        t1 = df
+        print(f"subsite {a.subsite}: tier 1 skipped, {len(t1)} compounds go to tier 2")
+    elif a.skip_tier1 and os.path.exists(t1_path):
         t1 = pd.read_csv(t1_path)
     else:
         p2d, mor = ref_fps(refs)
         t1 = tier1(df, p2d, mor, a.tier1_keep)
         t1.to_csv(t1_path, index=False)
-    print(f"tier 1: {len(t1)} kept, pharm2d_sim "
-          f"{t1['pharm2d_sim'].min():.3f}-{t1['pharm2d_sim'].max():.3f}")
+    if "pharm2d_sim" in t1:
+        print(f"tier 1: {len(t1)} kept, pharm2d_sim "
+              f"{t1['pharm2d_sim'].min():.3f}-{t1['pharm2d_sim'].max():.3f}")
+
+    if a.tier1_only:
+        print("tier1 only, stopping")
+        return
+
+    suffix = ""
+    if a.shard:
+        i, n = (int(v) for v in a.shard.split("/"))
+        t1 = t1.iloc[i::n].copy()
+        suffix = f"_{i}-of-{n}"
+        print(f"shard {i}/{n}: {len(t1)} compounds")
 
     t2 = tier2(t1, ref_mol, site["ref_feats"], site["rec"], a.tier2_keep,
                n_conf=a.n_conf, seed=a.seed)
-    t2.to_csv(os.path.join(out, "tier2.csv"), index=False)
-    json.dump({"target": target.pdb, "second_ref": a.second_ref,
+    t2.to_csv(os.path.join(out, f"tier2{suffix}.csv"), index=False)
+    json.dump({"target": target.pdb, "subsite": a.subsite,
+               "second_ref": None if a.subsite else a.second_ref,
                "library": a.library, "n_library": int(len(df)),
                "tier1_keep": int(len(t1)), "tier2_keep": int(len(t2)),
                "n_conf": a.n_conf, "seed": a.seed},
               open(os.path.join(out, "meta.json"), "w"), indent=1)
-    print(f"tier 2: {len(t2)} kept -> {os.path.join(out, 'tier2.csv')}")
+    print(f"tier 2: {len(t2)} kept -> {os.path.join(out, f'tier2{suffix}.csv')}")
     if len(t2):
-        print(t2[["name", "shape_pre", "pharm_pre", "clashes_pre", "align_score",
-                  "np_classifier_superclass"]].head(15).to_string(index=False))
+        cols = [c for c in ("name", "shape_pre", "pharm_pre", "clashes_pre",
+                            "align_score", "np_classifier_superclass") if c in t2]
+        print(t2[cols].head(15).to_string(index=False))
 
 
 if __name__ == "__main__":

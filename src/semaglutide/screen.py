@@ -26,6 +26,13 @@ def reference_site(target, cif_path, subsite=None, pad=5.0, workdir="."):
         if m.sum() == 0:
             raise ValueError(f"{target.pdb} has no subsite {subsite}")
         lig = lig.select(m)
+        # the peptide segment itself is the reference pose for this subsite
+        try:
+            ref_mol = LG.peptide_fragment_mol(target, cif_path, lo, hi, workdir)
+            ref_feats = SC.features(ref_mol)
+        except Exception as exc:
+            print(f"  peptide reference unavailable ({exc}); "
+                  f"shape and pharmacophore will be undefined")
     elif not target.ref_ligand.startswith("chain:"):
         ref_mol, _ = LG.reference_ligand_mol(target, cif_path, workdir)
         ref_feats = SC.features(ref_mol)

@@ -43,6 +43,41 @@ def reference_ligand_mol(target, cif_path, workdir, comp_id=None):
     return mol, out
 
 
+def peptide_fragment_mol(target, cif_path, lo, hi, workdir, chain=None):
+    """RDKit mol of a peptide-ligand segment, in the receptor frame.
+
+    Used as the reference pose for the semaglutide subsites, which have no
+    small-molecule reference. Bonds come from proximity, since the segment is
+    a fragment and carries non-standard residues (Aib8 in semaglutide); the
+    mol is sanitised best effort and is used only for shape and pharmacophore
+    comparison, never for energetics.
+    """
+    from .interface import split_target
+
+    _, lig = split_target(target, cif_path)
+    m = (lig.group == "ATOM") & (lig.seq >= lo) & (lig.seq <= hi)
+    if chain:
+        m &= lig.chain == chain
+    sub = lig.select(m)
+    if len(sub) == 0:
+        raise ValueError(f"no peptide atoms in {target.pdb} residues {lo}-{hi}")
+    os.makedirs(workdir, exist_ok=True)
+    pdb = write_pdb(sub, os.path.join(workdir, f"{target.pdb}_pep{lo}-{hi}.pdb"))
+    mol = Chem.MolFromPDBFile(pdb, removeHs=True, sanitize=False,
+                              proximityBonding=True)
+    if mol is None:
+        raise ValueError(f"could not read peptide fragment from {pdb}")
+    try:
+        Chem.SanitizeMol(mol)
+    except Exception:
+        mol.UpdatePropertyCache(strict=False)
+        Chem.SanitizeMol(mol, Chem.SanitizeFlags.SANITIZE_ALL ^
+                         Chem.SanitizeFlags.SANITIZE_PROPERTIES ^
+                         Chem.SanitizeFlags.SANITIZE_KEKULIZE)
+    mol.SetProp("_Name", f"{target.pdb}_peptide_{lo}-{hi}")
+    return mol
+
+
 def receptor_pdb(target, cif_path, outdir, keep_lipids=False):
     """Receptor-only PDB for docking (ligand, G protein, waters removed)."""
     from .struct import LIPIDS, SOLVENT

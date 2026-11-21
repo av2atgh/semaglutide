@@ -13,3 +13,5 @@ results/**/*.pdbqt
 results/**/poses/
 results/**/*_receptor.pdb
 results/**/*_probe.sdf
+data/ligands/chembl_glp1r_raw.json
+data/ligands/*_raw.json
