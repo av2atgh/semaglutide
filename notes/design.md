@@ -194,3 +194,43 @@ large and orforglipron is 883 Da, but it means the screen will preferentially
 retrieve the heaviest compounds the library offers, and that normalising the
 score for size removes the discrimination entirely. Leads should be read with
 their mass in view, and a size-matched comparison belongs in any follow-up.
+
+## Site B screen (2026-11-22)
+
+1,200 tier-2 survivors docked into 6XOX and scored against the orforglipron
+pose. The leaders score better than the measured actives on the term that
+discriminates: top-15 mean dG -11.65 against -10.39 for the 50 ChEMBL agonists,
+with the best at -13.12, below every measured active. rec is comparable rather
+than better (0.667 against 0.619). They are also lighter than the actives, 581
+Da mean in the top 100 against 671, so they are not winning through the mass
+bias the calibration exposed, which is the one encouraging thing that can be
+said about that confound here.
+
+The hotspot filter passed 1,195 of 1,200 and is therefore doing no work at this
+stage, consistent with its chance-level AUC. Tier 2 has already selected for
+compounds that can occupy the site.
+
+Synthetic contamination is the finding that matters. COCONUT holds entries that
+are not natural products, and the screen enriches for them: Ertl NP-likeness
+averages 0.95 across the library, -0.01 across the 1,200 screened, and 47 of
+the top 100 fall below zero. Several are recognisable synthetic screening
+compounds, including a naphthalene-oxadiazole tetrahydroimidazopyridine series
+and one entry still carrying its NCGC catalogue number. Since the question
+asked is which natural compound comes closest, the ranking is also reported
+restricted to np_score >= 1.0, which retains 302 of the 1,200, in
+results/screen/coconut_B/leads_nplike.csv.
+
+That restricted ranking is led by Oriciacridone A, a dimeric acridone alkaloid,
+and then by dimeric and oligomeric polyphenols: a chalcone dimer, Mahuannin D,
+2-arylbenzofurans, flavan-3-ols, proanthocyanins, neolignans, oligomeric
+stilbenes, and the indole diketopiperazine Waikikiamide B. The pattern is
+consistent across the top 50: two linked aromatic units at 520-700 Da, which is
+what a 737 A^2 two-lobed pocket would be expected to select.
+
+It is also the chemotype most likely to be a false positive. Proanthocyanidins,
+oligomeric stilbenes and polyphenols generally are frequent hitters that bind
+many proteins non-specifically and interfere with assay readouts, and docking
+scores a shape and a contact pattern, not agonism: nothing here distinguishes
+an agonist from an antagonist or a non-functional binder. The counter-screen
+against GCGR, GIPR and GLP-2R will remove compounds that bind every class B1
+receptor equally, and is the next thing worth reading.
