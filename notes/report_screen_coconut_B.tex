@@ -773,6 +773,129 @@ whether a defined molecule activates a defined receptor, purified material in
 a cAMP assay answers it in one experiment, without any of the extraction
 uncertainty above. That remains the recommendation of Section~\ref{sec:dose}.
 
+
+\section{Kitchen-scale extraction, and whether a decoction is any good}
+\label{sec:kitchen}
+
+\paragraph{What this section is for.} These protocols produce material for
+chemistry: something to weigh, dissolve and submit to an assay. Nothing in
+this report shows that any of these compounds does anything in a person, the
+GLP-1R hypothesis is untested, and Section~\ref{sec:morus} notes that
+mulberry's one established benefit is already fully attributed to a different
+molecule in a different plant part. A home extract is also an uncharacterised
+mixture: without HPLC, the content of the target compound in it is unknown,
+and the 24~mg/g figure this report uses varies roughly tenfold between
+individual root barks.
+
+\subsection{Is a decoction any good? No}
+
+The short answer is that it is the worst available option by more than an
+order of magnitude, and that the exposure model of Section~\ref{sec:exposure}
+was generous to it.
+
+The compounds are the problem. Kuwanon G and mulberrofuran G sit at clogP
+7.3 and 7.1, and a decoction asks water to dissolve them. The Delaney
+solubility model returns $10^{-8.7}$ and $10^{-8.1}$~mol/L, which is not a
+usable number --- the model is far outside its domain on a polyphenol with
+eight hydroxyls, and it certainly understates the truth --- but it points the
+right way. Prenylated flavonoids of this class typically fall in the range
+1--50~$\mu$g/mL in water. Taking that bracket, a 10~g bark decoction in
+500~mL recovers roughly 2--10\% of the 241~mg present, against the 30\%
+assumed in Table~\ref{tab:exposure}, and the compounds that do come across
+are the polar minority: the glycosides, the simple phenolic acids and, in
+leaf, the DNJ.
+
+What that does to the one reachable cell of Table~\ref{tab:sourcedose}:
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Preparation & Bark required per day & As a multiple of 10~g \\
+\midrule
+Complete extraction (Table~\ref{tab:sourcedose} assumption) & 59~g & 5.9$\times$ \\
+70--80\% ethanol, three macerations & 74~g & 7.4$\times$ \\
+40\% vodka, single maceration & 118~g & 12$\times$ \\
+Water decoction at 5\% & 1.2~kg & 118$\times$ \\
+Water decoction at 2\% & 2.9~kg & 295$\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So the choice of solvent decides the question. An ethanolic extract keeps the
+requirement inside the range a concentrated preparation could reach; a
+decoction moves it to kilograms of bark a day and takes it off the table
+entirely. This also means the traditional use of Sang Bai Pi, which is a
+decoction, cannot have been delivering these compounds in quantity, whatever
+else it was doing.
+
+\subsection{Protocols}
+
+Quantities are given for 10~g of coarsely ground dried root bark and scale
+linearly.
+
+\paragraph{A. Decoction (the control, and the one to beat).}
+10~g bark in 500~mL water, brought to a simmer and held 30~min, strained.
+Included because it is what the traditional literature means, and because an
+honest comparison needs it. Expect single-digit percent recovery of the
+target compounds.
+
+\paragraph{B. Spirit maceration (the practical kitchen route).}
+The target is 60--80\% ethanol by volume, which is where phenolic extraction
+peaks. From a 95\% neutral spirit, mix 75~mL spirit with 25~mL water for
+roughly 71\%. A 40\% vodka cannot reach that range and will underperform, but
+works at reduced yield.
+
+\begin{enumerate}\itemsep1pt
+\item Grind 10~g bark coarsely. Surface area matters more than fineness;
+powder clogs the filter.
+\item Add 100~mL of 70\% ethanol in a jar with a tight lid, a 1:10 ratio.
+\item Either stand three days at room temperature with a daily shake, or
+warm to 50--60~$^\circ$C for two hours by standing the sealed jar in a pan of
+hot water \emph{removed from the heat source}.
+\item Strain through a coffee filter and press the solids.
+\item Repeat twice more on the pressed solids with fresh solvent, and combine
+the three filtrates. The second and third passes matter: a single maceration
+leaves a large fraction behind.
+\end{enumerate}
+
+\paragraph{C. Ultrasonic assist.}
+A 40~kHz ultrasonic jewellery cleaner is the kitchen counterpart of the
+UAE--DES method in~\cite{uaedes2026}. Use 1:20 bark to 70\% ethanol, three
+cycles of 20~min, keeping the bath below 60~$^\circ$C. This reaches in an
+hour roughly what three days of maceration achieves.
+
+\paragraph{D. Concentration.}
+Pour the combined filtrate into a wide shallow dish and leave it in front of
+a fan at room temperature in a ventilated room until it reduces to a sticky
+dark resin. \textbf{Never evaporate ethanol over a hob, a flame, or in an
+oven.} Ethanol vapour is heavier than air, collects at bench level and
+ignites readily; this is the one genuinely dangerous step in the procedure
+and it is dangerous only if heat is applied.
+
+\paragraph{E. What cannot be done in a kitchen.}
+The classical route to these compounds goes through an ethyl acetate
+partition of the crude extract~\cite{parkkuwanon}, and the modern one through
+macroporous resin enrichment~\cite{uaedes2026}. Neither belongs in a domestic
+setting, and without one of them the product remains a crude mixture in which
+the target compounds are a minor component. Quantifying what is actually in
+it requires HPLC against an authentic standard.
+
+\subsection{Two things not to do}
+
+\textbf{Do not extract \org{Ephedra}.} Leads 4 and 5 come from
+\org{Ephedra sinica}, which contains ephedrine and pseudoephedrine. It is
+regulated in many jurisdictions, it has caused serious cardiovascular harm,
+and a kitchen extract has no dose control whatsoever. The mahuannin content
+of that plant is not a reason to go near it; buy the purified compound or
+leave it.
+
+\textbf{Do not treat the resin as a supplement.} It is a crude mixture of
+unknown composition from a plant whose root bark is a medicinal herb rather
+than a food, prepared to test a hypothesis that currently rests on a docking
+score. The route that answers the question is the one in
+Section~\ref{sec:dose}: buy kuwanon G and mulberrofuran G as reference
+standards, which are sold for exactly this purpose, and run a cAMP assay.
+
 \section{Caveats, in order of seriousness}
 
 \begin{enumerate}
