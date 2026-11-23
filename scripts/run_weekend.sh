@@ -52,7 +52,8 @@ LOAD_WAIT=${LOAD_WAIT:-60}
 LOAD_TRIES=${LOAD_TRIES:-120}
 EXH=${EXH:-8}
 LOGS=$ROOT/results/logs
-mkdir -p "$LOGS"
+SCRATCH=${SCRATCH:-$ROOT/results/tmp}
+mkdir -p "$LOGS" "$SCRATCH"
 
 TIER1_KEEP=${TIER1_KEEP:-8000}
 TIER2_KEEP_B=${TIER2_KEEP_B:-1200}
@@ -202,27 +203,34 @@ stage_screen_A1() {
 
 stage_confirm() {
   # a lead must behave in a second, independent structure of the same site
-  if [ -f results/screen/coconut_B/scores.csv ]; then
-    head_csv results/screen/coconut_B/scores.csv /tmp/lead_B.csv "$TOP_CONFIRM"
+  if [ -f results/screen/coconut_B/scores.csv ] && \
+     [ ! -f results/screen/confirm_B_6X1A/scores.csv ]; then
+    # the raw ranking is nearly half synthetic, so confirm the natural-product
+    # list when it exists: the question asked is about natural compounds
+    src=results/screen/coconut_B/leads_nplike.csv
+    [ -f "$src" ] || src=results/screen/coconut_B/scores.csv
+    head_csv "$src" "$SCRATCH/lead_B.csv" "$TOP_CONFIRM"
     run confirm_B_6X1A $PY -I scripts/04_screen.py --target 6X1A \
-      --library /tmp/lead_B.csv --tag confirm_B_6X1A --exhaustiveness 16 \
+      --library "$SCRATCH/lead_B.csv" --tag confirm_B_6X1A --exhaustiveness 16 \
       --num-modes 9 --cpu "$CPU" --nofilter
   fi
-  if [ -f results/screen/coconut_A1/scores.csv ]; then
-    head_csv results/screen/coconut_A1/scores.csv /tmp/lead_A1.csv "$TOP_CONFIRM"
+  if [ -f results/screen/coconut_A1/scores.csv ] && \
+     [ ! -f results/screen/confirm_A1_6X18/scores.csv ]; then
+    head_csv results/screen/coconut_A1/scores.csv "$SCRATCH/lead_A1.csv" "$TOP_CONFIRM"
     run confirm_A1_6X18 $PY -I scripts/04_screen.py --target 6X18 --subsite A1 \
-      --library /tmp/lead_A1.csv --tag confirm_A1_6X18 --exhaustiveness 16 \
+      --library "$SCRATCH/lead_A1.csv" --tag confirm_A1_6X18 --exhaustiveness 16 \
       --num-modes 9 --cpu "$CPU" --nofilter
   fi
 }
 
 stage_select() {
-  [ -f results/screen/coconut_B/scores.csv ] && \
+  [ -f results/screen/coconut_B/scores.csv ] && [ ! -d results/selectivity/sel_B ] && \
     run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B \
       --top "$TOP_CONFIRM" --tag sel_B --exhaustiveness "$EXH" --cpu "$CPU"
-  [ -f results/screen/coconut_A1/scores.csv ] && \
+  [ -f results/screen/coconut_A1/scores.csv ] && [ ! -d results/selectivity/sel_A1 ] && \
     run select_A1 $PY -I scripts/06_selectivity.py --from results/screen/coconut_A1 \
       --top "$TOP_CONFIRM" --tag sel_A1 --exhaustiveness "$EXH" --cpu "$CPU"
+  return 0
 }
 
 STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 confirm select"}
