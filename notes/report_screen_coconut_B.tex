@@ -93,6 +93,7 @@ computed and reported but not scored. Why only two terms is the subject of the
 next section.
 
 \subsection{Validation and calibration}
+\label{sec:calib}
 
 Self-docking reproduces the crystallographic poses: danuglipron 1.94~\AA{}
 RMSD, orforglipron 2.12~\AA. This is the precondition for trusting anything
@@ -971,6 +972,134 @@ than a food, prepared to test a hypothesis that currently rests on a docking
 score. The route that answers the question is the one in
 Section~\ref{sec:dose}: buy kuwanon G and mulberrofuran G as reference
 standards, which are sold for exactly this purpose, and run a cAMP assay.
+
+
+\section{Can the potency be modelled from the Lilly compound?}
+\label{sec:potency}
+
+Every quantity in Sections~\ref{sec:exposure} and~\ref{sec:kitchen} is held
+hostage by one unknown, the potency of the leads. This section tries to
+supply it by calibrating the docking score against compounds whose potency is
+measured, orforglipron first among them, and reports that the attempt fails.
+
+\subsection{The anchors}
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Compound & Role & Crystal-pose score & Measured EC$_{50}$ \\
+\midrule
+Orforglipron (\texttt{V6G}, \texttt{6XOX}) & the Lilly compound & $-14.17$ & 0.51~nM~\cite{sun2020} \\
+Danuglipron (\texttt{UK4}, \texttt{6X1A}) & second chemotype & $-12.75$ & --- \\
+\midrule
+Best natural-product lead & Oriciacridone A & $-13.12$ & unknown \\
+Top-20 leads & & $-13.12$ to $-10.37$ & unknown \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The temptation is immediate: the best lead at $-13.12$ falls between the two
+reference ligands, so interpolation would put it in the low nanomolar range.
+That reasoning is what the rest of this section exists to refuse.
+
+\subsection{Testing the score against measured potency}
+
+Fifty compounds in the calibration set have both a measured cAMP EC$_{50}$
+and a pose docked under exactly the conditions used for the screen. Their
+potencies span 0.012~nM to 1~$\mu$M, 4.9 log units, which is ample dynamic
+range for a predictive score to show itself.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Score & Pearson $r$ with $\log_{10}$EC$_{50}$ & Spearman & \\
+\midrule
+$\Delta G$ & $-0.235$ & $-0.264$ & right sign, $p = 0.064$ \\
+pharm & $+0.309$ & $+0.294$ & \emph{wrong} sign, $p = 0.038$ \\
+composite & $+0.184$ & $+0.250$ & \emph{wrong} sign \\
+rec & $+0.058$ & $+0.065$ & none \\
+hotspot recall & $+0.042$ & $+0.008$ & none \\
+ligand efficiency & $-0.063$ & $+0.053$ & none \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only $\Delta G$ points the right way, and not significantly. The composite
+that ranks the whole screen correlates with potency in the \emph{wrong}
+direction. Binning rather than correlating gives the same verdict
+non-parametrically, and worse: among these measured actives the best-scoring
+band is the \emph{least} potent.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Docking score band & $n$ & Median measured EC$_{50}$ \\
+\midrule
+$\Delta G \le -11.5$ (the band of leads 1--5) & 6 & 63.5~nM \\
+$-11.5 < \Delta G \le -10.5$ & 20 & 113.5~nM \\
+$\Delta G > -10.5$ & 24 & \textbf{7.4~nM} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Fitting anyway, $\log_{10}(\mathrm{EC}_{50}/\mathrm{nM}) = -1.92 - 0.299\,
+\Delta G$, gives $R^2 = 0.055$ and a residual standard deviation of 1.30 log
+units. Applied to the best lead it returns a point estimate of 100~nM with a
+95\% prediction interval of \textbf{0.29~nM to 35~$\mu$M}, a span of about
+$10^5$. The model is not merely imprecise; it carries no information worth
+propagating into the dose tables.
+
+\subsection{Why this was the expected result}
+
+It is the same assay and the same 185 compounds that gave ROC AUC 0.853 in
+Section~\ref{sec:calib}. Both numbers are true and they are not in conflict.
+Docking discriminates binders from non-binders, because gross shape
+complementarity differs between them; it does not rank affinity among
+binders, because the differences there are tenths of a kcal in desolvation,
+strain and entropy that a scoring function does not resolve. Reporting the
+enrichment without the regression would have been the misleading half of the
+picture, and the interpolation between orforglipron and danuglipron offered
+at the start of this section is exactly the error the regression forbids.
+
+\subsection{What can be said instead: a prior, not a prediction}
+
+With no usable regression, the defensible statement is a base rate. Among
+measured actives docking in this range, 52\% have EC$_{50}\le 30$~nM, which
+is the threshold Section~\ref{sec:kitchendose} identified as the point below
+which no preparation of the plant reaches the receptor.
+
+That figure is conditional on the compound being an active at all, and it is
+drawn from molecules that were synthesised and tested \emph{because} they were
+designed for this receptor. A natural product that was never designed for
+anything has a far lower prior, and structure-based virtual screens of this
+kind convert hits into confirmed actives at roughly 1--10\%.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Assumed P(active at all) & P(a given lead $\le$ 30~nM) & P(at least one of 12 leads) \\
+\midrule
+1\% & 0.5\% & 6\% \\
+5\% & 2.6\% & 27\% \\
+10\% & 5.2\% & 47\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Consequence}
+
+This is the honest state of the question. The only cell of
+Table~\ref{tab:sourcedose} that a plant could fill, and the 17~g/day estimate
+of Table~\ref{tab:kitchendose} that follows from it, both require a lead at
+or below roughly 10--30~nM, and the probability that any of the twelve
+natural-product leads clears that bar is somewhere between 6\% and 47\%
+depending on a base rate that is itself a guess.
+
+No further computation narrows this. The docking score has been asked what it
+knows about potency and has answered that it knows essentially nothing, which
+is a result about the method rather than about these molecules. A single cAMP
+dose-response on purified kuwanon G and mulberrofuran G would replace this
+entire section with a number.
 
 \section{Caveats, in order of seriousness}
 
