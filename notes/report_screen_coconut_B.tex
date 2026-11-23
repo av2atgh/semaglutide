@@ -26,7 +26,7 @@
 \toprule
 Screen reference & \texttt{coconut\_B} \\
 Target & GLP-1R, PDB \texttt{6XOX}, chain R; reference ligand \texttt{V6G} \\
-Library & COCONUT 2 (release 11-2026), 738{,}793 entries, CC0 \\
+Library & COCONUT 2 \cite{coconut}, release 11-2026, 738{,}793 entries \\
 Compounds docked & 1{,}200 \\
 Calibrated discrimination & ROC AUC 0.853, EF10\% 2.7 \\
 Confirmation structure & \texttt{6X1A} (queued) \\
@@ -38,13 +38,13 @@ Code state & commits \texttt{1df0775}, \texttt{5494cf9}, \texttt{60cf851} \\
 
 \section{The question, and what it had to be narrowed to}
 
-Semaglutide buries 1669~\AA$^2$ of GLP-1R, roughly three times what any
+Semaglutide~\cite{lau2015} buries 1669~\AA$^2$ of GLP-1R~\cite{zhang2021}, roughly three times what any
 drug-like molecule can bury. Whole-epitope mimicry is therefore not a chemical
 possibility but a geometric impossibility, and the task was split into the
 subsites a small molecule could plausibly occupy. This report covers the one
 that is a genuine small-molecule site: the pocket of orforglipron
-(LY3502970), Eli Lilly's oral non-peptide agonist, which is 883~Da and buries
-737~\AA$^2$ across 23 residues. Seven of those residues are shared with
+(LY3502970)~\cite{sun2020}, Eli Lilly's oral non-peptide agonist, which is
+883~Da and buries 737~\AA$^2$ across 23 residues. Seven of those residues are shared with
 subsite A1 of the semaglutide epitope (Leu141, Leu144, Tyr145, Tyr148,
 Met233, Leu384, Leu388), so a compound found here is not irrelevant to the
 peptide question.
@@ -67,9 +67,9 @@ Stage & In & Out & Basis \\
 \midrule
 Dockable window & 738{,}793 & 381{,}232 & MW 250--950, 18--68 heavy atoms, rot.\ bonds $\le$ 14 \\
 Tier 1 & 381{,}232 & 8{,}000 & 3-point pharmacophore + Morgan similarity, 8.3~ms each \\
-Tier 2 & 8{,}000 & 1{,}200 & 10 conformers, Open3DAlign onto the \texttt{V6G} pose \\
-Docking & 1{,}200 & ranked & smina in \texttt{6XOX}, exhaustiveness 8, 5 modes \\
-Natural products & 1{,}200 & 302 & Ertl NP-likeness $\ge 1.0$ \\
+Tier 2 & 8{,}000 & 1{,}200 & 10 conformers, Open3DAlign~\cite{o3a} onto the \texttt{V6G} pose \\
+Docking & 1{,}200 & ranked & smina~\cite{smina} in \texttt{6XOX}, exhaustiveness 8, 5 modes \\
+Natural products & 1{,}200 & 302 & Ertl NP-likeness~\cite{ertl} $\ge 1.0$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -100,7 +100,7 @@ downstream.
 Discrimination was then measured against labels that played no part in
 building the assay: 50 GLP-1R agonists with measured cAMP EC$_{50}\le 1~\mu$M
 and 50 compounds with measured EC$_{50}$ or IC$_{50}\ge 10~\mu$M, both from
-ChEMBL; plus 85 natural-product decoys matched to each active on MW, clogP,
+ChEMBL~\cite{chembl}; plus 85 natural-product decoys~\cite{dude} matched to each active on MW, clogP,
 HBD, HBA, rotatable bonds and charge, and required to be topologically distant
 (Morgan $r=2$ Tanimoto $\le 0.35$) from every active. All 185 were docked and
 scored identically to the screen.
@@ -149,7 +149,7 @@ compounds of very different size.
 
 Natural-product-like entries only (Ertl NP-likeness $\ge 1.0$), ranked by the
 calibrated composite. $\Delta G$ in kcal\,mol$^{-1}$; rec is the fraction of
-the orforglipron contact fingerprint reproduced. Sources are from LOTUS
+the orforglipron contact fingerprint reproduced. Sources are from LOTUS\cite{lotus}
 (v11, frozen 2026-04-13), which records a provenance for 18 of the top 30;
 a blank means LOTUS holds no organism record, not that the compound is
 synthetic.
@@ -311,7 +311,7 @@ fungus, which are chemical sources rather than dietary ones.
 \toprule
 Compound & Source material & Content & Consumed as \\
 \midrule
-Kuwanon G$^\dagger$ & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g & decoction, 6--15~g/day \\
+Kuwanon G$^\dagger$ & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g~\cite{morusHPLC} & decoction, 6--15~g/day~\cite{tcmdose} \\
 Mulberrofuran G$^\dagger$ & \org{Morus alba} root bark & not quantified & as above \\
 2-Arylbenzofurans & \org{M.\ alba}, \org{M.\ mongolica} root bark & not quantified & as above \\
 Chalcone dimer & \org{Morus macroura} & not quantified & not consumed \\
@@ -339,7 +339,7 @@ and never measured again --- and it is a real limit on any dietary argument.
 \subsection{What GLP-1R requires}
 
 From the 787 measured agonists assembled for the calibration (ChEMBL cAMP
-assays):
+assays)~\cite{chembl}:
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -351,8 +351,8 @@ median & 17.3~nM \\
 95th percentile & 408~nM \\
 fraction at or below 100~nM & 70\% \\
 \midrule
-Orforglipron, cAMP EC$_{50}$ & 0.51~nM \\
-Orforglipron, human Phase 1 plasma $C_\mathrm{max}$ & 1.5--14.9~ng/mL $=$ 1.7--16.9~nM \\
+Orforglipron, cAMP EC$_{50}$~\cite{sun2020} & 0.51~nM \\
+Orforglipron, human Phase 1 $C_\mathrm{max}$~\cite{pratt2023} & 1.5--14.9~ng/mL $=$ 1.7--16.9~nM \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -367,7 +367,7 @@ The honest way to estimate this is not to assume absorption but to borrow a
 measured value from the closest studied analogue. Procyanidin~B2 is a
 polyphenol dimer of 578~Da, close in size and class to these leads, and its
 human pharmacokinetics are known: a flavanol-rich cocoa supplying about
-256~mg of dimers gives a plasma peak near 41~nmol/L at two hours. In a 5~L
+256~mg of dimers gives a plasma peak near 41~nmol/L at two hours~\cite{holt2002}. In a 5~L
 plasma volume that is 0.21~$\mu$mol recovered from 443~$\mu$mol ingested, a
 fractional appearance at peak of \textbf{0.046\%}.
 
@@ -413,14 +413,14 @@ of magnitude.
 Three further facts weigh against the dietary reading.
 
 \textbf{These compounds are reported not to reach the circulation intact.} A
-2026 review of kuwanon G states that it has low oral bioavailability and does
-not reach the systemic circulation unchanged; the same is said of
+2026 review of kuwanon G~\cite{kuwanonReview} states that it has low oral
+bioavailability and does not reach the systemic circulation unchanged; the same is said of
 mulberrofuran G. The procyanidin~B2 figure used above is therefore an upper
 bound for this chemotype, not an estimate of it.
 
 \textbf{They are demonstrably promiscuous.} Kuwanon G, mulberrofuran G and
-albanol B are reported as PTP1B inhibitors, $\alpha$-glucosidase inhibitors
-and tyrosinase inhibitors. A compound with three unrelated published
+albanol B are reported as PTP1B inhibitors and $\alpha$-glucosidase
+inhibitors~\cite{ptp1b}, and as tyrosinase inhibitors~\cite{tyrosinase}. A compound with three unrelated published
 activities at comparable potency is a frequent hitter, which is the concern
 raised in caveat~2 and is here supported by direct evidence rather than by
 chemotype alone.
@@ -464,8 +464,8 @@ This is a limit of the design, not of the problem: every structure used here
 is an active state, agonist-bound and G-protein-coupled, so an antagonist
 occupying the same pocket scores identically to an agonist. A partial remedy
 is available and cheap. Inactive-state GLP-1R structures exist (\texttt{5VEW}
-at 2.7~\AA{} and \texttt{5VEX} at 3.0~\AA, both transmembrane domain with a
-negative allosteric modulator, plus a full-length peptide-free inactive
+at 2.7~\AA{} and \texttt{5VEX} at 3.0~\AA~\cite{song2017}, both transmembrane
+domain with a negative allosteric modulator, plus a full-length peptide-free inactive
 structure), the machinery to transfer a site between structures by
 superposition is already written for the counter-screen, and the labels
 needed to validate the idea are already downloaded: the qHTS assay
@@ -486,7 +486,8 @@ answer.
 \item \textbf{The winning chemotype is the classic false-positive chemotype.}
 Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
 proteins non-specifically and interfere with assay readouts. The counter-screen
-against GCGR, GIPR and GLP-2R is the test that matters: a compound scoring
+against GCGR~\cite{qiao2020}, GIPR~\cite{zhao2021} and
+GLP-2R~\cite{sun2020glp2} is the test that matters: a compound scoring
 equally at all four class B1 receptors is reporting on itself, not on GLP-1R.
 It is queued and not yet run.
 
@@ -544,5 +545,126 @@ Whole run & \texttt{scripts/run\_weekend.sh} \\
 Design notes, with the interface areas, subsite decomposition and the full
 calibration tables: \texttt{notes/design.md}. Library provenance, licences and
 download URLs: \texttt{notes/libraries.md}.
+
+
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{sun2020} Sun B, \emph{et al.} Structural basis for GLP-1 receptor
+activation by LY3502970, an orally active nonpeptide agonist.
+\emph{Proc.\ Natl.\ Acad.\ Sci.\ USA} \textbf{117} (2020).
+\href{https://doi.org/10.1073/pnas.2014879117}{10.1073/pnas.2014879117}. PDB \texttt{6XOX}.
+
+\bibitem{belousoff2020} Belousoff MJ, \emph{et al.} Differential GLP-1R binding
+and activation by peptide and non-peptide agonists. \emph{Mol.\ Cell}
+\textbf{80}, 485 (2020).
+\href{https://doi.org/10.1016/j.molcel.2020.09.020}{10.1016/j.molcel.2020.09.020}.
+PDB \texttt{6X1A}, \texttt{6X18}.
+
+\bibitem{zhang2021} Zhang X, \emph{et al.} Structure and dynamics of
+semaglutide- and taspoglutide-bound GLP-1R-Gs. \emph{Cell Rep.} \textbf{36}
+(2021). \href{https://doi.org/10.1016/j.celrep.2021.109374}{10.1016/j.celrep.2021.109374}.
+PDB \texttt{7KI0}.
+
+\bibitem{lau2015} Lau J, \emph{et al.} Discovery of the once-weekly
+glucagon-like peptide-1 (GLP-1) analogue semaglutide. \emph{J.\ Med.\ Chem.}
+\textbf{58} (2015). \href{https://doi.org/10.1021/acs.jmedchem.5b00726}{10.1021/acs.jmedchem.5b00726}.
+PDB \texttt{4ZGM}.
+
+\bibitem{qiao2020} Qiao A, \emph{et al.} Structural basis of G$_\mathrm{s}$ and
+G$_\mathrm{i}$ recognition by the human glucagon receptor. \emph{Science}
+\textbf{367} (2020). \href{https://doi.org/10.1126/science.aaz5346}{10.1126/science.aaz5346}.
+PDB \texttt{6LMK}.
+
+\bibitem{zhao2021} Zhao FH, \emph{et al.} Structural insights into hormone
+recognition by the human glucose-dependent insulinotropic polypeptide receptor.
+\emph{eLife} \textbf{10} (2021).
+\href{https://doi.org/10.7554/eLife.68719}{10.7554/eLife.68719}. PDB \texttt{7DTY}.
+
+\bibitem{sun2020glp2} Sun W, \emph{et al.} A unique hormonal recognition feature
+of the human glucagon-like peptide-2 receptor. \emph{Cell Res.} \textbf{30}
+(2020). \href{https://doi.org/10.1038/s41422-020-00442-0}{10.1038/s41422-020-00442-0}.
+PDB \texttt{7D68}.
+
+\bibitem{song2017} Song G, \emph{et al.} Human GLP-1 receptor transmembrane
+domain structure in complex with allosteric modulators. \emph{Nature}
+\textbf{546}, 312 (2017).
+\href{https://doi.org/10.1038/nature22378}{10.1038/nature22378}. PDB
+\texttt{5VEW}, \texttt{5VEX}.
+
+\bibitem{coconut} COCONUT 2: the COlleCtion of Open Natural prodUcTs.
+\emph{Nucleic Acids Res.} (2025).
+\href{https://doi.org/10.1093/nar/gkae1063}{10.1093/nar/gkae1063}. Release
+11-2026, CC0, 738{,}793 entries.
+
+\bibitem{lotus} LOTUS, the natural products occurrence database. Version~11,
+frozen 2026-04-13, CC~BY~4.0.
+\href{https://doi.org/10.5281/zenodo.19360665}{10.5281/zenodo.19360665}.
+
+\bibitem{chembl} ChEMBL, \url{https://www.ebi.ac.uk/chembl}. GLP-1R target
+\texttt{CHEMBL1784}, 113{,}886 activity records retrieved 2026-11-21.
+
+\bibitem{smina} Koes DR, Baumgartner MP, Camacho CJ. Lessons learned in
+empirical scoring with smina from the CSAR 2011 benchmarking exercise.
+\emph{J.\ Chem.\ Inf.\ Model.} \textbf{53}, 1893 (2013).
+\href{https://doi.org/10.1021/ci300604z}{10.1021/ci300604z}.
+
+\bibitem{ertl} Ertl P, Roggo S, Schuffenhauer A. Natural product-likeness score
+and its application for prioritization of compound libraries.
+\emph{J.\ Chem.\ Inf.\ Model.} \textbf{48}, 68 (2008).
+\href{https://doi.org/10.1021/ci700286x}{10.1021/ci700286x}.
+
+\bibitem{dude} Mysinger MM, Carchia M, Irwin JJ, Shoichet BK. Directory of
+useful decoys, enhanced (DUD-E). \emph{J.\ Med.\ Chem.} \textbf{55}, 6582
+(2012). \href{https://doi.org/10.1021/jm300687e}{10.1021/jm300687e}.
+
+\bibitem{o3a} Tosco P, Balle T, Shiri F. Open3DALIGN: an open-source software
+aimed at unsupervised ligand alignment. \emph{J.\ Comput.\ Aided Mol.\ Des.}
+\textbf{25}, 777 (2011). Used through the RDKit implementation,
+\url{https://www.rdkit.org}.
+
+\bibitem{shrake} Shrake A, Rupley JA. Environment and exposure to solvent of
+protein atoms. \emph{J.\ Mol.\ Biol.} \textbf{79}, 351 (1973).
+
+\bibitem{morusHPLC} Quantitative comparison of the marker compounds in different
+medicinal parts of \emph{Morus alba} L.\ using HPLC-DAD with chemometric
+analysis. \emph{Molecules} \textbf{25}, 5592 (2020).
+\href{https://doi.org/10.3390/molecules25235592}{10.3390/molecules25235592}.
+Source of the kuwanon G figure, mean over 57 root bark samples.
+
+\bibitem{holt2002} Holt RR, Lazarus SA, Sullards MC, Zhu QY, Schramm DD,
+Hammerstone JF, Fraga CG, Schmitz HH, Keen CL. Procyanidin dimer B2
+[epicatechin-(4$\beta$-8)-epicatechin] in human plasma after the consumption of
+a flavanol-rich cocoa. \emph{Am.\ J.\ Clin.\ Nutr.} \textbf{76}, 798 (2002).
+\href{https://doi.org/10.1093/ajcn/76.4.798}{10.1093/ajcn/76.4.798}, PMID
+12324293. Source of the 0.046\% fractional plasma appearance.
+
+\bibitem{kuwanonReview} Therapeutic potential of kuwanon G: from bioactivities
+to network-level mechanisms. \emph{Molecules} \textbf{31}, 2292 (2026).
+\href{https://doi.org/10.3390/molecules31132292}{10.3390/molecules31132292}.
+Source of the statement on oral bioavailability.
+
+\bibitem{ptp1b} Protein tyrosine phosphatase 1B inhibition and glucose uptake
+potentials of mulberrofuran G, albanol B and kuwanon G from root bark of
+\emph{Morus alba} L.\ in insulin-resistant HepG2 cells.
+\emph{Int.\ J.\ Mol.\ Sci.} \textbf{19}, 1542 (2018).
+\href{https://doi.org/10.3390/ijms19051542}{10.3390/ijms19051542}.
+
+\bibitem{tyrosinase} Structure--activity relationship of the tyrosinase
+inhibitors kuwanon G, mulberrofuran G and albanol B from \emph{Morus} species.
+PMC6099663 (2018).
+
+\bibitem{pratt2023} Pratt E, \emph{et al.} Orforglipron (LY3502970), a novel
+oral non-peptide glucagon-like peptide-1 receptor agonist: a Phase 1a study in
+healthy participants. \emph{Diabetes Obes.\ Metab.} (2023).
+\href{https://doi.org/10.1111/dom.15184}{10.1111/dom.15184}. Source of the
+human $C_\mathrm{max}$ range.
+
+\bibitem{tcmdose} Dosage for Cortex Mori (Sang Bai Pi), 6--15~g/day as a
+decoction, taken from practitioner materia medica references rather than a
+pharmacopoeia monograph; the Chinese Pharmacopoeia figure was not confirmed.
+See also Hong Kong Chinese Materia Medica Standards, Cortex Mori, Vol.~3.
+
+\end{thebibliography}
 
 \end{document}
