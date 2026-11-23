@@ -880,6 +880,82 @@ setting, and without one of them the product remains a crude mixture in which
 the target compounds are a minor component. Quantifying what is actually in
 it requires HPLC against an authentic standard.
 
+
+\subsection{Estimated daily dose of the kitchen extract}
+\label{sec:kitchendose}
+
+Carrying the whole chain through gives a number, with the caution that it
+rests on one measured potency-free assumption after another. The chain is:
+bark content $\to$ what ethanol pulls out $\to$ how concentrated the resin is
+$\to$ how much reaches plasma $\to$ how much is unbound $\to$ how that
+compares with EC$_{50}$. Every link has a spread, so rather than multiply
+point estimates the calculation was run as a Monte Carlo over 200{,}000 draws.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+Input & Distribution & Basis \\
+\midrule
+Kuwanon G in bark & lognormal, mean 24.1, sd 23.2~mg/g & measured~\cite{morusHPLC} \\
+Crude resin yield & uniform 8--18\% w/w & modelled, typical ethanolic bark extract \\
+Extraction efficiency & uniform 60--85\% & modelled, three macerations \\
+Plasma appearance at peak & lognormal, mean 0.046\% & measured~\cite{holt2002}, sd set to 65\% \\
+Unbound fraction & uniform 2--10\% & modelled, polyphenol protein binding \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The resin itself comes out at a median of \textbf{99~mg of kuwanon G per
+gram} (10--90\%: 33--294), i.e.\ a crude ethanolic extract is roughly a tenth
+target compound by weight, a four-fold enrichment over the bark.
+
+\begin{table}[htbp]
+\centering
+\caption{Daily dose of crude ethanolic extract required for free plasma
+concentration to reach EC$_{50}$ at peak, by assumed potency. Median and
+10--90\% interval over the Monte Carlo. The screen cannot place a lead on the
+potency axis.}
+\label{tab:kitchendose}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+Assumed EC$_{50}$ & Resin, g/day & (10--90\%) & Bark equivalent & P(dose $\le$ 20~g/day) \\
+\midrule
+10~nM & \textbf{16.5} & 3.9--70 & 130~g & 57\% \\
+30~nM & 49 & 12--211 & 389~g & 21\% \\
+100~nM & 165 & 39--704 & 1.3~kg & 3\% \\
+300~nM & 494 & 118--2112 & 3.9~kg & $<$1\% \\
+1~$\mu$M & 1645 & 393--7038 & 13~kg & $<$1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The answer, such as it is.} If a lead is a 10~nM agonist, the
+daily dose of kitchen extract is about \textbf{17~g of resin}, a heaped
+tablespoon, from roughly 130~g of root bark. That is a real quantity: large,
+unpleasant, but not impossible. At 30~nM it is 49~g/day and becomes
+impractical; at 100~nM and beyond it is not a dose at all.
+
+\paragraph{Why the interval is so wide.} The 10--90\% spread at 10~nM covers
+4 to 70~g, a factor of eighteen, and it is dominated by two terms. Bark
+content has a standard deviation nearly equal to its mean, so the particular
+root bark in hand may carry a tenth or three times the typical amount; and
+the plasma appearance fraction is borrowed from a different molecule in a
+different matrix. Note also that the median bark equivalent here, 130~g, is
+larger than the 74~g of Section~\ref{sec:kitchen}: that figure used the
+\emph{mean} content, while a lognormal with this spread has a median well
+below its mean, so the typical bark is poorer than the average bark.
+
+\paragraph{What the number is worth.} Table~\ref{tab:kitchendose} is an
+honest propagation of the uncertainty that exists, and it is still the wrong
+kind of answer, because the quantity that dominates everything is not in the
+table: the potency, which is unmeasured and whose plausible range spans the
+whole first column. A dose cannot be specified from a docking score. What the
+table does establish is a decision rule --- if purified kuwanon G or
+mulberrofuran G turns out weaker than about 30~nM in a cAMP assay, no
+preparation of this plant, kitchen or industrial, will reach the receptor,
+and the line of enquiry closes on a single measurement.
+
 \subsection{Two things not to do}
 
 \textbf{Do not extract \org{Ephedra}.} Leads 4 and 5 come from
