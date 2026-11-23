@@ -658,6 +658,121 @@ tested at GLP-1R, so the experiment has not been done.
 
 That experiment is the recommendation of this report.
 
+
+\section{Literature on \org{Morus} extracts: leaf, bark, and how to get the
+adducts out}
+\label{sec:morus}
+
+Since the screen points at \org{Morus}, what is already known about its
+extracts bears on whether the hypothesis is testable and how. Two things
+emerge: the clinical literature is about a different plant part acting
+through a different mechanism, and the traditional preparation is the wrong
+solvent for the compounds of interest.
+
+\subsection{The two plant parts are chemically different}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+& Leaf & Root bark (Cortex Mori, Sang Bai Pi) \\
+\midrule
+Principal actives & 1-deoxynojirimycin (DNJ), an iminosugar; flavonol glycosides; chlorogenic acid & prenylated flavonoids; 2-arylbenzofurans; Diels--Alder adducts (kuwanons, mulberrofurans, sanggenons); morusin \\
+Polarity & polar, water-soluble & lipophilic, clogP 5--9 \\
+Clinically tested & yes, extensively & no controlled trials for glycaemia \\
+Relevant here & no & yes: all the screen's \org{Morus} hits \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This division matters because the two literatures are routinely conflated
+under the name ``mulberry extract''.
+
+\subsection{What the clinical evidence actually shows}
+
+The controlled trials are of leaf or fruit extract and are consistent with a
+single mechanism, $\alpha$-glucosidase inhibition in the gut lumen by DNJ.
+
+\begin{itemize}\itemsep1pt
+\item Single doses of leaf extract standardised to 3, 6 or 9~mg DNJ lowered
+post-prandial glucose and insulin after a rice challenge in a crossover of
+12 subjects; 6~mg three times daily for 12 weeks was then tested in 76
+subjects with fasting glucose 110--140~mg/dL~\cite{asai2011}.
+\item An aqueous leaf extract at 2.5--5~g reduced glucose at 30 and 60~min
+after a maltose load in 50 healthy adults~\cite{mlae2013}.
+\item A 2025 randomised trial compared mulberry fruit extract against an
+equal dose of DNJ alone and found them bioequivalent, the effect ratio being
+0.903 (90\% CI 0.801--1.019)~\cite{bioeq2025}.
+\end{itemize}
+
+The last of these is the most informative and the least convenient. A formal
+bioequivalence test says that purified DNJ reproduces the extract's effect,
+which leaves little room for other constituents to be contributing. Nothing
+in the clinical literature points at the root bark adducts, and no controlled
+trial of root bark for glycaemic control appears to exist. The GLP-1R
+hypothesis of this report is therefore untested rather than contradicted ---
+but it is also unsupported by the clinical record, and the obvious reading of
+that record is that mulberry's known benefit is already fully explained.
+
+\subsection{Extraction: the traditional preparation is the wrong solvent}
+
+The adducts of interest have clogP above 7 (Section~\ref{sec:excluded}). A
+water decoction, which is how Sang Bai Pi is traditionally taken, is a poor
+match for them, and this is the quiet assumption behind the 30\% extraction
+row of Table~\ref{tab:exposure}. What the literature reports:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+Method & Reported outcome & Note \\
+\midrule
+Water decoction & low for prenylated phenols & the traditional preparation; not optimised for these \\
+80\% ethanol vs water & ethanol higher in phenolics and flavonoids; root higher than leaf & solvent comparison across parts \\
+Methanol, then EtOAc partition & the classical isolation route & how kuwanon G was first obtained~\cite{parkkuwanon} \\
+70\% ethanol, 95~$^\circ$C, $3\times$ & used to obtain both adducts from root bark & hot ethanolic reflux \\
+Ethanol maceration, 30~min, RT & analytical profiling of prenylated polyphenols & preparative only \\
+UAE--DES, betaine--sucrose & 232.9~$\pm$~1.0~mg GAE/g total phenolics & best optimised route reported~\cite{uaedes2026} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The best-characterised modern route is ultrasound-assisted extraction into a
+natural deep eutectic solvent followed by macroporous resin
+enrichment~\cite{uaedes2026}. Screening 36 solvent systems, a betaine--sucrose
+eutectic was best, with an optimum at 35\% water, 57~$^\circ$C, a
+liquid-to-solid ratio of 90~mL/g, 20~min of sonication at 520~W. That work is
+on Cortex Mori specifically, and its purpose is instructive: it coupled the
+extract to affinity ultrafiltration LC--MS and molecular docking to find
+tyrosinase inhibitors. The same workflow aimed at GLP-1R is feasible and
+would be a direct experimental counterpart to this report.
+
+Two limits should be stated. The UAE--DES figure is total phenolics as gallic
+acid equivalents, not a yield of any individual adduct, and no study appears
+to optimise extraction for kuwanon G or mulberrofuran G by name. So the
+extraction literature establishes that ethanolic and eutectic routes are
+substantially better than water, but it does not yet give a number that can
+be put into the exposure model in place of the assumed 30\%.
+
+\subsection{Consequences for testing the hypothesis}
+
+Three follow directly.
+
+\textbf{Use the root bark, not the leaf.} The leaf carries DNJ and essentially
+none of the chemotype the screen selected. A trial of mulberry leaf extract
+would test the wrong hypothesis, and three already exist.
+
+\textbf{Use ethanol, not a decoction.} A 70--80\% ethanolic extract, or the
+UAE--DES route for scale, is what puts the adducts in solution. The 59~g/day
+figure of Table~\ref{tab:sourcedose} assumed complete extraction; it is
+unreachable by decoction and perhaps reachable by an ethanolic concentrate.
+
+\textbf{Or skip the extract entirely.} Kuwanon G and mulberrofuran G are
+commercially available as reference standards. Given that the question is
+whether a defined molecule activates a defined receptor, purified material in
+a cAMP assay answers it in one experiment, without any of the extraction
+uncertainty above. That remains the recommendation of Section~\ref{sec:dose}.
+
 \section{Caveats, in order of seriousness}
 
 \begin{enumerate}
@@ -879,6 +994,30 @@ human $C_\mathrm{max}$ range.
 decoction, taken from practitioner materia medica references rather than a
 pharmacopoeia monograph; the Chinese Pharmacopoeia figure was not confirmed.
 See also Hong Kong Chinese Materia Medica Standards, Cortex Mori, Vol.~3.
+
+\bibitem{asai2011} Asai A, \emph{et al.} Effect of mulberry leaf extract with
+enriched 1-deoxynojirimycin content on postprandial glycemic control in
+subjects with impaired glucose metabolism. \emph{J.\ Diabetes Investig.}
+(2011). \href{https://doi.org/10.1111/j.2040-1124.2011.00101.x}{10.1111/j.2040-1124.2011.00101.x}.
+
+\bibitem{mlae2013} Acute intake of mulberry leaf aqueous extract affects
+postprandial glucose response after maltose loading: randomized double-blind
+placebo-controlled pilot study. \emph{J.\ Funct.\ Foods} (2013).
+\href{https://doi.org/10.1016/j.jff.2013.05.004}{10.1016/j.jff.2013.05.004}.
+
+\bibitem{bioeq2025} Bioequivalence of mulberry fruit extract and
+1-deoxynojirimycin for postprandial blood glucose lowering: a randomized trial
+in humans (2025). PMID 40419090.
+
+\bibitem{parkkuwanon} Park KM, \emph{et al.} Kuwanon G: an antibacterial agent
+from the root bark of \emph{Morus alba} against oral pathogens.
+\emph{J.\ Ethnopharmacol.} (2003). Cited here for the methanol/ethyl acetate
+isolation route, not for the antibacterial result.
+
+\bibitem{uaedes2026} Ultrasound-assisted deep eutectic solvent extraction and
+macroporous resin enrichment of polyphenols from Cortex Mori: screening of
+tyrosinase inhibitors via affinity ultrafiltration LC--MS and molecular
+docking. \emph{Ultrason.\ Sonochem.} (2026). PMID 42604606.
 
 \end{thebibliography}
 
