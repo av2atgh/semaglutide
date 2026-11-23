@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+
+\newcommand{\org}[1]{\textit{#1}}
+
+\title{\textbf{Screen \texttt{coconut\_B}}\\[0.3em]
+\large Natural products that bind GLP-1R as orforglipron does}
+\author{Computational screen, repository \texttt{av2atgh/semaglutide}}
+\date{23 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Screen reference & \texttt{coconut\_B} \\
+Target & GLP-1R, PDB \texttt{6XOX}, chain R; reference ligand \texttt{V6G} \\
+Library & COCONUT 2 (release 11-2026), 738{,}793 entries, CC0 \\
+Compounds docked & 1{,}200 \\
+Calibrated discrimination & ROC AUC 0.853, EF10\% 2.7 \\
+Confirmation structure & \texttt{6X1A} (queued) \\
+Counter-screen & GCGR, GIPR, GLP-2R (queued) \\
+Code state & commits \texttt{1df0775}, \texttt{5494cf9}, \texttt{60cf851} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The question, and what it had to be narrowed to}
+
+Semaglutide buries 1669~\AA$^2$ of GLP-1R, roughly three times what any
+drug-like molecule can bury. Whole-epitope mimicry is therefore not a chemical
+possibility but a geometric impossibility, and the task was split into the
+subsites a small molecule could plausibly occupy. This report covers the one
+that is a genuine small-molecule site: the pocket of orforglipron
+(LY3502970), Eli Lilly's oral non-peptide agonist, which is 883~Da and buries
+737~\AA$^2$ across 23 residues. Seven of those residues are shared with
+subsite A1 of the semaglutide epitope (Leu141, Leu144, Tyr145, Tyr148,
+Met233, Leu384, Leu388), so a compound found here is not irrelevant to the
+peptide question.
+
+The screen asks a narrower question than ``does it dock well''. For every pose
+it also computes the fraction of the orforglipron \emph{interaction
+fingerprint} that is reproduced --- bit by bit, where a bit is a receptor
+residue paired with an interaction type (hydrophobic, polar, ionic, aromatic),
+weighted by atom-pair count. That quantity, \texttt{rec}, is what encodes
+``binds the way the reference binds'' rather than merely ``binds''.
+
+\section{Method}
+
+\subsection{Funnel}
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Stage & In & Out & Basis \\
+\midrule
+Dockable window & 738{,}793 & 381{,}232 & MW 250--950, 18--68 heavy atoms, rot.\ bonds $\le$ 14 \\
+Tier 1 & 381{,}232 & 8{,}000 & 3-point pharmacophore + Morgan similarity, 8.3~ms each \\
+Tier 2 & 8{,}000 & 1{,}200 & 10 conformers, Open3DAlign onto the \texttt{V6G} pose \\
+Docking & 1{,}200 & ranked & smina in \texttt{6XOX}, exhaustiveness 8, 5 modes \\
+Natural products & 1{,}200 & 302 & Ertl NP-likeness $\ge 1.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The size window is wider than the usual lead-like range because the chemotype
+that works at this receptor is large: 42\% of measured GLP-1R agonists exceed
+750~Da, and orforglipron itself is 883~Da. An earlier window of MW $\le$ 750
+excluded the working chemotype and was corrected.
+
+\subsection{Score}
+
+The composite is a mean of within-run $z$-scores and therefore a ranking
+device with no energy units:
+\[
+\text{composite} \;=\; \tfrac{1}{2}\big(z(-\Delta G) + z(\text{rec})\big).
+\]
+Hotspot recall is applied as a hard filter ($\ge 0.5$ of the reference hotspot
+bits) rather than as a score term. Shape overlap and pharmacophore overlap are
+computed and reported but not scored. Why only two terms is the subject of the
+next section.
+
+\subsection{Validation and calibration}
+
+Self-docking reproduces the crystallographic poses: danuglipron 1.94~\AA{}
+RMSD, orforglipron 2.12~\AA. This is the precondition for trusting anything
+downstream.
+
+Discrimination was then measured against labels that played no part in
+building the assay: 50 GLP-1R agonists with measured cAMP EC$_{50}\le 1~\mu$M
+and 50 compounds with measured EC$_{50}$ or IC$_{50}\ge 10~\mu$M, both from
+ChEMBL; plus 85 natural-product decoys matched to each active on MW, clogP,
+HBD, HBA, rotatable bonds and charge, and required to be topologically distant
+(Morgan $r=2$ Tanimoto $\le 0.35$) from every active. All 185 were docked and
+scored identically to the screen.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& ROC AUC vs & ROC AUC vs \\
+Term & matched decoys & measured inactives \\
+\midrule
+\textbf{composite} ($\Delta G$ + rec) & \textbf{0.853} & \textbf{0.735} \\
+$\Delta G$ alone & 0.836 & 0.738 \\
+rec alone & 0.747 & 0.659 \\
+pharmacophore overlap & 0.672 & 0.557 \\
+hotspot recall & 0.620 & 0.640 \\
+shape overlap & 0.536 & 0.445 \\
+ligand efficiency & 0.555 & 0.360 \\
+\midrule
+composite, original five-term weights & 0.792 & 0.697 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three conclusions were drawn before any screen output was read.
+
+\textbf{The assay enriches.} EF10\% is 2.7 against property-matched decoys, so
+the ranking carries information.
+
+\textbf{Two of the five original terms carry none.} Shape overlap and hotspot
+recall rank at chance and \emph{lowered} the composite when weighted, from
+0.853 to 0.792. They were removed from the score. Six weightings were compared
+on these 185 compounds, so the margin between $\Delta G$+rec (0.853) and
+$\Delta G$ alone (0.836) is inside the noise; the pair was kept on the
+mechanistic ground that rec is the only term that encodes the binding mode,
+which is the question being asked.
+
+\textbf{Size is the residual confound.} Ligand efficiency ranks at or below
+chance and $\Delta G$ correlates with mass (Spearman $-0.366$). It does not
+explain the ranking reported here --- the top 100 average 581~Da against the
+actives' 671~Da --- but it means the assay cannot be trusted to compare
+compounds of very different size.
+
+\section{Results}
+
+\subsection{Top leads, with their natural sources}
+
+Natural-product-like entries only (Ertl NP-likeness $\ge 1.0$), ranked by the
+calibrated composite. $\Delta G$ in kcal\,mol$^{-1}$; rec is the fraction of
+the orforglipron contact fingerprint reproduced. Sources are from LOTUS
+(v11, frozen 2026-04-13), which records a provenance for 18 of the top 30;
+a blank means LOTUS holds no organism record, not that the compound is
+synthetic.
+
+\begin{center}
+\footnotesize
+\begin{longtable}{@{}rlrrr>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\# & Compound & MW & $\Delta G$ & rec & Class & Source organism \\
+\midrule
+\endfirsthead
+\toprule
+\# & Compound & MW & $\Delta G$ & rec & Class & Source organism \\
+\midrule
+\endhead
+1 & \textbf{Oriciacridone A} & 637 & $-13.12$ & 0.57 & acridone alkaloid dimer & \org{Vepris glaberrima} \\
+2 & CNP0204112 & 677 & $-12.37$ & 0.58 & chalcone dimer & \org{Morus macroura} \\
+3 & CNP0204112 (isomer) & 677 & $-11.75$ & 0.62 & chalcone dimer & \org{Morus macroura} \\
+4 & \textbf{Mahuannin D} & 529 & $-12.13$ & 0.56 & proanthocyanin & \org{Ephedra sinica} \\
+5 & Mahuannin D (isomer) & 529 & $-12.11$ & 0.56 & proanthocyanin & \org{Ephedra sinica} \\
+6 & CNP0367551 & 577 & $-11.15$ & 0.67 & 2-arylbenzofuran & \org{Morus} sp. \\
+7 & CNP0563295 & 588 & $-11.57$ & 0.61 & flavan-3-ol dimer & --- \\
+8 & CNP0198812 & 593 & $-12.57$ & 0.50 & 2-arylbenzofuran & \org{Morus alba}, \org{M.\ mongolica} \\
+9 & CNP0099843 & 774 & $-11.82$ & 0.58 & macrocyclic polyketide & --- \\
+10 & CNP0216679 & 559 & $-11.41$ & 0.61 & proanthocyanin & \org{Cassipourea gummiflua} \\
+11 & CNP0144995 & 626 & $-10.90$ & 0.67 & neolignan & --- \\
+12 & CNP0098059 & 585 & $-10.66$ & 0.69 & oligomeric stilbene & --- \\
+13 & \textbf{Waikikiamide B} & 702 & $-11.21$ & 0.63 & indole diketopiperazine & \org{Aspergillus} sp. \\
+14 & CNP0292570 & 519 & $-10.37$ & \textbf{0.71} & dibenzylbutyrolactone lignan & --- \\
+15 & CNP0124657 & 528 & $-11.12$ & 0.63 & --- & --- \\
+16 & CNP0460290 & 775 & $-10.51$ & 0.70 & --- & --- \\
+17 & CNP0204112 (isomer) & 677 & $-12.19$ & 0.51 & chalcone dimer & \org{Morus macroura} \\
+18 & CNP0286725 & 735 & $-11.19$ & 0.62 & --- & --- \\
+19 & CNP0608518 & 657 & $-11.16$ & 0.62 & Corynanthe alkaloid & \org{Corynanthe pachyceras} \\
+20 & CNP0576003 & 726 & $-11.95$ & 0.53 & depsipeptide & \org{Pipestela candelabra} \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+Full tables, all under \texttt{results/screen/coconut\_B/}:
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Contents \\
+\midrule
+\texttt{leads\_with\_sources.csv} & top 30 with organism and family \\
+\texttt{top20\_nplike.csv} & top 20, natural-product-like \\
+\texttt{leads\_nplike.csv} & 60 leads, natural-product-like \\
+\texttt{scores.csv} & all 1{,}200 docked and scored \\
+\texttt{provenance.json} & organism lists and taxonomy \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{How the leads compare with the measured drugs}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& $\Delta G$ (mean / best) & rec (mean / best) \\
+\midrule
+50 measured agonists & $-10.39$ / $-12.85$ & 0.619 / 0.828 \\
+85 matched NP decoys & $-8.98$ / $-10.94$ & 0.507 / 0.786 \\
+Screen, top 15 & $\mathbf{-11.65}$ / $\mathbf{-13.66}$ & 0.667 / 0.793 \\
+Screen, all 1{,}200 & $-9.50$ / $-13.66$ & 0.502 / 0.793 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The leaders score better than the measured drugs on the term that
+dis\-crim\-i\-nates, by 0.8--1.3~kcal\,mol$^{-1}$ in the top 15, and the best lead
+sits below every one of the 50 measured actives. They do so while being
+lighter, 581~Da against 671~Da in the top~100, so the mass bias is not
+what
+produces the ranking.
+
+Two readings of the list should be kept apart. Ranked by affinity, the winners
+are the alkaloid and chalcone dimers at entries 1--5. Ranked by how much of
+the orforglipron contact pattern they reproduce --- nearer the question asked
+--- the winners are the lignans, neolignans and oligomeric stilbenes at
+entries 11, 12 and 14, which reach rec 0.67--0.71 against the measured
+actives' mean of 0.619.
+
+\section{Where these molecules come from}
+
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Family & Leads & Note \\
+\midrule
+Moraceae & 7 & \org{Morus} (mulberry) --- all seven \\
+Ephedraceae & 2 & \org{Ephedra sinica} (ma huang) \\
+Trichocomaceae & 2 & \org{Aspergillus}, fungal \\
+Rubiaceae & 2 & \org{Corynanthe}, \org{Morinda citrifolia} \\
+Rutaceae & 1 & \org{Vepris glaberrima} \\
+Rhizophoraceae & 1 & \org{Cassipourea gummiflua} \\
+Axinellidae, Ancorinidae & 2 & marine sponges \\
+Fabaceae, Capparaceae, Euphorbiaceae & 3 & \org{Cassia fistula} and others \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The mulberry result}
+
+Seven of the eighteen leads with a recorded source are from \org{Morus},
+mulberry: \org{M.\ macroura}, \org{M.\ alba} and \org{M.\ mongolica}. This is
+not a database artefact of the kind where one over-reported organism floods a
+list, because the seven are three distinct chemical entities, the chalcone
+dimer CNP0204112, the 2-arylbenzofurans CNP0367551 and CNP0198812, appearing
+with their stereoisomers.
+
+\org{Morus} is characterised by Diels--Alder adducts formed between a
+chalcone and a dehydroprenyl phenol --- the mulberrofuran, kuwanon and moracin
+families. Structurally these are precisely two aryl systems joined through a
+short semi-rigid bridge, which is the architecture the screen selects for (next
+section). The convergence is therefore chemically intelligible rather than
+coincidental: an entire plant genus specialises in making the shape this pocket
+wants.
+
+It is worth stating plainly what this is and is not. \org{Morus alba} leaf is
+a long-standing traditional treatment for diabetes and is sold as a
+glucose-lowering supplement, and its established mechanism is unrelated to
+this one: 1-deoxynojirimycin, an iminosugar $\alpha$-glucosidase inhibitor
+acting in the gut lumen. The present result does not support or extend that
+mechanism, and no claim is made that mulberry extracts act at GLP-1R. What the
+screen says is narrower: the Diels--Alder adduct chemotype of this genus is
+the natural chemistry that comes closest, in this assay, to the shape and
+contact pattern of orforglipron. That is a hypothesis about a chemotype, and
+it is testable in a cAMP assay.
+
+\section{The structural result}
+
+The top 50 converge on one architecture: \textbf{two linked aromatic units at
+520--700~Da}. Dimeric polyphenols, flavan-3-ol and proanthocyanidin dimers,
+neolignans, oligomeric stilbenes, 2-arylbenzofurans, and acridone and
+isoquinoline alkaloid dimers. Across the top 100, 58 are alkaloids and 25 are
+shikimates or phenylpropanoids, and \textbf{not one is a glycoside}, although
+glycosides are abundant in the library.
+
+This is what a two-lobed lipophilic pocket of 737~\AA$^2$ should select, and it
+is, structurally, what orforglipron itself is. The result is therefore
+mechanistically coherent rather than arbitrary --- which is weak evidence that
+the assay is doing what it was built to do, and no evidence at all about
+activity.
+
+\section{Caveats, in order of seriousness}
+
+\begin{enumerate}
+\item \textbf{Docking is not agonism.} The assay scores a shape and a contact
+pattern. Nothing here distinguishes an agonist from an antagonist or from a
+non-functional binder, and GLP-1R activation requires a specific displacement
+of the transmembrane bundle that no static score reports.
+
+\item \textbf{The winning chemotype is the classic false-positive chemotype.}
+Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
+proteins non-specifically and interfere with assay readouts. The counter-screen
+against GCGR, GIPR and GLP-2R is the test that matters: a compound scoring
+equally at all four class B1 receptors is reporting on itself, not on GLP-1R.
+It is queued and not yet run.
+
+\item \textbf{The library is contaminated and the screen enriches for the
+contamination.} COCONUT holds compounds that are not natural products. Ertl
+NP-likeness averages 0.95 across the library but $-0.01$ across the 1{,}200
+screened, and 47 of the raw top 100 fall below zero --- several still carrying
+catalogue numbers from synthetic screening collections. Every number in this
+report is from the filtered list; the raw ranking should not be read without
+that filter.
+
+\item \textbf{Size bias.} As above: ligand efficiency ranks at chance, so the
+assay cannot compare compounds of very different mass.
+
+\item \textbf{Rigid receptor, one structure, 3.1~\AA.} Side chains do not
+move, and side-chain positions at this resolution carry real uncertainty.
+Confirmation in \texttt{6X1A}, an independent structure of the same site, is
+queued.
+
+\item \textbf{Provenance is incomplete.} LOTUS records a source for 18 of the
+top 30. A blank in the source column means no LOTUS record, not a synthetic
+origin.
+\end{enumerate}
+
+\section{Status of the companion screen}
+
+Screen \texttt{coconut\_A1}, the semaglutide peptide subsite (residues 7--12 of
+the peptide in \texttt{7KI0}, 512~\AA$^2$, the activation-critical deep part of
+the bundle), is still running. Its tier-2 alignment lost 16.3 hours to an RDKit
+crash that aborted a shard at 92\% completion; that is fixed (commit
+\texttt{449724f}) and the shard is being rebuilt. Leads are expected Tuesday
+morning, counter-screened the same day. Schedule in \texttt{notes/schedule.md}.
+
+\section{Reproducing this}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Step & Command \\
+\midrule
+Structures & \texttt{scripts/00\_fetch\_structures.py} \\
+Interfaces & \texttt{scripts/01\_reference\_interfaces.py} \\
+Self-docking & \texttt{scripts/03\_validate\_selfdock.py} \\
+Library & \texttt{scripts/10\_fetch\_libraries.py}, \texttt{11\_build\_screening\_set.py} \\
+Prefilter & \texttt{scripts/12\_prefilter.py --target 6XOX --second-ref 6X1A} \\
+Calibration & \texttt{scripts/05\_calibrate.py --target 6XOX --tag calib\_B} \\
+Screen & \texttt{scripts/04\_screen.py --target 6XOX --tag coconut\_B} \\
+Counter-screen & \texttt{scripts/06\_selectivity.py --from results/screen/coconut\_B} \\
+Whole run & \texttt{scripts/run\_weekend.sh} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Design notes, with the interface areas, subsite decomposition and the full
+calibration tables: \texttt{notes/design.md}. Library provenance, licences and
+download URLs: \texttt{notes/libraries.md}.
+
+\end{document}

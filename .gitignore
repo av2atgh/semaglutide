@@ -15,3 +15,9 @@ results/**/*_receptor.pdb
 results/**/*_probe.sdf
 data/ligands/chembl_glp1r_raw.json
 data/ligands/*_raw.json
+
+# LaTeX build artefacts
+notes/*.aux
+notes/*.log
+notes/*.out
+notes/*.toc

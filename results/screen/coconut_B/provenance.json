@@ -1,0 +1,269 @@
+{
+ "CNP0259897.1": {
+  "organisms": [
+   "Vepris glaberrima"
+  ],
+  "families": [
+   "Rutaceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0204112.2": {
+  "organisms": [
+   "Morus macroura"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0204112.3": {
+  "organisms": [
+   "Morus macroura"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0298024.2": {
+  "organisms": [
+   "Ephedra",
+   "Ephedra sinica"
+  ],
+  "families": [
+   "Ephedraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0298024.3": {
+  "organisms": [
+   "Ephedra",
+   "Ephedra sinica"
+  ],
+  "families": [
+   "Ephedraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0367551.2": {
+  "organisms": [
+   "Morus"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0563295.0": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0198812.4": {
+  "organisms": [
+   "Morus alba",
+   "Morus mongolica"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0099843.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0216679.2": {
+  "organisms": [
+   "Cassipourea gummiflua"
+  ],
+  "families": [
+   "Rhizophoraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0144995.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0098059.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0544263.2": {
+  "organisms": [
+   "Aspergillus"
+  ],
+  "families": [
+   "Trichocomaceae"
+  ],
+  "kingdoms": [
+   "Fungi"
+  ]
+ },
+ "CNP0292570.0": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0124657.5": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0460290.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0204112.1": {
+  "organisms": [
+   "Morus macroura"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0286725.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0608518.1": {
+  "organisms": [
+   "Corynanthe pachyceras"
+  ],
+  "families": [
+   "Rubiaceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0576003.1": {
+  "organisms": [
+   "Pipestela candelabra"
+  ],
+  "families": [
+   "Axinellidae"
+  ],
+  "kingdoms": [
+   "Metazoa"
+  ]
+ },
+ "CNP0544263.3": {
+  "organisms": [
+   "Aspergillus"
+  ],
+  "families": [
+   "Trichocomaceae"
+  ],
+  "kingdoms": [
+   "Fungi"
+  ]
+ },
+ "CNP0231509.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0167324.1": {
+  "organisms": [
+   "Cassia fistula"
+  ],
+  "families": [
+   "Fabaceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0124657.3": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0423180.1": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0198812.2": {
+  "organisms": [
+   "Morus alba",
+   "Morus mongolica"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0264076.2": {
+  "organisms": [
+   "Capparis flavicans",
+   "Joannesia princeps",
+   "Morinda citrifolia"
+  ],
+  "families": [
+   "Capparaceae",
+   "Euphorbiaceae",
+   "Rubiaceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ },
+ "CNP0365220.1": {
+  "organisms": [
+   "Jaspis splendens"
+  ],
+  "families": [
+   "Ancorinidae"
+  ],
+  "kingdoms": [
+   "Metazoa"
+  ]
+ },
+ "CNP0348306.0": {
+  "organisms": [],
+  "families": [],
+  "kingdoms": []
+ },
+ "CNP0198812.3": {
+  "organisms": [
+   "Morus alba",
+   "Morus mongolica"
+  ],
+  "families": [
+   "Moraceae"
+  ],
+  "kingdoms": [
+   "Archaeplastida"
+  ]
+ }
+}
