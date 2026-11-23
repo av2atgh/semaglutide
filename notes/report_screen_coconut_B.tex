@@ -157,6 +157,8 @@ synthetic.
 \begin{center}
 \footnotesize
 \begin{longtable}{@{}rlrrr>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\caption{Top natural-product-like leads of screen \texttt{coconut\_B}. Sources for these entries are collected in Table~\ref{tab:sources}.}
+\label{tab:leads}\\
 \toprule
 \# & Compound & MW & $\Delta G$ & rec & Class & Source organism \\
 \midrule
@@ -188,6 +190,11 @@ synthetic.
 \bottomrule
 \end{longtable}
 \end{center}
+
+Where these compounds come from, how much of them the source material
+contains, and what exposure that implies are taken up in
+Section~\ref{sec:exposure}; Table~\ref{tab:sources} maps each lead number
+above to its source.
 
 Full tables, all under \texttt{results/screen/coconut\_B/}:
 
@@ -298,37 +305,49 @@ the assay is doing what it was built to do, and no evidence at all about
 activity.
 
 \section{Natural sources, content, and the exposure that would be needed}
+\label{sec:exposure}
 
 \subsection{What the source material contains}
 
-Only two of the sourced leads come from material that anyone actually
-consumes. The rest are an African forest shrub, two marine sponges and a
-fungus, which are chemical sources rather than dietary ones.
+Table~\ref{tab:sources} carries the lead numbers of Table~\ref{tab:leads}, so
+each row can be read back to the compound that produced it. Only two of the
+sourced leads come from material that anyone actually consumes: the
+\org{Morus} entries at leads 2--8 and 17, and \org{Ephedra} at leads 4 and 5.
+The rest are an African forest shrub, two marine sponges and a fungus, which
+are chemical sources rather than dietary ones.
 
-\begin{center}
+\begin{table}[htbp]
+\centering
 \small
-\begin{tabular}{@{}llll@{}}
+\caption{Source material and content for the leads of Table~\ref{tab:leads}.
+The first column gives the rank in that table, so each row can be traced back
+to the compound that produced it.}
+\label{tab:sources}
+\footnotesize
+\begin{tabular}{@{}cll>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
 \toprule
-Compound & Source material & Content & Consumed as \\
+Lead \# & Compound & Source material & Content & Consumed as \\
 \midrule
-Kuwanon G$^\dagger$ & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g~\cite{morusHPLC} & decoction, 6--15~g/day~\cite{tcmdose} \\
-Mulberrofuran G$^\dagger$ & \org{Morus alba} root bark & not quantified & as above \\
-2-Arylbenzofurans & \org{M.\ alba}, \org{M.\ mongolica} root bark & not quantified & as above \\
-Chalcone dimer & \org{Morus macroura} & not quantified & not consumed \\
-Mahuannin D & \org{Ephedra sinica} & not quantified & decoction (restricted) \\
-Oriciacridone A & \org{Vepris glaberrima} bark & not quantified & not consumed \\
-Proanthocyanin & \org{Cassipourea gummiflua} bark & not quantified & topical use \\
-Corynanthe alkaloid & \org{Corynanthe pachyceras} bark & not quantified & not consumed \\
-Waikikiamide B & \org{Aspergillus} sp. & fermentation & not consumed \\
-Depsipeptide & \org{Pipestela candelabra} (sponge) & not quantified & not consumed \\
+1 & Oriciacridone A & \org{Vepris glaberrima} bark & not quantified & not consumed \\
+2, 3, 17 & Chalcone dimer & \org{Morus macroura} & not quantified & not consumed \\
+4, 5 & Mahuannin D & \org{Ephedra sinica} & not quantified & decoction (restricted) \\
+6, 8 & 2-Arylbenzofurans & \org{M.\ alba}, \org{M.\ mongolica} root bark & not quantified & decoction, 6--15~g/day~\cite{tcmdose} \\
+10 & Proanthocyanin & \org{Cassipourea gummiflua} bark & not quantified & topical use \\
+13 & Waikikiamide B & \org{Aspergillus} sp. & fermentation & not consumed \\
+19 & Corynanthe alkaloid & \org{Corynanthe pachyceras} bark & not quantified & not consumed \\
+20 & Depsipeptide & \org{Pipestela candelabra} (sponge) & not quantified & not consumed \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\footnotesize\itshape Reference compounds of the same family, not themselves screen hits:}\\
+--$^\dagger$ & Kuwanon G & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g~\cite{morusHPLC} & decoction, 6--15~g/day~\cite{tcmdose} \\
+--$^\dagger$ & Mulberrofuran G & \org{Morus alba} root bark & not quantified & as above \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are the best-studied
-members of the \org{Morus} Diels--Alder adduct family and stand in here for
-the screen's own \org{Morus} hits, whose individual contents are not
-published. The kuwanon G figure is a mean over 57 samples by HPLC-DAD, with a
+{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are not themselves
+screen hits. They are the best-studied members of the \org{Morus}
+Diels--Alder adduct family and stand in for the screen's own \org{Morus}
+hits at leads 2, 3, 6, 8 and 17, whose individual contents are not published. The kuwanon G figure is a mean over 57 samples by HPLC-DAD, with a
 standard deviation almost as large as the mean: content varies roughly
 tenfold between individual root barks.}
 
@@ -371,9 +390,14 @@ human pharmacokinetics are known: a flavanol-rich cocoa supplying about
 plasma volume that is 0.21~$\mu$mol recovered from 443~$\mu$mol ingested, a
 fractional appearance at peak of \textbf{0.046\%}.
 
-Applying that fraction to a mulberry root bark decoction:
+Applying that fraction to a mulberry root bark decoction gives
+Table~\ref{tab:exposure}.
 
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Estimated plasma exposure from a mulberry root bark decoction,
+using the measured fractional appearance of an ingested polyphenol dimer.}
+\label{tab:exposure}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Preparation & Kuwanon G ingested & Peak total plasma & Peak free$^\ddagger$ \\
@@ -384,7 +408,7 @@ Preparation & Kuwanon G ingested & Peak total plasma & Peak free$^\ddagger$ \\
 10~g, 30\% aqueous extraction & 72~mg & 10~nM & 0.5~nM \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 {\footnotesize $^\ddagger$Assuming 95\% plasma protein binding, which is
 conservative for a polyphenol; many bind albumin more tightly than that.
