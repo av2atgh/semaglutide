@@ -62,6 +62,7 @@ TIER2_KEEP_A1=${TIER2_KEEP_A1:-1200}
 POOL_LIMIT=${POOL_LIMIT:-150000}
 N_PER_ACTIVE=${N_PER_ACTIVE:-3}
 TOP_CONFIRM=${TOP_CONFIRM:-25}
+SOURCE_KEEP=${SOURCE_KEEP:-500}
 
 say() { echo "[$(date '+%F %T')] $*"; }
 
@@ -201,6 +202,31 @@ stage_screen_A1() {
     --dirs "results/screen/coconut_A1_*-of-$SHARDS" --out results/screen/coconut_A1
 }
 
+stage_source_B() {
+  # hits -> source organisms -> everything those organisms make -> screen again.
+  # The main window removes lipophilic donor-rich polyphenols, which is most of
+  # what these genera make; it threw out both canonical Morus adducts, one of
+  # them by 0.10 of a log unit. Here the window is relaxed for the organisms
+  # the screen itself nominated, rather than for all 738k compounds.
+  local d=data/libraries/prefilter_source_B
+  [ -f results/screen/source_B/scores.csv ] && { say "skip source_B"; return 0; }
+  [ -f data/libraries/source_screen.csv ] || {
+    say "source_B needs data/libraries/source_screen.csv (run 17_build_source_set.py)"
+    return 0; }
+  if [ ! -f $d/tier2.csv ]; then
+    parallel_shards tier2_source_B $PY -I scripts/12_prefilter.py --target 6XOX \
+      --second-ref 6X1A --library data/libraries/source_screen.csv --tag source_B \
+      --tier1-keep 2000 --tier2-keep 100000 --shard '{S}'
+    merge_tier2 $d "$SOURCE_KEEP"
+  fi
+  [ -f $d/tier2.csv ] || { say "source_B: tier 2 produced nothing"; return 0; }
+  parallel_shards screen_source_B $PY -I scripts/04_screen.py --target 6XOX \
+    --library $d/tier2.csv --tag source_B --exhaustiveness "$EXH" --cpu "$CPU" \
+    --nofilter --drop-poses --shard '{S}'
+  run source_B_merge $PY -I scripts/15_merge.py \
+    --dirs "results/screen/source_B_*-of-$SHARDS" --out results/screen/source_B
+}
+
 stage_confirm() {
   # a lead must behave in a second, independent structure of the same site
   if [ -f results/screen/coconut_B/scores.csv ] && \
@@ -233,7 +259,7 @@ stage_select() {
   return 0
 }
 
-STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 confirm select"}
+STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 source_B confirm select"}
 say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu ($NICE), "\
     "exhaustiveness $EXH, pausing whenever load >= $LOAD_MAX"
 for s in $STAGES; do
