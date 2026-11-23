@@ -1,6 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{longtable}
 \usepackage{array}
 \usepackage{amsmath}
@@ -355,6 +356,94 @@ The screen's own hits are mostly unquantified. This is the normal state of
 natural-product chemistry --- a compound is isolated and characterised once,
 and never measured again --- and it is a real limit on any dietary argument.
 
+
+\subsection{How the reference compounds compare with the hits}
+\label{sec:struct}
+
+Calling kuwanon G and mulberrofuran G stand-ins is a claim about chemistry
+and should be shown rather than asserted. Figure~\ref{fig:morus} puts them
+beside the three \org{Morus} hits they stand for.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_morus.png}
+\caption{The screen's \org{Morus} hits (top) and the two reference compounds
+(bottom). Leads 6 and 8 share the 2-arylbenzofuran joined to a fused pyran
+that defines mulberrofuran G; lead 2 shares the chalcone carbonyl and the
+cyclohexene bridge formed in the Diels--Alder step that defines kuwanon G.
+All five are two aryl systems joined through a short semi-rigid linker.}
+\label{fig:morus}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Morgan ($r=2$) Tanimoto similarity between the \org{Morus} hits and
+the reference compounds. The last row is the control: the two reference
+compounds are no more similar to each other than the hits are to them.}
+\label{tab:sim}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& mulberrofuran G & kuwanon G \\
+\midrule
+Lead 2, chalcone dimer & 0.284 & \textbf{0.383} \\
+Lead 6, 2-arylbenzofuran & \textbf{0.425} & 0.211 \\
+Lead 8, 2-arylbenzofuran & \textbf{0.518} & 0.212 \\
+\midrule
+mulberrofuran G vs kuwanon G & \multicolumn{2}{c}{0.282} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last row is what licenses the substitution. Mulberrofuran G and kuwanon G
+are both canonical \org{Morus} Diels--Alder adducts, yet resemble each other
+only at Tanimoto 0.282 --- this is a chemically diverse family, not a series.
+Two of the three hits resemble their reference more closely than that (0.425
+and 0.518 against mulberrofuran G), and the third resembles kuwanon G more
+closely (0.383). The hits therefore sit inside the family's own spread. The
+substitution is legitimate at the level of \emph{family}, which is the level
+at which the content figure is being used, and not at the level of scaffold
+or series, at which nothing here should be read.
+
+\subsection{The reference compounds were excluded by the screening window}
+\label{sec:excluded}
+
+Checking the above exposed something that belongs in the caveats. Both
+reference compounds are present in COCONUT --- mulberrofuran G as
+\texttt{CNP0170527}, kuwanon G as \texttt{CNP0181016} --- and \textbf{neither
+entered the screen}. They were removed by the property window before tier~1:
+
+\begin{center}
+\begin{tabular}{@{}llr l@{}}
+\toprule
+Compound & Property & Value & Window \\
+\midrule
+mulberrofuran G & clogP & 7.10 & $\le 7.0$, failed by 0.10 \\
+\midrule
+kuwanon G & clogP & 7.33 & $\le 7.0$ \\
+ & HBD & 8 & $\le 6$ \\
+ & TPSA & 209 & $\le 200$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mulberrofuran G missed on a single descriptor by a tenth of a log unit.
+
+The window was set for compounds that could plausibly be absorbed, and the
+caps on clogP, hydrogen-bond donors and polar surface area are the standard
+ones. But oligomeric polyphenols are lipophilic and donor-rich by
+construction, so those three caps select against precisely the chemotype that
+went on to win the screen. The screen found the \org{Morus} Diels--Alder
+adducts despite a filter that removes the best-known members of the family.
+
+Two consequences follow. The convergence on this chemotype reported in
+Section~5 is, if anything, understated, since the family was sampled with its
+most prominent members missing. And the natural extension of this work is not
+another ranking but a re-run with the clogP, HBD and TPSA caps relaxed, which
+would admit kuwanon G, mulberrofuran G and their relatives and allow the
+reference compounds to be scored on the same footing as the hits. Docking
+those two compounds directly is queued; it is two compounds and a minute of
+compute, and it will say whether the stand-ins would have ranked at all.
+
 \subsection{What GLP-1R requires}
 
 From the 787 measured agonists assembled for the calibration (ChEMBL cAMP
@@ -623,6 +712,15 @@ assay cannot compare compounds of very different mass.
 move, and side-chain positions at this resolution carry real uncertainty.
 Confirmation in \texttt{6X1A}, an independent structure of the same site, is
 queued.
+
+\item \textbf{The property window selects against the winning chemotype.}
+Both reference compounds of the \org{Morus} family, kuwanon G and
+mulberrofuran G, are in COCONUT and neither entered the screen: the caps on
+clogP, hydrogen-bond donors and polar surface area removed them, mulberrofuran
+G by 0.10 of a log unit. Oligomeric polyphenols are lipophilic and donor-rich
+by construction, so the filter is biased against the class that won. See
+Section~\ref{sec:excluded}; the remedy is a re-run with those three caps
+relaxed.
 
 \item \textbf{Provenance is incomplete.} LOTUS records a source for 18 of the
 top 30. A blank in the source column means no LOTUS record, not a synthetic
