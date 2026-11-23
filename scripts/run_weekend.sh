@@ -251,7 +251,7 @@ stage_confirm() {
 
 stage_select() {
   [ -f results/screen/coconut_B/scores.csv ] && [ ! -d results/selectivity/sel_B ] && \
-    run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B \
+    run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B --scores leads_nplike.csv \
       --top "$TOP_CONFIRM" --tag sel_B --exhaustiveness "$EXH" --cpu "$CPU"
   [ -f results/screen/coconut_A1/scores.csv ] && [ ! -d results/selectivity/sel_A1 ] && \
     run select_A1 $PY -I scripts/06_selectivity.py --from results/screen/coconut_A1 \
