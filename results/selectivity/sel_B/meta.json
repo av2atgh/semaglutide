@@ -1,0 +1,23 @@
+{
+ "source": "results/screen/coconut_B",
+ "ca_fit_rmsd": {
+  "6LMK": {
+   "rmsd": 1.65,
+   "pairs": 230,
+   "identity": 0.534,
+   "centre_gap": 2.97
+  },
+  "7DTY": {
+   "rmsd": 1.29,
+   "pairs": 243,
+   "identity": 0.511,
+   "centre_gap": 3.85
+  },
+  "7D68": {
+   "rmsd": 1.43,
+   "pairs": 251,
+   "identity": 0.488,
+   "centre_gap": 4.31
+  }
+ }
+}
