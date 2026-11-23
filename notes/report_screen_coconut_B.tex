@@ -297,6 +297,161 @@ mechanistically coherent rather than arbitrary --- which is weak evidence that
 the assay is doing what it was built to do, and no evidence at all about
 activity.
 
+\section{Natural sources, content, and the exposure that would be needed}
+
+\subsection{What the source material contains}
+
+Only two of the sourced leads come from material that anyone actually
+consumes. The rest are an African forest shrub, two marine sponges and a
+fungus, which are chemical sources rather than dietary ones.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Compound & Source material & Content & Consumed as \\
+\midrule
+Kuwanon G$^\dagger$ & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g & decoction, 6--15~g/day \\
+Mulberrofuran G$^\dagger$ & \org{Morus alba} root bark & not quantified & as above \\
+2-Arylbenzofurans & \org{M.\ alba}, \org{M.\ mongolica} root bark & not quantified & as above \\
+Chalcone dimer & \org{Morus macroura} & not quantified & not consumed \\
+Mahuannin D & \org{Ephedra sinica} & not quantified & decoction (restricted) \\
+Oriciacridone A & \org{Vepris glaberrima} bark & not quantified & not consumed \\
+Proanthocyanin & \org{Cassipourea gummiflua} bark & not quantified & topical use \\
+Corynanthe alkaloid & \org{Corynanthe pachyceras} bark & not quantified & not consumed \\
+Waikikiamide B & \org{Aspergillus} sp. & fermentation & not consumed \\
+Depsipeptide & \org{Pipestela candelabra} (sponge) & not quantified & not consumed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are the best-studied
+members of the \org{Morus} Diels--Alder adduct family and stand in here for
+the screen's own \org{Morus} hits, whose individual contents are not
+published. The kuwanon G figure is a mean over 57 samples by HPLC-DAD, with a
+standard deviation almost as large as the mean: content varies roughly
+tenfold between individual root barks.}
+
+The screen's own hits are mostly unquantified. This is the normal state of
+natural-product chemistry --- a compound is isolated and characterised once,
+and never measured again --- and it is a real limit on any dietary argument.
+
+\subsection{What GLP-1R requires}
+
+From the 787 measured agonists assembled for the calibration (ChEMBL cAMP
+assays):
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Measured GLP-1R agonist potency & EC$_{50}$ \\
+\midrule
+5th percentile & 0.08~nM \\
+median & 17.3~nM \\
+95th percentile & 408~nM \\
+fraction at or below 100~nM & 70\% \\
+\midrule
+Orforglipron, cAMP EC$_{50}$ & 0.51~nM \\
+Orforglipron, human Phase 1 plasma $C_\mathrm{max}$ & 1.5--14.9~ng/mL $=$ 1.7--16.9~nM \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The working drug therefore occupies the receptor at single-digit to low
+double-digit nanomolar \emph{total} plasma concentration, sustained across a
+daily dosing interval, with a compound of sub-nanomolar intrinsic potency.
+
+\subsection{What a plant can deliver}
+
+The honest way to estimate this is not to assume absorption but to borrow a
+measured value from the closest studied analogue. Procyanidin~B2 is a
+polyphenol dimer of 578~Da, close in size and class to these leads, and its
+human pharmacokinetics are known: a flavanol-rich cocoa supplying about
+256~mg of dimers gives a plasma peak near 41~nmol/L at two hours. In a 5~L
+plasma volume that is 0.21~$\mu$mol recovered from 443~$\mu$mol ingested, a
+fractional appearance at peak of \textbf{0.046\%}.
+
+Applying that fraction to a mulberry root bark decoction:
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Preparation & Kuwanon G ingested & Peak total plasma & Peak free$^\ddagger$ \\
+\midrule
+6~g root bark, complete extraction & 144~mg & 19~nM & 1.0~nM \\
+10~g, complete extraction & 240~mg & 32~nM & 1.6~nM \\
+15~g, complete extraction & 360~mg & 48~nM & 2.4~nM \\
+10~g, 30\% aqueous extraction & 72~mg & 10~nM & 0.5~nM \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\footnotesize $^\ddagger$Assuming 95\% plasma protein binding, which is
+conservative for a polyphenol; many bind albumin more tightly than that.
+Complete extraction is a deliberate upper bound: these adducts are lipophilic
+prenylated phenols and a water decoction will not extract them quantitatively,
+so the 30\% row is nearer reality.}
+
+\subsection{Reading the two numbers against each other}
+
+The result is not the one expected. Delivery is \emph{not} the limiting step:
+a realistic mulberry preparation puts a dimer into plasma at roughly 10--50~nM
+total, overlapping the 1.7--16.9~nM at which orforglipron works. Free
+concentration, 0.5--2.5~nM, is lower but still the same order as the
+therapeutic window.
+
+The limiting step is potency, and it is entirely unmeasured. Nothing in this
+work establishes that any lead is an agonist at all, let alone a potent one.
+A virtual-screening hit of this kind typically lands in the micromolar range
+on first testing; if that holds here, the required plasma concentration is
+1000~nM and the gap to what a plant delivers is a factor of 20--100, before
+accounting for the free fraction. If instead a lead were a 10--50~nM agonist,
+a concentrated root-bark extract would sit in a plausible range. The screen
+cannot distinguish these cases, and the difference between them is two orders
+of magnitude.
+
+Three further facts weigh against the dietary reading.
+
+\textbf{These compounds are reported not to reach the circulation intact.} A
+2026 review of kuwanon G states that it has low oral bioavailability and does
+not reach the systemic circulation unchanged; the same is said of
+mulberrofuran G. The procyanidin~B2 figure used above is therefore an upper
+bound for this chemotype, not an estimate of it.
+
+\textbf{They are demonstrably promiscuous.} Kuwanon G, mulberrofuran G and
+albanol B are reported as PTP1B inhibitors, $\alpha$-glucosidase inhibitors
+and tyrosinase inhibitors. A compound with three unrelated published
+activities at comparable potency is a frequent hitter, which is the concern
+raised in caveat~2 and is here supported by direct evidence rather than by
+chemotype alone.
+
+\textbf{Mulberry's known antidiabetic mechanism is a different one.}
+\org{Morus alba} is a long-standing traditional diabetes treatment and a
+marketed glucose-lowering supplement, but its established mechanism is
+1-deoxynojirimycin, an iminosugar $\alpha$-glucosidase inhibitor acting in the
+gut lumen. That mechanism neither supports nor is supported by the present
+result, and nothing here should be read as evidence that mulberry preparations
+act at GLP-1R.
+
+\subsection{What this changes}
+
+The dietary question and the pharmacological question separate cleanly.
+
+As \emph{food or decoction}, the case is unproven and the prior is poor: an
+unmeasured potency, a chemotype that does not survive first-pass, and a plant
+whose known mechanism is something else. No dietary recommendation follows
+from this work.
+
+As \emph{chemical matter}, the position is better than the dietary arithmetic
+suggests. Mulberry root bark is a concentrated and commercially available
+source of a chemotype at 2.4\% of dry weight, kuwanon G and mulberrofuran G
+are purchasable as reference standards, and a cAMP assay on five or six
+purified \org{Morus} adducts would settle in a week what no amount of
+additional docking can. No kuwanon or mulberrofuran appears to have been
+tested at GLP-1R, so the experiment has not been done.
+
+That experiment is the recommendation of this report.
+
 \section{Caveats, in order of seriousness}
 
 \begin{enumerate}
@@ -304,6 +459,29 @@ activity.
 pattern. Nothing here distinguishes an agonist from an antagonist or from a
 non-functional binder, and GLP-1R activation requires a specific displacement
 of the transmembrane bundle that no static score reports.
+
+This is a limit of the design, not of the problem: every structure used here
+is an active state, agonist-bound and G-protein-coupled, so an antagonist
+occupying the same pocket scores identically to an agonist. A partial remedy
+is available and cheap. Inactive-state GLP-1R structures exist (\texttt{5VEW}
+at 2.7~\AA{} and \texttt{5VEX} at 3.0~\AA, both transmembrane domain with a
+negative allosteric modulator, plus a full-length peptide-free inactive
+structure), the machinery to transfer a site between structures by
+superposition is already written for the counter-screen, and the labels
+needed to validate the idea are already downloaded: the qHTS assay
+\texttt{CHEMBL2114788} was excluded from the actives precisely because it
+measures \emph{inverse} agonists. Docking each lead into both conformations
+and taking $\Delta\Delta G = \Delta G_\mathrm{inactive} -
+\Delta G_\mathrm{active}$ gives a state-preference score, which can be
+calibrated against those agonist and inverse-agonist labels and kept only if
+it discriminates, as shape overlap and hotspot recall were dropped when they
+did not. It is about an hour of compute for the lead set and is queued as
+stage \texttt{statepref}.
+
+Even then the proxy is weak: it compares shape complementarity to two static
+snapshots rather than the free energy of a conformational equilibrium, and it
+cannot see partial or biased agonism. A cAMP assay remains the only real
+answer.
 
 \item \textbf{The winning chemotype is the classic false-positive chemotype.}
 Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
