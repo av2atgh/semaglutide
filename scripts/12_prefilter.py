@@ -79,11 +79,19 @@ def tier1(df, p2d_ref, mor_ref, keep, report_every=20000):
 
 def tier2(df, ref_mol, ref_feats, rec, keep, n_conf=10, seed=42, report_every=250):
     """Align conformers onto the reference pose and score them in place."""
-    t0, rows = time.time(), []
+    t0, rows, skipped = time.time(), [], 0
     ref_mmff = AllChem.MMFFGetMoleculeProperties(ref_mol)
     for i, (name, smi) in enumerate(zip(df["name"].values, df["smiles"].values)):
-        mol = LG.prepare_3d(smi, name=str(name), n_conf=n_conf, seed=seed)
+        # No single compound may end the stage. RDKit can abort inside its C++
+        # optimisers rather than return a failure, and this loop runs unattended
+        # for sixteen hours at a stretch, so everything per-compound is caught
+        # and counted here.
+        try:
+            mol = LG.prepare_3d(smi, name=str(name), n_conf=n_conf, seed=seed)
+        except Exception:
+            mol = None
         if mol is None:
+            skipped += 1
             continue
         try:
             props = AllChem.MMFFGetMoleculeProperties(mol)
@@ -96,12 +104,12 @@ def tier2(df, ref_mol, ref_feats, rec, keep, n_conf=10, seed=42, report_every=25
         for cid, alg in enumerate(algs):
             try:
                 o3a_score = alg.Align()
+                one = mol
+                sh = SC.shape_sim_conf(one, ref_mol, cid)
+                ph = SC.pharm_overlap(ref_feats, SC.features(one, conf_id=cid))
+                cl = SC.clashes(rec, LG.mol_to_atoms(one, conf_id=cid))
             except Exception:
                 continue
-            one = mol
-            sh = SC.shape_sim_conf(one, ref_mol, cid)
-            ph = SC.pharm_overlap(ref_feats, SC.features(one, conf_id=cid))
-            cl = SC.clashes(rec, LG.mol_to_atoms(one, conf_id=cid))
             sc = sh + ph - 0.05 * cl
             if best is None or sc > best["align_score"]:
                 best = dict(name=name, smiles=smi, conf=cid, o3a=o3a_score,
@@ -113,6 +121,9 @@ def tier2(df, ref_mol, ref_feats, rec, keep, n_conf=10, seed=42, report_every=25
             el = time.time() - t0
             print(f"  tier2 {i+1}/{len(df)}  {el:.0f}s  "
                   f"({el/(i+1):.2f} s/cmpd)", flush=True)
+    if skipped:
+        print(f"  tier2: {skipped} compounds skipped (no usable conformer)",
+              flush=True)
     s = pd.DataFrame(rows)
     if not len(s):
         return s

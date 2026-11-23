@@ -97,16 +97,33 @@ def prepare_3d(smiles, name="lig", n_conf=1, seed=0xf00d, max_iters=500):
     if mol is None:
         return None
     mol = Chem.AddHs(mol)
-    ps = AllChem.ETKDGv3()
-    ps.randomSeed = seed
-    ps.useSmallRingTorsions = True
-    cids = AllChem.EmbedMultipleConfs(mol, numConfs=n_conf, params=ps)
+
+    # Embedding can abort rather than fail: RDKit 2026.03.6 raises
+    # "Invariant Violation: bad direction in linearSearch" out of the BFGS
+    # optimiser on some molecules, which killed an unattended shard 16 hours
+    # in, 9250 compounds of 10000. No single molecule may do that, so a failed
+    # embedding is retried once without the small-ring torsion terms the
+    # failure comes from, and then given up on.
+    cids = []
+    for attempt, small_rings in enumerate((True, False)):
+        ps = AllChem.ETKDGv3()
+        ps.randomSeed = seed + attempt
+        ps.useSmallRingTorsions = small_rings
+        try:
+            cids = AllChem.EmbedMultipleConfs(mol, numConfs=n_conf, params=ps)
+        except Exception:
+            cids = []
+        if len(cids):
+            break
     if not len(cids):
         return None
     try:
         AllChem.MMFFOptimizeMoleculeConfs(mol, maxIters=max_iters)
     except Exception:
-        AllChem.UFFOptimizeMoleculeConfs(mol, maxIters=max_iters)
+        try:
+            AllChem.UFFOptimizeMoleculeConfs(mol, maxIters=max_iters)
+        except Exception:
+            pass  # an unminimised embedding still aligns and docks
     mol.SetProp("_Name", name)
     return mol
 
