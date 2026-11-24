@@ -346,12 +346,18 @@ Lead \# & Compound & Source material & Content & Consumed as \\
 \end{tabular}
 \end{table}
 
-{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are not themselves
-screen hits. They are the best-studied members of the \org{Morus}
-Diels--Alder adduct family and stand in for the screen's own \org{Morus}
-hits at leads 2, 3, 6, 8 and 17, whose individual contents are not published. The kuwanon G figure is a mean over 57 samples by HPLC-DAD, with a
-standard deviation almost as large as the mean: content varies roughly
-tenfold between individual root barks.}
+{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are not hits of the
+main screen, which excluded both on property caps. They are the best-studied
+members of the \org{Morus} Diels--Alder adduct family and stand in for the
+screen's own \org{Morus} hits at leads 2, 3, 6, 8 and 17, whose individual
+contents are not published. The source-directed screen of
+Section~\ref{sec:source} has since scored both: mulberrofuran G ranks 6th of
+362 \org{Morus}-genus skeletons and kuwanon G 167th, so the two are no longer
+interchangeable and mulberrofuran G is the one to test. The kuwanon G figure
+is a mean over 57 samples by HPLC-DAD, with a standard deviation almost as
+large as the mean: content varies roughly tenfold between individual root
+barks. No mg/g figure for mulberrofuran G in root bark could be found; the
+published quantitative marker panels for this plant part do not include it.}
 
 The screen's own hits are mostly unquantified. This is the normal state of
 natural-product chemistry --- a compound is isolated and characterised once,
@@ -405,6 +411,14 @@ substitution is legitimate at the level of \emph{family}, which is the level
 at which the content figure is being used, and not at the level of scaffold
 or series, at which nothing here should be read.
 
+Section~\ref{sec:source} revisits this with both compounds docked rather than
+assumed, and the family-level argument survives while the pairing does not:
+the two references differ by 161 rank places out of 362, so treating them as
+equivalent stand-ins --- which the rest of this section and
+Sections~\ref{sec:morus}--\ref{sec:kitchendose} do, having been written
+before either was scored --- overstates kuwanon G and understates
+mulberrofuran G.
+
 \subsection{The reference compounds were excluded by the screening window}
 \label{sec:excluded}
 
@@ -436,14 +450,132 @@ construction, so those three caps select against precisely the chemotype that
 went on to win the screen. The screen found the \org{Morus} Diels--Alder
 adducts despite a filter that removes the best-known members of the family.
 
-Two consequences follow. The convergence on this chemotype reported in
-Section~5 is, if anything, understated, since the family was sampled with its
-most prominent members missing. And the natural extension of this work is not
-another ranking but a re-run with the clogP, HBD and TPSA caps relaxed, which
-would admit kuwanon G, mulberrofuran G and their relatives and allow the
-reference compounds to be scored on the same footing as the hits. Docking
-those two compounds directly is queued; it is two compounds and a minute of
-compute, and it will say whether the stand-ins would have ranked at all.
+One consequence follows immediately: the convergence on this chemotype
+reported in Section~5 is, if anything, understated, since the family was
+sampled with its most prominent members missing.
+
+The remedy taken was not a re-run of the whole library with the caps relaxed,
+which would mostly have added unabsorbable compounds from organisms nothing
+had implicated. It was to relax the window only for the organisms the screen
+itself nominated, and screen those again. That is the subject of
+Section~\ref{sec:source}, and it settles the question these two compounds
+were standing in for.
+
+\subsection{The source-directed screen}
+\label{sec:source}
+
+The screen ran library $\to$ hits. Taking the result above seriously means
+running it the other way: hits $\to$ source organisms $\to$ everything those
+organisms make $\to$ screen again. Compounds were drawn from LOTUS for the
+eight genera behind the site B leads, with only the bounds the docking engine
+needs applied --- a size range, one component, no net charge --- and clogP,
+HBD, TPSA and rotatable bonds deliberately uncapped. That gave 1{,}016
+compounds, of which the top 500 by tier-2 alignment were docked in
+\texttt{6XOX} under the same calibrated score
+(\texttt{scripts/17\_build\_source\_set.py}).
+
+\paragraph{The window, not the chemistry, was the problem.} \textbf{45 of the
+top 50 of this screen would have been rejected by the main screen's property
+window.} The caps were removing the chemotype, exactly as
+Section~\ref{sec:excluded} suspected.
+
+\paragraph{Stereoisomer duplicates give the assay a precision.} 100 of the 362
+distinct skeletons among the 500 appear in LOTUS as 2--7 recorded
+stereoisomers. Docking the same skeleton twice with different stereochemistry
+is as close to a replicate as this design allows, and the spread is not small:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Within-skeleton spread & median & 90th pct \\
+\midrule
+$\Delta G$ & 0.52 kcal/mol & 1.34 \\
+composite & 0.31 & 1.02 \\
+rank, of 500 & 50 & 133 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The between-compound standard deviation of the composite is 0.88. The assay
+therefore separates different compounds only about three times better than it
+separates the same compound drawn twice, so \textbf{a rank difference smaller
+than about 50 places carries no information}, and a $\Delta G$ difference
+below about 0.5~kcal/mol carries none either. This bound applies to every
+table in this report, including Table~\ref{tab:leads}. It is the only
+replicate-based error estimate available here, and it was not available before
+this screen produced the duplicates that yield it.
+
+\paragraph{The two reference compounds separate.} Ranks below collapse each
+skeleton to its best-scoring stereoisomer, leaving 362 entries.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Compound & Rank of 362 & $\Delta G$ & rec \\
+\midrule
+\textbf{Mulberrofuran G} & \textbf{6} & $-12.02$ & 0.72 \\
+\textbf{Kuwanon G} & \textbf{167} & $-9.10$ & 0.43 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This is the answer to the question the stand-ins were standing in for, and it
+splits them.
+
+\textbf{Mulberrofuran G earns its place.} Excluded from the main screen by
+0.10 of a log unit in clogP, it ranks sixth of 362 against its own genus, and
+its $\Delta G$ of $-12.02$ would have placed it inside the site B top twelve
+of Table~\ref{tab:leads}. Had the window been 7.1 rather than 7.0, this report
+would have been partly about it.
+
+\textbf{Kuwanon G does not.} It ranks 167th, mid-pack, at $\Delta G - 9.10$
+against the 50 measured agonists' mean of $-10.39$. By this assay it is an
+ordinary \org{Morus} polyphenol. It is the most cited member of the family and
+it was nominated by the literature, not by the screen --- which is precisely
+the distinction this exercise was built to be able to draw.
+
+\paragraph{What the genus actually offers.}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{2.6cm}rrl@{}}
+\toprule
+\# & Compound & Organisms & MW & $\Delta G$ & rec \\
+\midrule
+1 & \textbf{Kuwanol E} & \org{M.\ alba} & 651 & $-12.79$ & 0.77 \\
+2 & \texttt{SRC00235} & \org{M.\ alba}, \org{mongolica} & 647 & $-12.98$ & 0.72 \\
+3 & \texttt{SRC00047} & five \org{Morus} spp. & 679 & $-12.80$ & 0.72 \\
+4 & \texttt{SRC00572} & \org{Morus} & 709 & $-11.99$ & 0.77 \\
+5 & \texttt{SRC00467} & \org{M.\ alba}, \org{lhou} & 631 & $\mathbf{-13.87}$ & 0.60 \\
+6 & \textbf{Mulberrofuran G} & \org{M.\ alba}, \org{lhou} & 563 & $-12.02$ & 0.72 \\
+7 & \textbf{Chalcomoracin} & three \org{Morus} spp. & 649 & $-12.26$ & 0.70 \\
+8 & \texttt{SRC00597} & \org{M.\ mongolica} & 695 & $-11.61$ & 0.74 \\
+9 & \texttt{SRC00498} & \org{M.\ insignis} & 649 & $-12.49$ & 0.66 \\
+10 & \textbf{Kuwanon R} & three \org{Morus} spp. & 663 & $-12.21$ & 0.67 \\
+11 & \textbf{Artonin I} & \org{M.\ alba} & 693 & $-12.28$ & 0.66 \\
+12 & \texttt{SRC00308} & \org{M.\ macroura} & 649 & $-12.15$ & 0.67 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Five of the twelve carry no trivial name in PubChem, only \texttt{SCHEMBL} or
+\texttt{DTXSID} identifiers: recorded structures with no supplier and, in
+practice, nothing to order.
+
+\paragraph{Two things this does not show.} \org{Morus} holds 401 of the 500
+docked compounds, against 30 for \org{Ephedra} and 24 for \org{Vepris}, simply
+because LOTUS records far more \org{Morus} chemistry --- forty years of it. So
+``44 of the top 50 are \org{Morus}'' is partly sampling, and the defensible
+statement is narrower: within the genera this screen nominated, the
+\org{Morus} Diels--Alder adducts and prenylated 2-arylbenzofurans are the
+best-scoring chemotype available.
+
+And the ceiling did not move. The source screen's best $\Delta G$, $-13.87$,
+and best rec, 0.77, are within the error bar established above of the main
+screen's $-13.66$ and 0.79 over 1{,}200 compounds. Relaxing the window for
+these genera recovered compounds that belonged in the lead list; it did not
+produce a better lead than the library already held.
 
 \subsection{What GLP-1R requires}
 
@@ -952,10 +1084,24 @@ honest propagation of the uncertainty that exists, and it is still the wrong
 kind of answer, because the quantity that dominates everything is not in the
 table: the potency, which is unmeasured and whose plausible range spans the
 whole first column. A dose cannot be specified from a docking score. What the
-table does establish is a decision rule --- if purified kuwanon G or
-mulberrofuran G turns out weaker than about 30~nM in a cAMP assay, no
-preparation of this plant, kitchen or industrial, will reach the receptor,
-and the line of enquiry closes on a single measurement.
+table does establish is a decision rule --- if the purified compound turns out
+weaker than about 30~nM in a cAMP assay, no preparation of this plant, kitchen
+or industrial, will reach the receptor, and the line of enquiry closes on a
+single measurement.
+
+\paragraph{Which compound the rule should be applied to.} This table is built
+on kuwanon G because kuwanon G is the compound with a measured bark content.
+Section~\ref{sec:source} has since shown it to be the weaker of the two
+references by a wide margin, 167th against 6th of 362, which makes
+mulberrofuran G the compound to put in the assay first. The two are of similar
+mass and both concentrate in root bark, so the shape of the calculation
+carries over; what does not carry over is the content term, since no measured
+mg/g figure for mulberrofuran G in root bark exists. Applied to
+mulberrofuran G this table therefore has one more unmeasured link than it has
+for kuwanon G, and quantifying that compound in the bark in hand is a
+prerequisite to any dose statement about it. The decision rule itself is
+indifferent to which compound it is applied to, and should be applied to
+mulberrofuran G.
 
 \subsection{Two things not to do}
 
@@ -1101,6 +1247,159 @@ is a result about the method rather than about these molecules. A single cAMP
 dose-response on purified kuwanon G and mulberrofuran G would replace this
 entire section with a number.
 
+\section{Confirmation and counter-screen}
+\label{sec:confirm}
+
+Two tests were held back as the ones that could overturn the result. Both have
+now run, and they disagree with each other.
+
+\subsection{Selectivity across the class B1 family}
+\label{sec:select}
+
+The 25 NP-filtered leads were docked into the three closest class B1
+receptors, with the \texttt{6XOX} box carried into each by superposing the
+receptor chains (Section~\ref{sec:boxbug}). A positive $\Delta$ means weaker
+at the off-target, i.e.\ selective for GLP-1R.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & GCGR \texttt{6LMK} & GIPR \texttt{7DTY} & GLP-2R \texttt{7D68} \\
+\midrule
+Aligned identity to GLP-1R & 53\% & 51\% & 49\% \\
+Mean $\Delta G$ over the leads & $-10.63$ & $-9.59$ & $-9.99$ \\
+Mean $\Delta$ & $+0.78$ & $+1.84$ & $+1.40$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mean $\Delta G$ at GLP-1R is $-11.41$, so mean selectivity is
+\textbf{1.34~kcal/mol}. Of the 25 leads, \textbf{21 prefer GLP-1R}; 11 clear
+1~kcal/mol at all three panels, which is the threshold that means anything
+against the 0.52~kcal/mol replicate spread of Section~\ref{sec:source}; and
+two score at least 1~kcal/mol \emph{better} at an off-target.
+
+\textbf{Caveat~2 of this report is relieved, not dismissed.} The worry was
+that a compound scoring equally at all four class B1 receptors would be
+reporting on itself rather than on GLP-1R. These do not score equally: the
+deltas scatter from $-2.27$ to $+3.33$, which is what a real counter-screen
+looks like and is not what the broken one produced. But 1.34~kcal/mol is about
+one log unit of affinity, a modest margin, and \textbf{GCGR is the hard one},
+as its 53\% identity predicts: mean $\Delta$ $+0.78$ against $+1.84$ at GIPR,
+and both promiscuous leads are promiscuous specifically against the glucagon
+receptor. Any compound taken forward needs a measured GCGR counter-assay.
+
+\paragraph{Selectivity reorders the list.} It is information the composite
+does not contain.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{3.1cm}rrrl@{}}
+\toprule
+Lead & Compound & Class & GCGR & GIPR & GLP-2R & Verdict \\
+\midrule
+1 & Oriciacridone A & dimeric acridone alkaloid & $+1.96$ & $+2.45$ & $+2.05$ & \textbf{selective} \\
+12 & \texttt{CNP0292570} & dibenzylbutyrolactone lignan & $+1.75$ & $+1.99$ & $+2.80$ & \textbf{selective} \\
+7 & \texttt{CNP0216679} & proanthocyanin & $+1.43$ & $+1.88$ & $+1.31$ & \textbf{selective} \\
+4 & \texttt{CNP0198812} & 2-arylbenzofuran & $+1.33$ & $+1.24$ & $+1.57$ & \textbf{selective} \\
+11 & \texttt{CNP0098059} & oligomeric stilbene & $+0.89$ & $+2.24$ & $+1.55$ & weak at GCGR \\
+6 & \texttt{CNP0563295} & flavan-3-ol dimer & $+0.78$ & $+1.37$ & $+0.64$ & not selective \\
+10 & \texttt{CNP0144995} & neolignan & $+0.73$ & $+2.79$ & $+2.78$ & weak at GCGR \\
+2 & \texttt{CNP0204112} & chalcone dimer & $+0.73$ & $+2.02$ & $+1.83$ & weak at GCGR \\
+9 & \texttt{CNP0367551} & 2-arylbenzofuran & $+0.25$ & $+0.88$ & $-0.29$ & not selective \\
+5 & \texttt{CNP0099843} & macrocyclic polyketide & $-0.05$ & $+0.93$ & $+1.00$ & not selective \\
+--- & \texttt{CNP0544263} & --- & $\mathbf{-1.97}$ & $+1.42$ & $+0.77$ & GCGR-preferring \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lead~1 holds up on both axes: the best $\Delta G$ in the screen and selective
+past the error bar at all three panels. But \textbf{lead~9, which has the best
+contact-fingerprint recovery in the entire screen at rec 0.67 and which
+Section~3 singled out as nearest the question asked, is among the least
+selective}, and lead~12, the lowest-scoring of the twelve, is the second most
+selective. Leads~3 and~8 of Table~\ref{tab:leads} are absent because the
+counter-screen takes the head of the NP-filtered list.
+
+On both filters together, the compounds left standing are
+\textbf{oriciacridone~A} and \textbf{\texttt{CNP0292570}} --- which is not the
+pair either ranking alone would have given.
+
+\subsection{Confirmation in a second structure fails, on box volume}
+\label{sec:confirmfail}
+
+The same 25 leads were re-docked in \texttt{6X1A}, the danuglipron complex, as
+an independent structure of the same site. The result does not confirm
+anything: Spearman correlation of $\Delta G$ between the two structures is
+$\mathbf{-0.389}$ --- negative --- mean $|\Delta\Delta G|$ is 8.92~kcal/mol,
+and six leads score \emph{positive}, up to $+23$~kcal/mol, which is not a weak
+binding but a failure to be placed at all.
+
+That pattern is diagnostic, and the diagnosis is not chemistry:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \texttt{6XOX} & \texttt{6X1A} \\
+\midrule
+$\Delta G$ vs molecular weight, Spearman & $+0.019$ & $\mathbf{+0.666}$ \\
+Box volume & 10{,}414~\AA$^3$ & 8{,}262~\AA$^3$ \\
+Smallest box dimension & 20.0~\AA & 16.4~\AA \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In \texttt{6XOX} the score is independent of mass; in \texttt{6X1A} it tracks
+mass strongly. The six leads that failed average 705~Da, the seven that
+docked cleanly 563~Da. The box is built from the reference ligand's extent
+plus a 5~\AA{} pad, and danuglipron is a smaller molecule than orforglipron,
+so the \texttt{6X1A} box comes out 21\% smaller in volume and only 16.4~\AA{}
+across its tight axis. A 700~Da two-lobed polyphenol does not fit in it, and a
+compound that cannot be placed returns a clash-dominated positive score.
+
+So this is a setup artifact, not a finding about the leads, and it is reported
+rather than buried because the honest version of a confirmation stage is one
+that can fail. It is queued again with the pad raised to 7~\AA, which brings
+the tight axis to 20.4~\AA{} and the volume within reach of \texttt{6XOX}'s;
+\textbf{until that runs, the site B ranking rests on a single structure.} The
+one thing that can be said from the present run is narrower than intended and
+still worth having: the four leads that both fit the smaller box and score
+below $-12$~kcal/mol in it --- \texttt{CNP0167324}, \texttt{CNP0098059},
+\texttt{CNP0124657} and \texttt{CNP0292570} --- are the least
+conformation-dependent of the set, and \texttt{CNP0292570} is also one of the
+two survivors of the counter-screen.
+
+\subsection{A box that was carried into solvent}
+\label{sec:boxbug}
+
+The counter-screen above is the second run of that stage. The first reported
+every lead as selective by 11 to 13~kcal/mol at all three receptors, with
+off-target $\Delta G$ of essentially zero for all 25 compounds --- a number a
+600~Da ligand in a protein pocket cannot produce, and a uniformity across
+structurally varied compounds that a real counter-screen never shows.
+
+The cause was a frame error. The box was carried into each panel by
+superposing \emph{semaglutide's} peptide in \texttt{7KI0} onto the panel
+agonist, while the box itself is defined in \texttt{6XOX}, which contains no
+peptide: a transform built in one frame and applied to a point from another.
+The mapped centres landed 11--15~\AA{} outside the panel receptors' own
+coordinates, so all 75 dockings ran in open solvent. The reported CA fit RMSD
+of 0.37--0.51~\AA{} looked reassuring throughout, because it was measuring the
+peptide fit, which was fine, and not the thing that was wrong.
+
+Boxes are now carried by superposing the receptor chains themselves, matched
+by a BLOSUM62 alignment of their CA sequences and refined by outlier rejection
+so the transmembrane bundle drives the fit: 230--251 residue pairs at 49--53\%
+identity, fit 1.3--1.7~\AA, and the mapped centre 3.0--4.3~\AA{} from the
+nearest receptor atom against 3.09~\AA{} in \texttt{6XOX} itself. A mapped
+centre more than 8~\AA{} from the nearest atom now aborts the stage instead of
+docking into vacuum. The same function serves site A1, where the box comes
+from \texttt{7KI0} and the peptide frame happened to be the right one, so A1
+would have produced plausible numbers by luck; it now resolves the source
+frame from the screen's own metadata.
+
 \section{Caveats, in order of seriousness}
 
 \begin{enumerate}
@@ -1125,7 +1424,8 @@ and taking $\Delta\Delta G = \Delta G_\mathrm{inactive} -
 calibrated against those agonist and inverse-agonist labels and kept only if
 it discriminates, as shape overlap and hotspot recall were dropped when they
 did not. It is about an hour of compute for the lead set and is queued as
-stage \texttt{statepref}.
+stage \texttt{statepref}; it has not been written yet, and nothing in this
+report depends on it.
 
 Even then the proxy is weak: it compares shape complementarity to two static
 snapshots rather than the free energy of a conformational equilibrium, and it
@@ -1136,9 +1436,13 @@ answer.
 Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
 proteins non-specifically and interfere with assay readouts. The counter-screen
 against GCGR~\cite{qiao2020}, GIPR~\cite{zhao2021} and
-GLP-2R~\cite{sun2020glp2} is the test that matters: a compound scoring
-equally at all four class B1 receptors is reporting on itself, not on GLP-1R.
-It is queued and not yet run.
+GLP-2R~\cite{sun2020glp2} has now run (Section~\ref{sec:select}) and
+partly answers this: 21 of 25 leads prefer GLP-1R and the deltas scatter, so
+the leads are not simply promiscuous. The margin is modest, 1.34~kcal/mol on
+average and under 1~kcal/mol at GCGR for more than half of them, and docking
+selectivity is not assay selectivity --- it says nothing about redox activity,
+aggregation or readout interference, which is how this chemotype usually
+produces false positives.
 
 \item \textbf{The library is contaminated and the screen enriches for the
 contamination.} COCONUT holds compounds that are not natural products. Ertl
@@ -1151,33 +1455,54 @@ that filter.
 \item \textbf{Size bias.} As above: ligand efficiency ranks at chance, so the
 assay cannot compare compounds of very different mass.
 
-\item \textbf{Rigid receptor, one structure, 3.1~\AA.} Side chains do not
-move, and side-chain positions at this resolution carry real uncertainty.
-Confirmation in \texttt{6X1A}, an independent structure of the same site, is
-queued.
+\item \textbf{Rigid receptor, one structure, 3.1~\AA, and the second
+structure has not yet confirmed it.} Side chains do not move, and side-chain
+positions at this resolution carry real uncertainty. Confirmation in
+\texttt{6X1A} has run and failed for a reason that is procedural rather than
+chemical --- its box is too small to hold a 700~Da ligand, so the stage
+measured fit to a box rather than fit to a pocket
+(Section~\ref{sec:confirmfail}). It is queued again with a wider pad. Until it
+returns, the site B ranking rests on one structure, and this is the largest
+open item in the report.
 
 \item \textbf{The property window selects against the winning chemotype.}
 Both reference compounds of the \org{Morus} family, kuwanon G and
 mulberrofuran G, are in COCONUT and neither entered the screen: the caps on
 clogP, hydrogen-bond donors and polar surface area removed them, mulberrofuran
 G by 0.10 of a log unit. Oligomeric polyphenols are lipophilic and donor-rich
-by construction, so the filter is biased against the class that won. See
-Section~\ref{sec:excluded}; the remedy is a re-run with those three caps
-relaxed.
+by construction, so the filter is biased against the class that won. The
+source-directed screen of Section~\ref{sec:source} addresses this for the
+nominated genera and shows the bias was real --- 45 of its top 50 would have
+failed the window --- and that mulberrofuran G belonged in the lead list while
+kuwanon G did not. It remains uncorrected for the other 738{,}000 compounds.
 
 \item \textbf{Provenance is incomplete.} LOTUS records a source for 18 of the
 top 30. A blank in the source column means no LOTUS record, not a synthetic
 origin.
 \end{enumerate}
 
-\section{Status of the companion screen}
+\section{Status, and what is still open}
 
-Screen \texttt{coconut\_A1}, the semaglutide peptide subsite (residues 7--12 of
-the peptide in \texttt{7KI0}, 512~\AA$^2$, the activation-critical deep part of
-the bundle), is still running. Its tier-2 alignment lost 16.3 hours to an RDKit
-crash that aborted a shard at 92\% completion; that is fixed (commit
-\texttt{449724f}) and the shard is being rebuilt. Leads are expected Tuesday
-morning, counter-screened the same day. Schedule in \texttt{notes/schedule.md}.
+\paragraph{Site B is complete} through screen, calibration, NP filter,
+source-directed screen and counter-screen. Two things are outstanding and both
+are named above: confirmation in a second structure
+(Section~\ref{sec:confirmfail}), re-queued with a wider box, and the
+state-preference stage of caveat~1, which is not written.
+
+\paragraph{Site A1, the companion screen}, is the semaglutide peptide subsite:
+residues 7--12 of the peptide in \texttt{7KI0}, 512~\AA$^2$, the
+activation-critical deep part of the bundle. Its tier-2 alignment is still
+running. It lost 16.3 hours to an RDKit conformer crash that aborted a shard at
+92\% completion, fixed in commit \texttt{449724f}, and the rebuilt shard is at
+85\% at the time of writing, running at 10.3~s per compound against the
+6.0~s the schedule assumed. Leads are therefore expected Tuesday evening
+rather than Tuesday morning. Under the resource policy in effect --- one worker
+between 07:00 and 19:00 on weekdays, two otherwise, enforced continuously by
+\texttt{scripts/governor.sh} --- the daytime slot carries one shard and the
+second opens at 19:00. Schedule in \texttt{notes/schedule.md}.
+
+\paragraph{Nothing in site A1 can change the site B result}; the two subsites
+were decomposed precisely so they could be answered separately.
 
 \section{Reproducing this}
 
@@ -1194,6 +1519,7 @@ Library & \texttt{scripts/10\_fetch\_libraries.py}, \texttt{11\_build\_screening
 Prefilter & \texttt{scripts/12\_prefilter.py --target 6XOX --second-ref 6X1A} \\
 Calibration & \texttt{scripts/05\_calibrate.py --target 6XOX --tag calib\_B} \\
 Screen & \texttt{scripts/04\_screen.py --target 6XOX --tag coconut\_B} \\
+Source set & \texttt{scripts/17\_build\_source\_set.py} \\
 Counter-screen & \texttt{scripts/06\_selectivity.py --from results/screen/coconut\_B} \\
 Whole run & \texttt{scripts/run\_weekend.sh} \\
 \bottomrule
