@@ -77,3 +77,49 @@ leads could not be placed at all. Queued at pad 7 for 19:00 tonight.
 | Tue 12:30-19:00 | screen_A1 shard 0 | - (shard 1 suspended by the governor) |
 | Tue 19:00-~21:00 | screen_A1 shards 0 and 1 | confirm_B_6X1A_pad7, then shard 1 |
 | Tue ~21:00 | confirm_A1, select_A1 | |
+
+## Plan from Wednesday 25 November: the five remaining items
+
+Capacity under the policy is 36 worker-hours per weekday, 12 in the single
+daytime slot (07:00-19:00) and 24 across the two night slots (19:00-07:00).
+The five items need about 60 worker-hours in total, so they fit in three
+nights. Costs are measured rates from `## Measured rates` above, not estimates.
+
+| item | work | worker-h | shardable |
+|---|---|---|---|
+| 5 | identify the unnamed source hits | 0 | n/a, done 25 Nov |
+| 0 | re-fetch CHEMBL2114788, fetch 5VEW/5VEX | 0 | n/a, done 25 Nov |
+| 1 | `statepref`: leads + labels into 5VEW/5VEX | 4.5 | yes |
+| 3 | `calib_A1`: 50/50 + 150 decoys at subsite A1 | 3 | yes, 2 shards |
+| 2 | ensemble site B: 1,200 into 6X1A and 6X18 | 20 | yes, 2 shards |
+| 4 | aglycone library: build, tier 1, tier 2, dock | 32 | yes, 2 shards |
+
+Item 4 is the one whose cost was wrong earlier. Tier 2 on 8,000 compounds at
+the measured 10 s each is 22 h by itself, so the item is 32 h and not 12.
+
+### Schedule
+
+| when | workers | work |
+|---|---|---|
+| Wed 08:00-12:30 | 1 | `statepref` (4.5 h) |
+| Wed 12:30-15:30 | 1 | `calib_A1` (3 h) |
+| Wed 15:30-19:00 | 1 | ensemble site B, shard 0 (3.5 of 20) |
+| Wed 19:00-Thu 03:30 | 2 | ensemble site B, both shards (finishes 03:30) |
+| Thu 03:30-07:00 | 2 | aglycone: build, tier 1, tier 2 starts (7 of 32) |
+| Thu 07:00-19:00 | 1 | aglycone tier 2 (19 of 32) |
+| Thu 19:00-Fri 07:00 | 2 | aglycone tier 2 finishes, docking starts |
+| Fri 07:00-15:00 | 1 | aglycone docking finishes |
+
+Deliverables land as: `statepref` and `calib_A1` Wednesday afternoon, the
+site B ensemble Thursday breakfast, the aglycone screen Friday afternoon.
+
+### Ordering rationale
+
+`statepref` runs first because it can demote leads, and the ensemble ranks
+those same leads -- running it second would mean ranking compounds that
+`statepref` has already disqualified. `calib_A1` is next because it is short
+and settles whether the method generalises to a polar subsite, which bears on
+how much weight any future subsite choice can carry. The ensemble takes the
+first full night because it is the remedy for the largest caveat in the site B
+report. The aglycone screen is last because nothing depends on it; it adds
+chemistry rather than firming up conclusions.
