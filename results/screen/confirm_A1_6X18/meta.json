@@ -1,0 +1,41 @@
+{
+ "target": "6X18",
+ "subsite": "A1",
+ "tag": "confirm_A1_6X18",
+ "n_docked": 25,
+ "n_pass": 25,
+ "box": {
+  "center": [
+   111.25,
+   136.09,
+   109.56
+  ],
+  "size": [
+   20.15,
+   20.22,
+   21.37
+  ]
+ },
+ "hotspots": [
+  "R:Trp306|aromatic",
+  "R:Trp306|hydrophobic",
+  "R:Leu388|hydrophobic",
+  "R:Val237|hydrophobic",
+  "R:Leu141|hydrophobic",
+  "R:Arg190|hydrophobic",
+  "R:Arg190|ionic",
+  "R:Arg190|polar",
+  "R:Leu384|hydrophobic",
+  "R:Tyr148|aromatic",
+  "R:Tyr148|hydrophobic",
+  "R:Asp372|hydrophobic"
+ ],
+ "composite_weights": {
+  "dG": 1.0,
+  "rec": 1.0
+ },
+ "library": "/Users/avazquez/av2atg/semaglutide/results/tmp/lead_A1.csv",
+ "seed": 42,
+ "exhaustiveness": 16,
+ "num_modes": 9
+}

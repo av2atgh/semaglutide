@@ -17,7 +17,7 @@
 \title{\textbf{Screen \texttt{coconut\_B}}\\[0.3em]
 \large Natural products that bind GLP-1R as orforglipron does}
 \author{Computational screen, repository \texttt{av2atgh/semaglutide}}
-\date{23 November 2026}
+\date{25 November 2026}
 
 \begin{document}
 \maketitle
@@ -30,9 +30,10 @@ Target & GLP-1R, PDB \texttt{6XOX}, chain R; reference ligand \texttt{V6G} \\
 Library & COCONUT 2 \cite{coconut}, release 11-2026, 738{,}793 entries \\
 Compounds docked & 1{,}200 \\
 Calibrated discrimination & ROC AUC 0.853, EF10\% 2.7 \\
-Confirmation structure & \texttt{6X1A} (queued) \\
-Counter-screen & GCGR, GIPR, GLP-2R (queued) \\
-Code state & commits \texttt{1df0775}, \texttt{5494cf9}, \texttt{60cf851} \\
+Confirmation structure & \texttt{6X1A}: run twice, does not confirm (Sec.~\ref{sec:confirmfail}) \\
+Counter-screen & GCGR, GIPR, GLP-2R: mean 1.34 kcal/mol selective \\
+Companion screen & \texttt{coconut\_A1}: complete, and non-selective (Sec.~\ref{sec:a1}) \\
+Code state & commit \texttt{30a0987}; \texttt{scripts/run\_weekend.sh} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1251,7 +1252,8 @@ entire section with a number.
 \label{sec:confirm}
 
 Two tests were held back as the ones that could overturn the result. Both have
-now run, and they disagree with each other.
+now run. The counter-screen supports the result; the confirmation does not,
+and it has been run twice.
 
 \subsection{Selectivity across the class B1 family}
 \label{sec:select}
@@ -1359,17 +1361,52 @@ so the \texttt{6X1A} box comes out 21\% smaller in volume and only 16.4~\AA{}
 across its tight axis. A 700~Da two-lobed polyphenol does not fit in it, and a
 compound that cannot be placed returns a clash-dominated positive score.
 
-So this is a setup artifact, not a finding about the leads, and it is reported
-rather than buried because the honest version of a confirmation stage is one
-that can fail. It is queued again with the pad raised to 7~\AA, which brings
-the tight axis to 20.4~\AA{} and the volume within reach of \texttt{6XOX}'s;
-\textbf{until that runs, the site B ranking rests on a single structure.} The
-one thing that can be said from the present run is narrower than intended and
-still worth having: the four leads that both fit the smaller box and score
-below $-12$~kcal/mol in it --- \texttt{CNP0167324}, \texttt{CNP0098059},
-\texttt{CNP0124657} and \texttt{CNP0292570} --- are the least
-conformation-dependent of the set, and \texttt{CNP0292570} is also one of the
-two survivors of the counter-screen.
+\paragraph{The rerun, with a box that fits.} The stage was repeated with the
+pad raised to 7~\AA, giving a box of 14{,}272~\AA$^3$ and a tight axis of
+20.4~\AA, wider than \texttt{6XOX}'s own 20.0~\AA. The geometric defect is
+therefore removed, and \textbf{the confirmation still fails}:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \texttt{6X1A} pad 5 & \texttt{6X1A} pad 7 & \texttt{6XOX} \\
+\midrule
+Spearman $\Delta G$ vs \texttt{6XOX} & $-0.389$ & $-0.178$ & --- \\
+Mean $|\Delta\Delta G|$, kcal/mol & 8.92 & 5.35 & --- \\
+Leads that cannot be placed & 6 & 4 & 0 \\
+$\Delta G$ vs molecular weight & $+0.666$ & $+0.577$ & $+0.019$ \\
+Tight box axis & 16.4~\AA & 20.4~\AA & 20.0~\AA \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Widening the box recovered part of it --- mean $|\Delta\Delta G|$ fell by a
+third and two of the six unplaceable leads could be placed --- so the box was
+genuinely part of the problem. But the mass dependence barely moved and the
+rank correlation remains negative, which means \textbf{the diagnosis above was
+incomplete}. With a box that comfortably holds a 700~Da ligand, four leads
+still cannot be placed and the score still tracks mass. What excludes them is
+not the box but the pocket: in a rigid receptor, the side-chain positions of
+the danuglipron-bound conformation occlude the volume that the
+orforglipron-bound conformation opens.
+
+\paragraph{What this costs the result.} The site B ranking is specific to the
+\texttt{6XOX} conformation. It is not a ranking of compounds against GLP-1R,
+but against GLP-1R as orforglipron leaves it --- which is a defensible target,
+since that conformation is the one a competing oral agonist is known to
+stabilise, but it is a narrower claim than the report set out to make, and it
+is now the largest caveat here.
+
+Not everything fails to transfer. Four leads score \emph{better} in
+\texttt{6X1A} than in \texttt{6XOX} --- \texttt{CNP0167324} at $-13.05$
+against $-11.56$, \texttt{CNP0098059} at $-12.22$ against $-10.66$, and both
+stereoisomers of \texttt{CNP0124657} --- and \texttt{CNP0292570}, one of the
+two survivors of the counter-screen, scores $-11.04$ against $-10.37$. These
+five are the conformation-independent subset, and on the evidence available
+they are the ones worth buying first: they survive the counter-screen or the
+second structure or both, where the top of Table~\ref{tab:leads} survives only
+the score that produced it.
 
 \subsection{A box that was carried into solvent}
 \label{sec:boxbug}
@@ -1458,12 +1495,16 @@ assay cannot compare compounds of very different mass.
 \item \textbf{Rigid receptor, one structure, 3.1~\AA, and the second
 structure has not yet confirmed it.} Side chains do not move, and side-chain
 positions at this resolution carry real uncertainty. Confirmation in
-\texttt{6X1A} has run and failed for a reason that is procedural rather than
-chemical --- its box is too small to hold a 700~Da ligand, so the stage
-measured fit to a box rather than fit to a pocket
-(Section~\ref{sec:confirmfail}). It is queued again with a wider pad. Until it
-returns, the site B ranking rests on one structure, and this is the largest
-open item in the report.
+\texttt{6X1A} has now run twice, at two box sizes, and does not confirm the
+ranking either time (Section~\ref{sec:confirmfail}). The first failure was
+procedural, a box too small to hold a 700~Da ligand; the second is not. With
+an adequate box the rank correlation is still $-0.178$, four leads still
+cannot be placed, and the score still tracks mass. \textbf{The site B ranking
+holds for GLP-1R in the orforglipron-bound conformation and does not transfer
+to the danuglipron-bound one.} This is the largest caveat in the report, it is
+a property of rigid-receptor docking rather than of these compounds, and the
+remedy is ensemble or flexible-side-chain docking, which this design does not
+do.
 
 \item \textbf{The property window selects against the winning chemotype.}
 Both reference compounds of the \org{Morus} family, kuwanon G and
@@ -1481,28 +1522,198 @@ top 30. A blank in the source column means no LOTUS record, not a synthetic
 origin.
 \end{enumerate}
 
-\section{Status, and what is still open}
+\section{The companion screen, site A1}
+\label{sec:a1}
 
-\paragraph{Site B is complete} through screen, calibration, NP filter,
-source-directed screen and counter-screen. Two things are outstanding and both
-are named above: confirmation in a second structure
-(Section~\ref{sec:confirmfail}), re-queued with a wider box, and the
-state-preference stage of caveat~1, which is not written.
+Site A1 is the other half of the original question: the semaglutide peptide
+subsite, residues 7--12 of the peptide in \texttt{7KI0}, 512~\AA$^2$, the
+activation-critical deep part of the bundle. It is complete, and its result is
+the opposite of site B's in both respects.
 
-\paragraph{Site A1, the companion screen}, is the semaglutide peptide subsite:
-residues 7--12 of the peptide in \texttt{7KI0}, 512~\AA$^2$, the
-activation-critical deep part of the bundle. Its tier-2 alignment is still
-running. It lost 16.3 hours to an RDKit conformer crash that aborted a shard at
-92\% completion, fixed in commit \texttt{449724f}, and the rebuilt shard is at
-85\% at the time of writing, running at 10.3~s per compound against the
-6.0~s the schedule assumed. Leads are therefore expected Tuesday evening
-rather than Tuesday morning. Under the resource policy in effect --- one worker
-between 07:00 and 19:00 on weekdays, two otherwise, enforced continuously by
-\texttt{scripts/governor.sh} --- the daytime slot carries one shard and the
-second opens at 19:00. Schedule in \texttt{notes/schedule.md}.
+\subsection{It is cleaner chemistry than site B}
 
-\paragraph{Nothing in site A1 can change the site B result}; the two subsites
-were decomposed precisely so they could be answered separately.
+1{,}196 compounds docked, from the same library and funnel.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Site A1 & Site B \\
+\midrule
+Pocket area & 512~\AA$^2$ & 737~\AA$^2$ \\
+Best $\Delta G$ & $-12.15$ & $-13.66$ \\
+Best rec & 0.73 & 0.79 \\
+Mean molecular weight & 456~Da & 545~Da \\
+NP-like, Ertl $\ge 1.0$ & \textbf{948 of 1{,}196} & 302 of 1{,}200 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The smaller, more polar subsite scores weaker, as less buried surface must,
+but it selects \textbf{genuine natural products}: 79\% of what it ranks passes
+the NP-likeness filter against 25\% at site B. The synthetic contamination that
+caveat~3 describes is a site B problem, driven by the large lipophilic pocket
+preferring the dimeric polyphenols and catalogue compounds that fill it. Site
+A1 does not have it.
+
+\subsection{It confirms in a second structure, where site B does not}
+
+The 25 leaders were re-docked in \texttt{6X18}, the native GLP-1 complex.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & A1: \texttt{7KI0} $\to$ \texttt{6X18} & B: \texttt{6XOX} $\to$ \texttt{6X1A} \\
+\midrule
+Spearman $\Delta G$ & $\mathbf{+0.810}$ & $-0.178$ \\
+Mean $|\Delta\Delta G|$ & \textbf{0.41} kcal/mol & 5.35 \\
+Leads that cannot be placed & \textbf{0} & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This is what a confirmation is supposed to look like: the ranking is
+reproduced across an independent structure to within half a kilocalorie, with
+nothing failing to place. Whatever site A1 is measuring, it is not an artifact
+of one set of coordinates.
+
+\subsection{And it is not selective, for a reason that cannot be engineered away}
+\label{sec:a1select}
+
+The same counter-screen was run against the same three receptors.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & GCGR \texttt{6LMK} & GIPR \texttt{7DTY} & GLP-2R \texttt{7D68} \\
+\midrule
+Mean $\Delta G$ over the A1 leads & $\mathbf{-10.97}$ & $-10.71$ & $-10.23$ \\
+Mean $\Delta$ & $-0.17$ & $+0.09$ & $+0.57$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mean $\Delta G$ at GLP-1R is $-10.80$, so \textbf{the A1 leads bind the
+glucagon receptor slightly better than they bind GLP-1R}. Mean selectivity is
+0.17~kcal/mol, a third of the replicate error bar of
+Section~\ref{sec:source}. Nine of 25 are nominally selective at all three
+panels, \textbf{none clears 1~kcal/mol at all three}, and three prefer an
+off-target by more than 1~kcal/mol. Compare site B: 21 of 25, eleven past
+1~kcal/mol, mean 1.34.
+
+\paragraph{This was predictable from the sequences, and it is the point.} The
+A1 subsite is the one that receives the agonist's N-terminus, and that
+epitope is conserved across the family by function:
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Peptide & N-terminal residues \\
+\midrule
+GLP-1 (7--16) & \texttt{H A E G T F T S D V} \\
+GIP (1--10) & \texttt{Y A E G T F I S D Y} \\
+Glucagon & \texttt{H S Q G T F T S D Y} \\
+GLP-2 & \texttt{H A D G S F S D E M} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All four receptors evolved to bind the same motif, and the pocket that reads
+it is correspondingly conserved. \textbf{A small molecule that successfully
+mimics peptide residues 7--12 therefore cannot be selective: the better it
+does the job, the less it can discriminate between the four receptors that all
+do that job.} The non-selectivity is not a deficiency of these particular
+compounds or of this screen. It is a property of the target choice.
+
+\paragraph{The consequence for the original question.} Site A1 was selected as
+the subsite that matters most --- activation-critical, the deep part of the
+bundle, the thing semaglutide does that a surface binder would not. That
+judgement was right about mechanism and wrong about druggability, and the two
+pull in opposite directions: the subsite most responsible for activation is
+the one least able to confer selectivity. A natural product acting there would
+be a pan-class-B1 agonist, which is not a semaglutide mimic but something with
+a different and worse pharmacology --- glucagon receptor agonism in particular
+opposes the metabolic effect being sought.
+
+\subsection{What is missing from this section}
+
+\textbf{Site A1 was never calibrated.} The runner has a \texttt{calib\_B}
+stage and no \texttt{calib\_A1}; there are no property-matched decoys, no ROC
+curve and no enrichment factor for this subsite. Everything above that depends
+only on comparing $\Delta G$ across receptors or across structures is sound,
+because those comparisons do not use the composite weights --- which covers
+both the confirmation and the counter-screen, i.e.\ the two results this
+section rests on. What is \emph{not} sound is any ranking of A1 compounds
+against each other, so \textbf{no A1 lead table is given here}, and the
+compound identities are left in \texttt{results/screen/coconut\_A1/scores.csv}
+rather than promoted into this report. Site B's ranking was read only after its
+assay was shown to enrich; A1's has not earned the same treatment, and the
+missing stage is the first thing to build if this subsite is revisited.
+
+\section{The two subsites together}
+
+The task was split because whole-epitope mimicry of semaglutide is
+geometrically impossible. Carrying both halves through to a counter-screen and
+a second structure gives a cleaner answer than either half alone, because they
+fail in complementary ways:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Site B, orforglipron pocket & Site A1, peptide 7--12 \\
+\midrule
+Druggable area & 737~\AA$^2$, lipophilic, two-lobed & 512~\AA$^2$, polar, deep \\
+Chemistry recovered & dimeric polyphenols, 545~Da & natural products, 456~Da \\
+Library cleanliness & 25\% NP-like & \textbf{79\% NP-like} \\
+Calibrated & ROC 0.853, EF10\% 2.7 & \textbf{not calibrated} \\
+Second structure & \textbf{does not confirm} & confirms, $\rho = +0.810$ \\
+Selectivity & \textbf{1.34 kcal/mol, 21 of 25} & 0.17 kcal/mol, 0 past 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Site B gives selectivity without conformational robustness. Site A1
+gives conformational robustness without selectivity.} Neither failure is
+repairable by more compute on the same design: site B's needs a receptor
+ensemble rather than one crystal structure, and site A1's needs a different
+subsite, because the one chosen is conserved by function across the family.
+
+The useful conclusion is therefore about where to look rather than what to
+buy. \textbf{The orforglipron pocket is the only one of the two worth
+screening for a selective natural product}, which also means the second of the
+two original tasks --- the Eli Lilly oral compound --- was the tractable one
+and the first was not. And the best candidates from it are not the top of the
+score table but the five compounds that survived an independent test:
+\texttt{CNP0167324}, \texttt{CNP0098059}, both stereoisomers of
+\texttt{CNP0124657}, \texttt{CNP0292570} and oriciacridone~A. A cAMP assay on
+any of them, or on mulberrofuran G, remains the only measurement that would
+convert any of this into a result.
+
+\section{Run record}
+
+Site B is complete: screen, calibration, NP filter, source-directed screen,
+counter-screen, and two attempts at confirmation. Site A1 is complete except
+for calibration. Both counter-screens and all box transfers use the receptor
+superposition of Section~\ref{sec:boxbug}.
+
+The run was executed under a resource policy of one worker between 07:00 and
+19:00 on weekdays and two otherwise, enforced continuously by
+\texttt{scripts/governor.sh}, which suspends and resumes the second shard
+rather than changing worker counts at stage boundaries --- shard assignments
+are fixed slices, so altering the count mid-stage would skip or repeat
+compounds. Two incidents cost time and are recorded in the git history: an
+RDKit conformer crash that aborted a tier-2 shard at 92\% completion after
+16.3 hours (fixed in \texttt{449724f}), and the box-transfer bug of
+Section~\ref{sec:boxbug}. Schedule and measured rates in
+\texttt{notes/schedule.md}.
+
+\paragraph{Still open.} Calibration of site A1; the state-preference stage of
+caveat~1, which is not written; and ensemble docking for site B, which is the
+remedy for its confirmation failure and is not in this design.
 
 \section{Reproducing this}
 
