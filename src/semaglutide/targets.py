@@ -79,6 +79,35 @@ GLP1_NATIVE = Target(
     note="endogenous agonist; separates semaglutide-specific from GLP-1 contacts",
 )
 
+# --- inactive-state references ----------------------------------------------
+# Both are thermostabilised TMD-only constructs with T4 lysozyme fused into
+# ICL2 (numbered 1002-1161) and the receptor resolved from residue 136, so the
+# ECD wall of site B, Ser31 and Trp33, is absent and ECL1 breaks at 203-206.
+# They are usable only against an active structure truncated to match; see
+# scripts/07_statepref.py. The NAMs bind 25-28 A from the site B centre.
+NAM_PF06372222 = Target(
+    pdb="5VEW",
+    name="GLP-1R TMD / PF-06372222 (NAM, inactive state)",
+    site="B-inactive",
+    receptor_chain="A",
+    ref_ligand="97Y",
+    resolution=2.7,
+    note="inactive-state reference for the state-preference term; nine "
+         "thermostabilising mutations vs 6XOX inside the common residue range",
+)
+
+NAM_NNC0640 = Target(
+    pdb="5VEX",
+    name="GLP-1R TMD / NNC0640 (NAM, inactive state)",
+    site="B-inactive",
+    receptor_chain="A",
+    ref_ligand="97V",
+    resolution=3.0,
+    note="second inactive-state structure, same construct, different NAM",
+)
+
+INACTIVE = [NAM_PF06372222, NAM_NNC0640]
+
 # --- selectivity panel (class B1 relatives) ---------------------------------
 GCGR = Target(
     pdb="6LMK", name="glucagon receptor / glucagon / Gs", site="-",
@@ -99,7 +128,7 @@ GLP2R = Target(
 
 PRIMARY = [SEMAGLUTIDE_FULL, SEMAGLUTIDE_ECD, ORFORGLIPRON, DANUGLIPRON, GLP1_NATIVE]
 PANEL = [GCGR, GIPR, GLP2R]
-ALL = PRIMARY + PANEL
+ALL = PRIMARY + PANEL + INACTIVE
 
 BY_PDB = {t.pdb: t for t in ALL}
 

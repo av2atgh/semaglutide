@@ -123,3 +123,32 @@ how much weight any future subsite choice can carry. The ensemble takes the
 first full night because it is the remedy for the largest caveat in the site B
 report. The aglycone screen is last because nothing depends on it; it adds
 chemistry rather than firming up conclusions.
+
+## Revision, Wednesday 25 November, 17:00: one worker until 21:00
+
+The daytime slot was widened to 07:00-21:00, so the second worker now starts
+two hours later than the plan above assumed. `scripts/governor.sh` default
+`DAY_END` is 21 and the running governor was restarted on it. Wednesday also
+started late: nothing ran before 17:00, so the day's twelve single-worker
+hours are down to four.
+
+Capacity is now 34 worker-hours per weekday, 14 day plus 20 night, against
+about 60 worker-hours of work left. The end-to-end finish does not move,
+because the binding constraint was never the daytime hours -- the two long
+items run at night either way.
+
+| when | workers | work |
+|---|---|---|
+| Wed 17:10-21:00 | 1 | `statepref` (3.8 of 3.7 h, finishes) |
+| Wed 21:00-Thu 07:00 | 2 | `calib_A1` (3 h), then ensemble site B (16.5 of 20) |
+| Thu 07:00-21:00 | 1 | ensemble finishes (3.5 h), aglycone build + tier 1 + tier 2 (10.5 of 32) |
+| Thu 21:00-Fri 07:00 | 2 | aglycone tier 2 finishes, docking starts (30.5 of 32) |
+| Fri 07:00-09:00 | 1 | aglycone docking finishes |
+
+`statepref` is measured, not estimated: 36 s per docking over the first four,
+375 dockings, 3.7 h. It fits the Wednesday remnant exactly, which is why
+`calib_A1` moves to the start of the night rather than being squeezed in
+front of it.
+
+Deliverables: `statepref` tonight, `calib_A1` before midnight, the site B
+ensemble late Thursday morning, the aglycone screen Friday morning.

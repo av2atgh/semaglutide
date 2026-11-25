@@ -2,13 +2,13 @@
 # Hold the run to the hours the machine can spare: one worker on weekday
 # daytimes, two otherwise.
 #
-#   Mon-Fri 07:00-19:00   1 worker
+#   Mon-Fri 07:00-21:00   1 worker
 #   all other hours       2 workers
 #
 # Worker count cannot be changed mid-stage, because each shard is a fixed
 # i-of-n slice of its library and a stage that restarts with a different n
 # would redo or skip work. So the second shard is suspended instead: SIGSTOP
-# costs it nothing but wall-clock, and SIGCONT at 19:00 resumes it exactly
+# costs it nothing but wall-clock, and SIGCONT at 21:00 resumes it exactly
 # where it paused, docking pose and all. The whole descendant tree is signalled,
 # since the python shard spends its time inside a smina child that would
 # otherwise keep both cores busy on its own.
@@ -25,7 +25,7 @@ mkdir -p results/logs
 DAY_WORKERS=${DAY_WORKERS:-1}
 NIGHT_WORKERS=${NIGHT_WORKERS:-2}
 DAY_START=${DAY_START:-7}
-DAY_END=${DAY_END:-19}
+DAY_END=${DAY_END:-21}
 TICK=${TICK:-60}
 
 say() { echo "[$(date '+%F %T')] $*"; }

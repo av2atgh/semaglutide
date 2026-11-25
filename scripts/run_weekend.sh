@@ -16,6 +16,13 @@
 #   screen_A1  dock the survivors into the A1 subsite of 7KI0
 #   confirm    re-dock the leaders in the second structure of each site
 #   select     counter-screen the leaders against GCGR, GIPR, GLP-2R
+#   statepref  dock leads and measured labels into active vs inactive states
+#   calib_A1   calibrate the A1 subsite, which the original run never did
+#   ensemble_B re-rank site B over three active-state structures
+#
+# source_B (the source-directed screen) is defined below but not in the
+# default list; it is driven from the hits' own organisms, so it only means
+# anything after screen_B.
 
 set -u
 cd "$(dirname "$0")/.."
@@ -249,6 +256,55 @@ stage_confirm() {
   fi
 }
 
+stage_calib_A1() {
+  # the A1 screen was never calibrated: there is no calib_A1 in the original
+  # stage list, so no A1 lead table was ever published. Same labels and the
+  # same decoy construction as calib_B, at the 512 A^2 peptide 7-12 subsite.
+  # The result is a method result as much as a site result: whether the assay
+  # generalises from a 737 A^2 lipophilic pocket to a small polar subsite.
+  [ -f results/calibration/calib_A1/scores.csv ] && { say "skip calib_A1"; return; }
+  parallel_shards calib_A1 $PY -I scripts/05_calibrate.py --target 7KI0 \
+    --subsite A1 --labelled data/ligands/chembl_glp1r.csv \
+    --pool data/libraries/coconut_screen.csv \
+    --n-active 50 --n-inactive 50 --n-per-active "$N_PER_ACTIVE" --tag calib_A1 \
+    --pool-limit "$POOL_LIMIT" --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
+  run calib_A1_merge $PY -I scripts/15_merge.py \
+    --dirs "results/calibration/calib_A1_*-of-$SHARDS" --out results/calibration/calib_A1
+}
+
+stage_ensemble_B() {
+  # caveat 5: the site B ranking is specific to the 6XOX conformation. Re-dock
+  # the whole screened set into two more active-state structures and rank on
+  # the aggregate. --pad 7 on 6X1A because its own ligand is smaller than
+  # orforglipron and the default box clipped the heavier leads.
+  local d=data/libraries/prefilter_coconut_B
+  [ -f $d/tier2.csv ] || { say "ensemble_B needs $d/tier2.csv"; return; }
+  if [ ! -f results/screen/ens_B_6X1A/scores.csv ]; then
+    parallel_shards ens_B_6X1A $PY -I scripts/04_screen.py --target 6X1A \
+      --library $d/tier2.csv --tag ens_B_6X1A --exhaustiveness "$EXH" \
+      --cpu "$CPU" --pad 7 --nofilter --drop-poses --shard '{S}'
+    run ens_B_6X1A_merge $PY -I scripts/15_merge.py \
+      --dirs "results/screen/ens_B_6X1A_*-of-$SHARDS" --out results/screen/ens_B_6X1A
+  fi
+  if [ ! -f results/screen/ens_B_6X18/scores.csv ]; then
+    parallel_shards ens_B_6X18 $PY -I scripts/04_screen.py --target 6X18 \
+      --library $d/tier2.csv --tag ens_B_6X18 --exhaustiveness "$EXH" \
+      --cpu "$CPU" --pad 7 --nofilter --drop-poses --shard '{S}'
+    run ens_B_6X18_merge $PY -I scripts/15_merge.py \
+      --dirs "results/screen/ens_B_6X18_*-of-$SHARDS" --out results/screen/ens_B_6X18
+  fi
+  run ensemble_B_combine $PY -I scripts/08_ensemble.py --tag ens_B
+}
+
+stage_statepref() {
+  # caveat 1: docking is not agonism. Dock the leads and measured agonist /
+  # inverse-agonist labels into active and inactive conformations and keep the
+  # difference only if it discriminates.
+  [ -f results/statepref/statepref/statepref.csv ] && { say "skip statepref"; return; }
+  parallel_shards statepref $PY -I scripts/07_statepref.py --tag statepref \
+    --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
+}
+
 stage_select() {
   [ -f results/screen/coconut_B/scores.csv ] && [ ! -d results/selectivity/sel_B ] && \
     run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B --scores leads_nplike.csv \
@@ -259,7 +315,7 @@ stage_select() {
   return 0
 }
 
-STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 source_B confirm select"}
+STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 source_B confirm select statepref calib_A1 ensemble_B"}
 say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu ($NICE), "\
     "exhaustiveness $EXH, pausing whenever load >= $LOAD_MAX"
 for s in $STAGES; do
