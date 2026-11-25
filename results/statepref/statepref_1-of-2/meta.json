@@ -1,0 +1,95 @@
+{
+ "tag": "statepref",
+ "shard": [
+  1,
+  2
+ ],
+ "active": "6XOX",
+ "inactive": [
+  "5VEW",
+  "5VEX"
+ ],
+ "common_residues": 257,
+ "residue_range": [
+  136,
+  421
+ ],
+ "contacts_lost": [
+  31,
+  33,
+  204,
+  205,
+  233
+ ],
+ "construct_mismatches": [
+  193,
+  196,
+  225,
+  271,
+  317,
+  318,
+  346,
+  347,
+  361
+ ],
+ "boxes": {
+  "6XOX": {
+   "center": [
+    152.46,
+    143.94,
+    119.46
+   ],
+   "size": [
+    19.98,
+    24.22,
+    21.52
+   ]
+  },
+  "5VEW": {
+   "center": [
+    11.44,
+    35.66,
+    60.51
+   ],
+   "size": [
+    19.98,
+    24.22,
+    21.52
+   ]
+  },
+  "5VEX": {
+   "center": [
+    11.69,
+    -30.87,
+    -61.77
+   ],
+   "size": [
+    19.98,
+    24.22,
+    21.52
+   ]
+  }
+ },
+ "fits": {
+  "6XOX": {
+   "rmsd": 0.0,
+   "pairs": 257,
+   "identity": 1.0,
+   "centre_gap": 3.09
+  },
+  "5VEW": {
+   "rmsd": 1.75,
+   "pairs": 212,
+   "identity": 0.965,
+   "centre_gap": 3.43
+  },
+  "5VEX": {
+   "rmsd": 1.79,
+   "pairs": 210,
+   "identity": 0.965,
+   "centre_gap": 3.37
+  }
+ },
+ "mw_match_mean_abs": 1.9,
+ "n_compounds": 62
+}

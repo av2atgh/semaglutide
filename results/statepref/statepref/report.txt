@@ -1,0 +1,68 @@
+=== STATEPREF, ALL SHARDS ===
+shards merged: 2; compounds: 125
+active 6XOX truncated to 257 residues [136, 421]; inactive 5VEW, 5VEX
+site B contact residues absent from all three: [31, 33, 204, 205, 233]
+construct point mutations in range: [193, 196, 225, 271, 317, 318, 346, 347, 361]
+label MW match, mean |dMW|: 1.9 Da
+
+agonists 50, inverse agonists 50
+mean statepref: agonists +1.21 (sd 0.41), inverse agonists +0.31 (sd 0.75) kcal/mol
+positive statepref = prefers the active conformation
+ROC AUC (statepref separates agonists from inverse agonists): 0.834
+EF 10%: 1.60
+
+is it more than dG in a different coat?
+  AUC, dG in the truncated active structure alone: 0.878
+  AUC, statepref alone                           : 0.834
+  AUC, statepref with dG regressed out           : 0.596
+  AUC, dG and statepref together                 : 0.888
+  Pearson dG vs statepref: +0.749
+
+controls
+  statepref vs MW, Spearman: -0.064
+  dG_6XOX vs MW, Spearman: -0.141
+  dG_5VEW vs MW, Spearman: -0.262
+  dG_5VEX vs MW, Spearman: -0.239
+  dG_inactive vs MW, Spearman: -0.257
+
+decision: DROP the state-preference term as a scoring term
+  bar: residual AUC >= 0.70 and combined gain >= 0.02; measured 0.596 and +0.010
+  The term discriminates on its own, but only by being dG in a different coat. With dG regressed out it lands in the band that disqualified shape overlap and hotspot recall, and adding it to dG moves the combined AUC by less than the noise of a 100-compound label set. It does not enter the composite and no lead is reranked on it.
+  That is itself a result about the pocket rather than about the term. A compound scores well in site B because the pocket is open, and it is open only in the active conformation, which the inactive TM bundle collapses. State preference and affinity at this site are not two measurements; they are one.
+
+what it does NOT settle: caveat 1 stands. Preferring the active conformation is necessary for an agonist and not sufficient, and a term that is redundant with affinity cannot separate an agonist from a tight-binding antagonist.
+
+leads by state preference (25 of them), most active-preferring first:
+              statepref  dG_6XOX  dG_5VEW  dG_5VEX  dG_inactive
+name                                                           
+CNP0259897.1       1.86   -12.41   -10.66   -10.45       -10.55
+CNP0216679.2       1.48   -11.21    -9.65    -9.82        -9.73
+CNP0124657.5       1.19   -10.71    -9.58    -9.46        -9.52
+CNP0367551.2       1.05   -11.30   -10.31   -10.19       -10.25
+CNP0286725.1       0.90   -11.65   -10.95   -10.55       -10.75
+CNP0292570.0       0.75    -9.75    -9.04    -8.95        -9.00
+CNP0298024.3       0.66   -10.62   -10.29    -9.63        -9.96
+CNP0423180.1       0.64    -8.69    -8.20    -7.90        -8.05
+CNP0298024.2       0.48   -10.60   -10.30    -9.93       -10.12
+CNP0167324.1       0.43   -11.08   -10.72   -10.57       -10.65
+CNP0204112.1       0.31   -11.41   -10.52   -11.69       -11.11
+CNP0098059.1       0.24    -9.96    -9.49    -9.94        -9.72
+CNP0124657.3       0.23   -10.03    -9.74    -9.87        -9.81
+CNP0204112.3       0.05   -10.99   -11.17   -10.71       -10.94
+CNP0144995.1       0.04    -8.31    -8.31    -8.23        -8.27
+CNP0460290.1       0.00    -9.00    -9.10    -8.89        -9.00
+CNP0544263.2      -0.03   -10.00    -9.90   -10.17       -10.03
+CNP0204112.2      -0.04   -10.89   -10.87   -11.00       -10.93
+CNP0576003.1      -0.21    -9.89   -10.10   -10.11       -10.10
+CNP0231509.1      -0.31    -8.66    -8.85    -9.08        -8.96
+CNP0198812.4      -0.32   -10.86   -11.80   -10.56       -11.18
+CNP0544263.3      -0.35    -9.90   -10.11   -10.38       -10.25
+CNP0608518.1      -0.74    -9.46   -10.73    -9.68       -10.20
+CNP0563295.0      -0.81    -9.39   -10.54    -9.86       -10.20
+CNP0099843.1      -1.02   -11.07   -12.38   -11.81       -12.09
+
+replicate bar from 4 duplicated skeletons: median 0.33, max 0.97 kcal/mol. A state preference smaller than that is not a measurement.
+  prefer the active state beyond the bar: ['CNP0124657.5', 'CNP0216679.2', 'CNP0259897.1', 'CNP0367551.2']
+  prefer the INACTIVE state beyond the bar: ['CNP0099843.1']
+  indistinguishable from no preference: 20 of 25
+leads whose state preference exceeds the mean measured agonist: 2 of 25
