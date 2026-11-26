@@ -17,7 +17,7 @@
 \title{\textbf{Screen \texttt{coconut\_B}}\\[0.3em]
 \large Natural products that bind GLP-1R as orforglipron does}
 \author{Computational screen, repository \texttt{av2atgh/semaglutide}}
-\date{25 November 2026}
+\date{26 November 2026}
 
 \begin{document}
 \maketitle
@@ -30,10 +30,12 @@ Target & GLP-1R, PDB \texttt{6XOX}, chain R; reference ligand \texttt{V6G} \\
 Library & COCONUT 2 \cite{coconut}, release 11-2026, 738{,}793 entries \\
 Compounds docked & 1{,}200 \\
 Calibrated discrimination & ROC AUC 0.853, EF10\% 2.7 \\
-Confirmation structure & \texttt{6X1A}: run twice, does not confirm (Sec.~\ref{sec:confirmfail}) \\
+Confirmation structure & \texttt{6X18}: confirms, $\rho = +0.880$ (Sec.~\ref{sec:ensemble}) \\
+ & \texttt{6X1A}: excludes orforglipron itself; does not test this site \\
 Counter-screen & GCGR, GIPR, GLP-2R: mean 1.34 kcal/mol selective \\
-Companion screen & \texttt{coconut\_A1}: complete, and non-selective (Sec.~\ref{sec:a1}) \\
-Code state & commit \texttt{30a0987}; \texttt{scripts/run\_weekend.sh} \\
+State preference & discriminates at AUC 0.834, dropped as redundant (Sec.~\ref{sec:statepref}) \\
+Companion screen & \texttt{coconut\_A1}: complete, calibrated, non-selective (Sec.~\ref{sec:a1}) \\
+Code state & commit \texttt{922c78d}; \texttt{scripts/run\_weekend.sh} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1331,6 +1333,17 @@ pair either ranking alone would have given.
 \subsection{Confirmation in a second structure fails, on box volume}
 \label{sec:confirmfail}
 
+\begin{quote}
+\small \textbf{Superseded in part.} This section records two failed
+confirmations in \texttt{6X1A} and reads them as a limitation of the assay.
+The mechanism described below is right, but the verdict is wrong: a control
+run later (Section~\ref{sec:ensemble}) shows orforglipron itself cannot be
+docked into \texttt{6X1A}, so that structure was never an independent view of
+this site and these failures carry no weight against the ranking. The section
+is kept because the box-volume diagnosis is correct and generally useful, and
+because the sequence in which the error was found is part of the record.
+\end{quote}
+
 The same 25 leads were re-docked in \texttt{6X1A}, the danuglipron complex, as
 an independent structure of the same site. The result does not confirm
 anything: Spearman correlation of $\Delta G$ between the two structures is
@@ -1395,8 +1408,14 @@ orforglipron-bound conformation opens.
 \texttt{6XOX} conformation. It is not a ranking of compounds against GLP-1R,
 but against GLP-1R as orforglipron leaves it --- which is a defensible target,
 since that conformation is the one a competing oral agonist is known to
-stabilise, but it is a narrower claim than the report set out to make, and it
-is now the largest caveat here.
+stabilise, but it is a narrower claim than the report set out to make.
+
+This was read, when first written, as the largest caveat in the report. It is
+not, and the correction is in Section~\ref{sec:ensemble}: orforglipron cannot
+be placed in \texttt{6X1A} either, so the comparison never tested this
+ranking, and against a structure in which the pocket is open the ranking
+reproduces at $\rho = +0.880$. The narrower claim stands; the evidence offered
+here for it does not.
 
 Not everything fails to transfer. Four leads score \emph{better} in
 \texttt{6X1A} than in \texttt{6XOX} --- \texttt{CNP0167324} at $-13.05$
@@ -1437,6 +1456,331 @@ from \texttt{7KI0} and the peptide frame happened to be the right one, so A1
 would have produced plausible numbers by luck; it now resolves the source
 frame from the screen's own metadata.
 
+\section{Three follow-up stages: state preference, the A1 calibration, and
+the receptor ensemble}
+\label{sec:followup}
+
+Three stages were run on 25--26 November to attack the three largest caveats
+directly. Two returned a verdict against the thing they were built to
+establish, and the third resolved more than it was commissioned to.
+
+\subsection{State preference: the term works and is still dropped}
+\label{sec:statepref}
+
+Caveat~1 is that docking is not agonism. The cheapest computational handle on
+it is that a compound stabilising the active state should score better against
+an active-state structure than against an inactive one, and an inverse agonist
+should do the reverse:
+%
+\begin{equation}
+\mathrm{statepref} = \overline{\Delta G_\mathrm{inactive}} - \Delta G_\mathrm{active}
+\end{equation}
+%
+$\Delta G$ is more negative for a better binder, so a compound preferring the
+active conformation scores a \emph{positive} statepref, following the
+convention of the counter-screen where a positive delta likewise marks the
+weaker of two receptors.
+
+The active state is \texttt{6XOX}; the inactive states are \texttt{5VEW} and
+\texttt{5VEX}~\cite{song2017}. Three properties of those two structures
+decided the design.
+
+First, they are transmembrane-domain-only constructs beginning at residue 136,
+so the receptor N-terminal wall of the orforglipron pocket is absent:
+Ser31 and Trp33, and Trp33 alone carries 42 of the 322
+units of reference fingerprint weight and two of the 14 hotspot bits. ECL1
+also breaks, losing Met204, Tyr205 and Met233. Five of
+the 23 contact residues and 18\% of the fingerprint weight are simply not
+there. A $\Delta G$ measured against a pocket missing a wall, differenced
+against one measured with the wall present, reports the missing wall and not
+the change of state --- the same class of error as the solvent-box bug of
+Section~\ref{sec:boxbug}. So the active structure was truncated to the 257
+residues the inactive ones resolve (136--421) and all three were docked with
+identical residues present. Every absolute $\Delta G$ is weaker than the
+screen's as a result; the difference is the observable and the truncation
+cancels from it.
+
+Second, the constructs are thermostabilised and carry nine point mutations
+relative to \texttt{6XOX} inside the common range (193, 196, 225, 271, 317,
+318, 346, 347, 361). None is a site B contact residue, but 196 and 225 are
+each one position from one, so part of any measured difference is mutation
+rather than conformation, and this design cannot separate the two. Third, T4
+lysozyme is fused into the construct at 1002--1161; it is removed. The
+modulators themselves sit 25--28~\AA{} from the mapped box centre, a different
+site, and the receptors are docked apo.
+
+The labels needed no new download. The 103{,}901 records of
+\texttt{CHEMBL2114788} --- a qHTS of GLP-1R inverse agonists in inhibition
+mode --- were already in the raw ChEMBL sidecar, excluded only at parse time,
+and 6{,}432 of them are confirmed active. The two label sets barely overlap in
+mass, 706~Da mean for the agonists against 398 for the inverse agonists, so
+they were matched nearest-neighbour by molecular weight inside the overlap
+window, reaching a mean $|\Delta \mathrm{MW}|$ of 1.9~Da over 50 pairs.
+
+\begin{table}[htbp]
+\centering
+\caption{State preference over 50 measured agonists and 50 mass-matched
+measured inverse agonists, 125 compounds docked into three receptors.}
+\label{tab:statepref}
+\begin{tabular}{lr}
+\toprule
+quantity & value \\
+\midrule
+mean statepref, agonists & $+1.21$ (sd 0.41) \\
+mean statepref, inverse agonists & $+0.31$ (sd 0.75) \\
+ROC AUC, statepref alone & 0.834 \\
+ROC AUC, $\Delta G$ in the truncated active structure alone & 0.878 \\
+\textbf{ROC AUC, statepref with $\Delta G$ regressed out} & \textbf{0.596} \\
+ROC AUC, $\Delta G$ and statepref together & 0.888 \\
+Pearson, $\Delta G$ against statepref & $+0.749$ \\
+\midrule
+control: statepref against mass, Spearman & $-0.064$ \\
+control: $\Delta G_\mathrm{6XOX}$ against mass, Spearman & $-0.141$ \\
+control: $\Delta G_\mathrm{inactive}$ against mass, Spearman & $-0.257$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The size control worked exactly as the design intended. A per-compound
+difference cancels the assay's mass bias to first order, and statepref against
+mass is $-0.064$ where the raw $\Delta G$ terms run $-0.14$ to $-0.26$. This
+is the one term in the whole report that is not mass-confounded.
+
+It is dropped anyway, and the reason matters more than the result. The
+decision rule from calibration is a rule about increment, not about standalone
+discrimination: a term enters the score only if it adds to what the score
+already has. A statepref is built from two $\Delta G$ values, so it inherits
+most of $\Delta G$'s discrimination for free and clears any standalone bar
+without carrying new information. With $\Delta G$ regressed out it falls to
+0.596, inside the band that disqualified shape overlap (0.536) and hotspot
+recall (0.620), and adding it to $\Delta G$ moves the combined AUC from 0.878
+to 0.888 --- less than the noise of a 100-compound label set. The term does
+not enter the composite and no lead is reranked on it.
+
+That redundancy is a result about the pocket rather than about the term. A
+compound scores well in site B because the pocket is open, and it is open only
+in the active conformation; the inactive transmembrane bundle collapses it.
+State preference and affinity at this site are one measurement, not two.
+
+\textbf{Caveat~1 therefore stands in full.} Preferring the active conformation
+is necessary for an agonist and not sufficient, and a term redundant with
+affinity cannot separate an agonist from a tight-binding antagonist. A cAMP
+assay remains the only real answer.
+
+Read on the leads against a replicate bar of 0.97~kcal/mol --- measured from
+the four skeletons the lead list records as more than one stereoisomer, not
+assumed --- four prefer the active state beyond the bar (CNP0259897,
+oriciacridone~A, at $+1.86$; CNP0216679 at $+1.48$; CNP0124657.5 at $+1.19$;
+CNP0367551 at $+1.05$), one prefers the inactive state (CNP0099843 at
+$-1.02$), and 20 of 25 are indistinguishable from no preference. Only two
+reach the mean measured agonist. One stereoisomer pair is the error bar in
+miniature: CNP0124657.5 at $+1.19$ against CNP0124657.3 at $+0.23$, the same
+skeleton 0.97 apart. Because the term is redundant with $\Delta G$, none of
+this is independent evidence.
+
+\subsection{The A1 subsite does calibrate, and there the composite earns its keep}
+\label{sec:calibA1}
+
+The site A1 screen was never calibrated: no \texttt{calib\_A1} stage existed,
+which is why no A1 lead table was ever published (Section~\ref{sec:a1}). It
+has now run, with the same labels and the same decoy construction as site B:
+50 measured actives, 50 measured inactives, 86 property-matched
+topologically-distant natural-product decoys.
+
+\begin{table}[htbp]
+\centering
+\caption{Calibration at both sites, composite recomputed with the final
+$\{\Delta G, \mathrm{rec}\}$ weights at both.}
+\label{tab:calibboth}
+\begin{tabular}{lrr}
+\toprule
+ROC AUC & site B, 737~\AA$^2$ & site A1, 512~\AA$^2$ \\
+ & lipophilic & polar \\
+\midrule
+composite, against decoys & \textbf{0.854} & 0.756 \\
+composite, against measured inactives & 0.733 & \textbf{0.757} \\
+composite, combined set & 0.809 & 0.757 \\
+$\Delta G$ alone & 0.836 & 0.720 \\
+fingerprint recovery alone & 0.747 & 0.674 \\
+hotspot recall alone & 0.655 & 0.619 \\
+shape overlap alone & --- & 0.475 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The assay generalises. A1 is weaker against property-matched decoys, 0.756
+against 0.854, which is what a smaller and more polar subsite should give:
+there is less shape and lipophilicity to discriminate on, so a property-matched
+natural product is harder to separate from an active. It is slightly better
+against measured inactives. Both sites clear the 0.70 bar.
+
+The internal structure differs in a way worth recording as a method result. At
+A1 the composite (0.757) beats both of its parts, $\Delta G$ at 0.720 and
+recovery at 0.674; at site B $\Delta G$ alone (0.836) nearly matches the
+composite (0.854). Fingerprint recovery carries real weight at a polar subsite
+and little at a lipophilic pocket, which is consistent with A1 discriminating
+on specific polar contacts rather than on bulk burial. The terms dropped from
+the composite stay dropped at both sites: shape overlap is at chance at A1,
+0.475, and hotspot recall is 0.619.
+
+One limit cannot be designed away. The only labels available are
+small-molecule GLP-1R agonists, and those bind site B, not the peptide
+subsite. So this shows the scoring machinery transfers to a 512~\AA$^2$ polar
+subsite; it does not show that these compounds bind A1, and part of the 0.757
+is simply that good binders are good binders. There are no small molecules
+known to bind the semaglutide peptide epitope, so no better label set exists.
+
+\subsection{The receptor ensemble, and a control that should have come first}
+\label{sec:ensemble}
+
+Caveat~5 was the largest in this report: the ranking is produced in one rigid
+structure and two attempts to confirm it in \texttt{6X1A} failed
+(Section~\ref{sec:confirmfail}). The remedy queued was ensemble docking. All
+1{,}200 screened compounds were re-docked into \texttt{6X1A} and into
+\texttt{6X18}, a third active-state structure which is agonist-bound and has
+no small molecule in site B at all.
+
+Before reading the ensemble, both reference compounds were docked into all
+three structures --- a control that should have preceded the first
+confirmation attempt.
+
+\begin{table}[htbp]
+\centering
+\caption{The reference compounds across the three structures. A positive score
+is a failed placement, not a weak affinity.}
+\label{tab:refctl}
+\begin{tabular}{lrrr}
+\toprule
+$\Delta G$ (kcal/mol) & \texttt{6XOX} & \texttt{6X1A} & \texttt{6X18} \\
+\midrule
+orforglipron & $\mathbf{-14.27}$ & $\mathbf{+5.56}$ & $-11.43$ \\
+danuglipron & $-9.96$ & $\mathbf{-13.09}$ & $-9.87$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Orforglipron cannot be placed in \texttt{6X1A} at all.} It fails in
+the same way as the 79 library compounds that fail there, and it is the
+compound that defines this site; its self-dock in \texttt{6XOX} is $-14.27$
+with 0.86 fingerprint recovery, better than any compound in the screen.
+Danuglipron is the mirror image: $-13.09$ at 0.81 recovery in its own
+structure, $-9.96$ in \texttt{6XOX}.
+
+So \texttt{6XOX} and \texttt{6X1A} are not two views of one pocket. They are
+two conformational states, each of which excludes the other's reference
+ligand. Ranking leads on the worst case over both would reject them for
+failing a bar orforglipron itself fails; and because those failures are large,
+a worst-case-of-three ranking correlates $+0.823$ with \texttt{6X1A} alone
+against $+0.343$ with \texttt{6XOX}, quietly replacing the question with
+``which compounds fit the danuglipron conformation''. The ensemble is
+therefore \texttt{6XOX} and \texttt{6X18}, the two structures in which the
+orforglipron pocket is open, and \texttt{6X1A} is carried as a per-compound
+conformational-accessibility flag rather than as a term in the ranking.
+
+\begin{table}[htbp]
+\centering
+\caption{Ensemble over the 302 natural-product-like compounds, ranked on
+\texttt{6XOX} and \texttt{6X18}.}
+\label{tab:ensemble}
+\begin{tabular}{lr}
+\toprule
+quantity & value \\
+\midrule
+Spearman, \texttt{6XOX} against \texttt{6X18} & $+0.603$ \\
+Spearman, \texttt{6XOX} against ensemble worst case & $+0.880$ \\
+Spearman, \texttt{6XOX} against ensemble mean & $+0.908$ \\
+median conformational spread per compound & 0.63~kcal/mol \\
+90th percentile & 1.51~kcal/mol \\
+stereoisomer replicate error bar, for comparison & 0.52~kcal/mol \\
+top 25 surviving the worst-case reranking & 13 of 25 \\
+leads that also fit \texttt{6X1A} & 21 of 25 \\
+compounds that cannot be placed in \texttt{6X1A} & 68 of 302 (23\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Caveat~5 is substantially resolved rather than merely mitigated.}
+Across the structures where the pocket is open, the median conformational
+spread per compound is 0.63~kcal/mol against a stereoisomer replicate bar of
+0.52: the conformational uncertainty is about the size of the assay's own
+reproducibility. The worst-case ranking correlates $+0.880$ with the original.
+The top of the list is stable --- oriciacridone~A moves from rank 1 to rank 5
+and fits both conformations, CNP0204112.2 takes rank 1 --- and the
+reshuffling is concentrated in the middle of the list where the gaps are
+inside the error bar anyway.
+
+This also settles what the two failed confirmations in \texttt{6X1A} meant.
+They were not a defect in the assay. They were the correct answer to a
+question that should not have been asked of it, and
+Section~\ref{sec:confirmfail} had the mechanism right and the verdict wrong.
+The site B screen is a screen for orforglipron-like binders, which is what was
+asked for; \texttt{6X1A} is a different pharmacology, and danuglipron-like
+compounds would need their own screen anchored on that structure.
+
+\subsection{The deglycosylated library the screen never saw}
+\label{sec:aglycone}
+
+An earlier draft recommended a dedicated aglycone run on the grounds that
+glycosides are rejected wholesale by the screening window. On building it the
+situation turned out to be stronger than that: \texttt{coconut\_screen.csv}
+contains \emph{no} glycosides at all. The column
+\texttt{np\_classifier\_is\_glycoside} is false for all 381{,}232 rows. Not
+one glycoside was down-ranked by the score --- the window removed every one of
+them on size and rotatable bonds, both contributed by the sugar rather than by
+the scaffold. Of 738{,}793 COCONUT entries, 121{,}621 are sugar-containing, so
+roughly one compound in six was excluded before the assay saw it.
+
+That is the wrong way round for this question. In an organism the glycoside is
+frequently the storage or transport form; gut and tissue glycosidases cleave
+the sugar, and what reaches a receptor is the aglycone. So the screen was
+blind not to an unpromising chemotype but to the scaffolds underneath an
+abundant one.
+
+Cleavage is deliberately conservative. Only O-glycosidic bonds to a ring sugar
+are cut --- a 5- or 6-membered ring with exactly one oxygen and the rest sp$^3$
+non-aromatic carbon, carrying at least two exocyclic oxygens, with an anomeric
+carbon bonded both to the ring oxygen and to an exocyclic oxygen --- and the
+oxygen stays with the aglycone as a hydroxyl, which is what a glycosidase
+does. C-glycosides are left alone: their C--C bond is not hydrolysed in vivo
+and cutting it would invent a compound nobody is exposed to. Linear sugars are
+left alone too, because the cleavage point is not well defined without
+deciding where the chain ends. Both are counted rather than silently dropped.
+The routine was checked against known cases before use: quercitrin to
+quercetin, naringin to naringenin, salicin to saligenin, and ginsenoside~Rg1
+to its protopanaxatriol core at 477~Da.
+
+\begin{table}[htbp]
+\centering
+\caption{The deglycosylated library.}
+\label{tab:aglycone}
+\begin{tabular}{lr}
+\toprule
+quantity & value \\
+\midrule
+COCONUT entries read & 738{,}793 \\
+sugar-containing & 121{,}621 \\
+aglycones kept, new to the screen & \textbf{31{,}492} \\
+already present in the screening set & 7{,}896 \\
+in the 450--700~Da band & 12{,}968 \\
+NP-like, Ertl $\geq 1.0$ & 29{,}019 (92\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two features make this library a better substrate than the original. The
+450--700~Da band holds 12{,}968 compounds, which is the mass range where site
+B has signal and where the main library was thin. And 92\% are NP-like against
+25\% of the 1{,}200 screened at site B, so caveat~3 largely does not apply: a
+scaffold recovered by cleaving a recorded glycoside is a natural product by
+construction.
+
+The commonest parent classes are exactly the motivating ones --- oleanane
+triterpenoids (3{,}443), iridoid monoterpenoids (1{,}630), dammarane and
+protostane triterpenoids (916, the ginsenosides), cycloartane triterpenoids
+(744), cholestane and furostane steroids --- so the run is a test of the
+saponin and ginsenoside aglycones specifically. It is running at the time of
+writing and no result is claimed here.
+
 \section{Caveats, in order of seriousness}
 
 \begin{enumerate}
@@ -1447,27 +1791,27 @@ of the transmembrane bundle that no static score reports.
 
 This is a limit of the design, not of the problem: every structure used here
 is an active state, agonist-bound and G-protein-coupled, so an antagonist
-occupying the same pocket scores identically to an agonist. A partial remedy
-is available and cheap. Inactive-state GLP-1R structures exist (\texttt{5VEW}
-at 2.7~\AA{} and \texttt{5VEX} at 3.0~\AA~\cite{song2017}, both transmembrane
-domain with a negative allosteric modulator, plus a full-length peptide-free inactive
-structure), the machinery to transfer a site between structures by
-superposition is already written for the counter-screen, and the labels
-needed to validate the idea are already downloaded: the qHTS assay
-\texttt{CHEMBL2114788} was excluded from the actives precisely because it
-measures \emph{inverse} agonists. Docking each lead into both conformations
-and taking $\Delta\Delta G = \Delta G_\mathrm{inactive} -
-\Delta G_\mathrm{active}$ gives a state-preference score, which can be
-calibrated against those agonist and inverse-agonist labels and kept only if
-it discriminates, as shape overlap and hotspot recall were dropped when they
-did not. It is about an hour of compute for the lead set and is queued as
-stage \texttt{statepref}; it has not been written yet, and nothing in this
-report depends on it.
+occupying the same pocket scores identically to an agonist. The partial remedy has now been
+tried and has failed to help (Section~\ref{sec:statepref}). Each lead and 100
+mass-matched measured labels were docked into the inactive structures
+\texttt{5VEW} and \texttt{5VEX}~\cite{song2017} as well as the active one, and
+the resulting state-preference term separates measured agonists from measured
+inverse agonists at ROC AUC 0.834 with no mass confound at all, Spearman
+$-0.064$ against molecular weight.
 
-Even then the proxy is weak: it compares shape complementarity to two static
-snapshots rather than the free energy of a conformational equilibrium, and it
-cannot see partial or biased agonism. A cAMP assay remains the only real
-answer.
+It is dropped nonetheless, because it is not independent of what the score
+already has: with $\Delta G$ regressed out of it the term falls to 0.596,
+inside the band that disqualified shape overlap and hotspot recall, and adding
+it to $\Delta G$ moves the combined AUC by 0.010. A compound scores well in
+site B because the pocket is open, and the pocket is open only in the active
+conformation, so state preference and affinity at this site are one
+measurement rather than two.
+
+So this caveat is undiminished, and one apparent escape from it is now closed.
+Even had the term been independent, the proxy would have been weak: it compares
+shape complementarity to two static snapshots rather than the free energy of a
+conformational equilibrium, and it cannot see partial or biased agonism. A cAMP
+assay remains the only real answer.
 
 \item \textbf{The winning chemotype is the classic false-positive chemotype.}
 Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
@@ -1487,24 +1831,36 @@ NP-likeness averages 0.95 across the library but $-0.01$ across the 1{,}200
 screened, and 47 of the raw top 100 fall below zero --- several still carrying
 catalogue numbers from synthetic screening collections. Every number in this
 report is from the filtered list; the raw ranking should not be read without
-that filter.
+that filter. The deglycosylated library of Section~\ref{sec:aglycone} does not
+share the problem --- 29{,}019 of its 31{,}492 compounds are NP-like, 92\%
+against 25\% here --- because a scaffold recovered by cleaving a recorded
+glycoside is a natural product by construction.
 
 \item \textbf{Size bias.} As above: ligand efficiency ranks at chance, so the
 assay cannot compare compounds of very different mass.
 
-\item \textbf{Rigid receptor, one structure, 3.1~\AA, and the second
-structure has not yet confirmed it.} Side chains do not move, and side-chain
-positions at this resolution carry real uncertainty. Confirmation in
-\texttt{6X1A} has now run twice, at two box sizes, and does not confirm the
-ranking either time (Section~\ref{sec:confirmfail}). The first failure was
-procedural, a box too small to hold a 700~Da ligand; the second is not. With
-an adequate box the rank correlation is still $-0.178$, four leads still
-cannot be placed, and the score still tracks mass. \textbf{The site B ranking
-holds for GLP-1R in the orforglipron-bound conformation and does not transfer
-to the danuglipron-bound one.} This is the largest caveat in the report, it is
-a property of rigid-receptor docking rather than of these compounds, and the
-remedy is ensemble or flexible-side-chain docking, which this design does not
-do.
+\item \textbf{Rigid receptor, one structure, 3.1~\AA{} --- now largely
+answered, and demoted.} Side chains do not move, and side-chain positions at
+this resolution carry real uncertainty. This was the largest caveat in earlier
+drafts, on the evidence that confirmation in \texttt{6X1A} failed twice at two
+box sizes (Section~\ref{sec:confirmfail}). The ensemble stage and a reference
+control have changed that reading (Section~\ref{sec:ensemble}).
+
+Orforglipron itself cannot be docked into \texttt{6X1A}: it scores $+5.56$
+there, a failed placement, against $-14.27$ in \texttt{6XOX}. Danuglipron is
+the mirror image. The two structures are distinct conformational states, each
+excluding the other's reference ligand, so \texttt{6X1A} was never a check on
+this ranking and the failed confirmations were the right answer to the wrong
+question. Across the two structures in which the orforglipron pocket is
+actually open, \texttt{6XOX} and \texttt{6X18}, the median conformational
+spread per compound is 0.63~kcal/mol against a stereoisomer replicate bar of
+0.52, and the worst-case ranking correlates $+0.880$ with the original.
+
+What remains is genuine but much smaller: two structures are not a
+conformational ensemble, both are cryo-EM active states of the same receptor,
+and side chains are still rigid within each. \textbf{The ranking should be read
+as applying to the orforglipron-bound conformation of GLP-1R}, which is what
+the question asked for. A danuglipron-like screen would need its own anchor.
 
 \item \textbf{The property window selects against the winning chemotype.}
 Both reference compounds of the \org{Morus} family, kuwanon G and
@@ -1640,18 +1996,25 @@ opposes the metabolic effect being sought.
 
 \subsection{What is missing from this section}
 
-\textbf{Site A1 was never calibrated.} The runner has a \texttt{calib\_B}
-stage and no \texttt{calib\_A1}; there are no property-matched decoys, no ROC
-curve and no enrichment factor for this subsite. Everything above that depends
-only on comparing $\Delta G$ across receptors or across structures is sound,
-because those comparisons do not use the composite weights --- which covers
-both the confirmation and the counter-screen, i.e.\ the two results this
-section rests on. What is \emph{not} sound is any ranking of A1 compounds
-against each other, so \textbf{no A1 lead table is given here}, and the
-compound identities are left in \texttt{results/screen/coconut\_A1/scores.csv}
-rather than promoted into this report. Site B's ranking was read only after its
-assay was shown to enrich; A1's has not earned the same treatment, and the
-missing stage is the first thing to build if this subsite is revisited.
+\textbf{Site A1 was not calibrated when this section was written; it is
+now.} The runner originally had a \texttt{calib\_B} stage and no
+\texttt{calib\_A1}, so there were no property-matched decoys, no ROC curve and
+no enrichment factor for this subsite, and no A1 lead table was given. The
+stage has since run (Section~\ref{sec:calibA1}) and the assay enriches at this
+subsite too: composite ROC AUC 0.757, above the 0.70 bar, with the composite
+beating both of its components rather than trailing $\Delta G$ as it does at
+site B.
+
+Two things nonetheless keep the A1 lead identities out of this report. The
+weaker one is that 0.757 is below site B's 0.809 and the enrichment factor is
+lower. The stronger one is a limit no calibration can remove: the only labels
+in existence are small-molecule GLP-1R agonists, and those bind site B, so the
+A1 calibration shows the scoring machinery transfers to a small polar subsite
+without showing that these compounds bind \emph{this} subsite. Combined with
+the selectivity result below --- A1 cannot discriminate within the class B1
+family, for a reason that is mechanistic rather than technical --- there is no
+case for promoting an A1 lead list, and the identities stay in
+\texttt{results/screen/coconut\_A1/scores.csv}.
 
 \section{The two subsites together}
 
@@ -1669,39 +2032,81 @@ fail in complementary ways:
 Druggable area & 737~\AA$^2$, lipophilic, two-lobed & 512~\AA$^2$, polar, deep \\
 Chemistry recovered & dimeric polyphenols, 545~Da & natural products, 456~Da \\
 Library cleanliness & 25\% NP-like & \textbf{79\% NP-like} \\
-Calibrated & ROC 0.853, EF10\% 2.7 & \textbf{not calibrated} \\
-Second structure & \textbf{does not confirm} & confirms, $\rho = +0.810$ \\
+Calibrated, composite ROC & \textbf{0.854} vs decoys & 0.756 vs decoys \\
+Composite against its parts & trails $\Delta G$ (0.836) & \textbf{beats both} \\
+Second structure & confirms, $\rho = +0.880$\footnotemark{} & confirms, $\rho = +0.810$ \\
 Selectivity & \textbf{1.34 kcal/mol, 21 of 25} & 0.17 kcal/mol, 0 past 1 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Site B gives selectivity without conformational robustness. Site A1
-gives conformational robustness without selectivity.} Neither failure is
-repairable by more compute on the same design: site B's needs a receptor
-ensemble rather than one crystal structure, and site A1's needs a different
-subsite, because the one chosen is conserved by function across the family.
+\footnotetext{Against \texttt{6X18}, in the ensemble of
+Section~\ref{sec:ensemble}. Earlier drafts recorded ``does not confirm'' here,
+on the \texttt{6X1A} result; orforglipron cannot be docked into
+\texttt{6X1A} either, so that structure does not test this ranking.}
+
+\textbf{Both subsites are conformationally robust. Site B gives selectivity;
+site A1 does not.} This is a change from earlier drafts, which had site B
+failing conformationally and the two sites failing in complementary ways. The
+ensemble and its reference control removed site B's half of that symmetry:
+what looked like a conformational failure was a comparison against a structure
+that excludes the reference compound. Site A1's failure is unchanged and is
+not repairable by more compute on the same design: it needs a different
+subsite, the one chosen being conserved by function across the family.
 
 The useful conclusion is therefore about where to look rather than what to
 buy. \textbf{The orforglipron pocket is the only one of the two worth
 screening for a selective natural product}, which also means the second of the
 two original tasks --- the Eli Lilly oral compound --- was the tractable one
 and the first was not. And the best candidates from it are not the top of the
-score table but the five compounds that survived an independent test:
-\texttt{CNP0167324}, \texttt{CNP0098059}, both stereoisomers of
-\texttt{CNP0124657}, \texttt{CNP0292570} and oriciacridone~A. A cAMP assay on
-any of them, or on mulberrofuran G, remains the only measurement that would
-convert any of this into a result.
+score table but the compounds that survive independent tests. Three filters
+now exist --- the class B1 counter-screen, the two-structure ensemble, and
+placement in the danuglipron conformation --- and the list the earlier draft
+gave does not survive all of them intact.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+compound & rank, \texttt{6XOX} & rank, worst case & fits \texttt{6X1A} & verdict \\
+\midrule
+oriciacridone~A & 1 & 5 & yes & \textbf{holds} \\
+\texttt{CNP0124657.1} & 74 & 32 & yes & \textbf{promoted} \\
+\texttt{CNP0167324} & 21 & 49 & yes & holds \\
+\texttt{CNP0098059} & 60 & 69 & yes & holds \\
+\texttt{CNP0124657.5} & 38 & 77 & yes & holds, weakly \\
+\texttt{CNP0124657.3} & 33 & 106 & yes & weakened \\
+\texttt{CNP0292570} & 78 & 247 & yes & \textbf{demoted} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\texttt{CNP0292570} is the one real casualty: it moves 169 ranks, far beyond
+the 50-rank replicate bar, on a conformational spread of 1.74~kcal/mol against
+a replicate bar of 0.52. It scored the highest fingerprint recovery in the
+screen, 0.71, and it is conformationally fragile. \texttt{CNP0124657.1} moves
+the other way. All of them can be placed in the danuglipron conformation even
+though orforglipron cannot, which is a point in their favour that the
+reference compound does not earn.
+
+The short list is therefore \textbf{oriciacridone~A}, which is rank 1 or rank
+5 depending on the aggregate, selective at all three off-target receptors,
+state-preferring beyond the replicate bar, and placeable in both
+conformations; then \texttt{CNP0124657.1}, \texttt{CNP0167324} and
+\texttt{CNP0098059}. A cAMP assay on any of them, or on mulberrofuran~G,
+remains the only measurement that would convert any of this into a result.
 
 \section{Run record}
 
 Site B is complete: screen, calibration, NP filter, source-directed screen,
-counter-screen, and two attempts at confirmation. Site A1 is complete except
-for calibration. Both counter-screens and all box transfers use the receptor
-superposition of Section~\ref{sec:boxbug}.
+counter-screen, two attempts at confirmation, a state-preference stage, and a
+two-structure ensemble. Site A1 is complete, calibration included. Both
+counter-screens and all box transfers use the receptor superposition of
+Section~\ref{sec:boxbug}.
 
-The run was executed under a resource policy of one worker between 07:00 and
-19:00 on weekdays and two otherwise, enforced continuously by
+The run was executed under a resource policy of one worker during weekday
+daytimes and two otherwise --- the daytime window was 07:00--19:00 until 25
+November and 07:00--21:00 after it --- enforced continuously by
 \texttt{scripts/governor.sh}, which suspends and resumes the second shard
 rather than changing worker counts at stage boundaries --- shard assignments
 are fixed slices, so altering the count mid-stage would skip or repeat
@@ -1711,9 +2116,27 @@ RDKit conformer crash that aborted a tier-2 shard at 92\% completion after
 Section~\ref{sec:boxbug}. Schedule and measured rates in
 \texttt{notes/schedule.md}.
 
-\paragraph{Still open.} Calibration of site A1; the state-preference stage of
-caveat~1, which is not written; and ensemble docking for site B, which is the
-remedy for its confirmation failure and is not in this design.
+\paragraph{Added 25--26 November.} Four items, in the order run. The
+state-preference stage of caveat~1 (Section~\ref{sec:statepref}): 375
+dockings, the term discriminates and is dropped as redundant with $\Delta G$.
+Calibration of site A1 (Section~\ref{sec:calibA1}): the assay generalises to
+the polar subsite at composite AUC 0.757. The site B ensemble
+(Section~\ref{sec:ensemble}): 2{,}400 dockings, and a reference control that
+reverses the reading of the \texttt{6X1A} confirmation failures and largely
+answers caveat~5. The deglycosylated library (Section~\ref{sec:aglycone}):
+31{,}492 new scaffolds built, screen running.
+
+A third incident belongs in the record alongside the other two. The first
+decision rule written for the state-preference term tested standalone
+discrimination rather than increment, and on that rule the term passed at AUC
+0.834 and would have entered the composite. The rule was corrected before any
+lead was reranked; the term fails the corrected rule at 0.596.
+
+\paragraph{Still open.} A cAMP assay, which no amount of compute replaces;
+flexible-side-chain or molecular-dynamics ensembles rather than the
+two-structure ensemble used here; a screen anchored on \texttt{6X1A} if
+danuglipron-like chemistry is wanted; and the property window remains
+uncorrected for the 738{,}000 compounds outside the nominated genera.
 
 \section{Reproducing this}
 

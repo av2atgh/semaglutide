@@ -18,7 +18,9 @@
 #   select     counter-screen the leaders against GCGR, GIPR, GLP-2R
 #   statepref  dock leads and measured labels into active vs inactive states
 #   calib_A1   calibrate the A1 subsite, which the original run never did
-#   ensemble_B re-rank site B over three active-state structures
+#   ensemble_B re-rank site B over the active-state structures where
+#              the orforglipron pocket is open
+#   aglycone_B screen the deglycosylated library the window never saw
 #
 # source_B (the source-directed screen) is defined below but not in the
 # default list; it is driven from the hits' own organisms, so it only means
@@ -305,6 +307,39 @@ stage_statepref() {
     --exhaustiveness "$EXH" --cpu "$CPU" --shard '{S}'
 }
 
+stage_aglycone_B() {
+  # The screen never saw a glycoside: the dockable window removed all of them,
+  # so np_classifier_is_glycoside is False for all 381,232 rows of
+  # coconut_screen.csv. In an organism the glycoside is often the storage form
+  # and what reaches a receptor is the aglycone, so the scaffolds underneath an
+  # abundant chemotype were never screened. 19_build_aglycone_set.py cleaves
+  # them; this runs the same funnel over the result.
+  local d=data/libraries/prefilter_aglycone_B
+  local lib=data/libraries/aglycone_screen.csv
+  [ -f $lib ] || { say "aglycone_B needs $lib (run 19_build_aglycone_set.py)"; return; }
+  if [ ! -f $d/tier1.csv ]; then
+    wait_for_load
+    run aglycone_tier1 $PY -I scripts/12_prefilter.py --target 6XOX \
+      --second-ref 6X1A --library $lib --tag aglycone_B \
+      --tier1-keep "$TIER1_KEEP" --tier1-only
+  fi
+  if [ ! -f $d/tier2.csv ]; then
+    [ -f $d/tier1.csv ] || { say "aglycone_B tier 1 produced nothing"; return; }
+    parallel_shards aglycone_tier2 $PY -I scripts/12_prefilter.py --target 6XOX \
+      --second-ref 6X1A --library $lib --tag aglycone_B \
+      --skip-tier1 --tier1-keep "$TIER1_KEEP" --tier2-keep 100000 --shard '{S}'
+    merge_tier2 $d "$TIER2_KEEP_B"
+  fi
+  if [ ! -f results/screen/aglycone_B/scores.csv ]; then
+    [ -f $d/tier2.csv ] || { say "aglycone_B needs $d/tier2.csv"; return; }
+    parallel_shards aglycone_screen $PY -I scripts/04_screen.py --target 6XOX \
+      --library $d/tier2.csv --tag aglycone_B --exhaustiveness "$EXH" \
+      --cpu "$CPU" --nofilter --drop-poses --shard '{S}'
+    run aglycone_screen_merge $PY -I scripts/15_merge.py \
+      --dirs "results/screen/aglycone_B_*-of-$SHARDS" --out results/screen/aglycone_B
+  fi
+}
+
 stage_select() {
   [ -f results/screen/coconut_B/scores.csv ] && [ ! -d results/selectivity/sel_B ] && \
     run select_B $PY -I scripts/06_selectivity.py --from results/screen/coconut_B --scores leads_nplike.csv \
@@ -315,7 +350,7 @@ stage_select() {
   return 0
 }
 
-STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 source_B confirm select statepref calib_A1 ensemble_B"}
+STAGES=${*:-"tier1_B calib_B tier2_B screen_B sample_A1 tier2_A1 screen_A1 source_B confirm select statepref calib_A1 ensemble_B aglycone_B"}
 say "weekend run: stages [$STAGES], $SHARDS shards x $CPU cpu ($NICE), "\
     "exhaustiveness $EXH, pausing whenever load >= $LOAD_MAX"
 for s in $STAGES; do
