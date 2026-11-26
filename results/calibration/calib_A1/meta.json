@@ -1,0 +1,51 @@
+{
+ "shards": [
+  "results/calibration/calib_A1_0-of-2",
+  "results/calibration/calib_A1_1-of-2"
+ ],
+ "n_compounds": 186,
+ "n_pass": 175,
+ "meta": {
+  "target": "7KI0",
+  "subsite": "A1",
+  "tag": "calib_A1_0-of-2",
+  "n_docked": 96,
+  "n_pass": 91,
+  "box": {
+   "center": [
+    112.68,
+    122.48,
+    151.67
+   ],
+   "size": [
+    23.47,
+    15.87,
+    20.54
+   ]
+  },
+  "hotspots": [
+   "R:Trp306|aromatic",
+   "R:Trp306|hydrophobic",
+   "R:Val237|hydrophobic",
+   "R:Leu141|hydrophobic",
+   "R:Arg190|hydrophobic",
+   "R:Arg190|ionic",
+   "R:Arg190|polar",
+   "R:Tyr148|aromatic",
+   "R:Tyr148|hydrophobic",
+   "R:Leu388|hydrophobic",
+   "R:Gln234|hydrophobic",
+   "R:Gln234|polar",
+   "R:Asp372|hydrophobic",
+   "R:Asp372|polar"
+  ],
+  "composite_weights": {
+   "dG": 1.0,
+   "rec": 1.0
+  },
+  "labelled": "data/ligands/chembl_glp1r.csv",
+  "pool": "data/libraries/coconut_screen.csv",
+  "n_active": 25,
+  "n_inactive": 71
+ }
+}

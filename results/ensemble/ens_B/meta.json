@@ -1,0 +1,29 @@
+{
+ "tag": "ens_B",
+ "members": {
+  "6XOX": "results/screen/coconut_B",
+  "6X18": "results/screen/ens_B_6X18"
+ },
+ "base": "6XOX",
+ "n_scored_all": 302,
+ "nplike_only": true,
+ "spread_median": 0.63,
+ "spearman_base_worst": 0.88,
+ "survivors_top25": 13,
+ "flag_only": {
+  "6X1A": "results/screen/ens_B_6X1A"
+ },
+ "reference_control": {
+  "orforglipron": {
+   "6XOX": -14.27,
+   "6X1A": 5.56,
+   "6X18": -11.43
+  },
+  "danuglipron": {
+   "6XOX": -9.96,
+   "6X1A": -13.09,
+   "6X18": -9.87
+  }
+ },
+ "n_cannot_place_6X1A": 68
+}
