@@ -237,7 +237,11 @@ def main():
                 stats["duplicate_aglycone"] += 1
                 continue
             rec = dict(name="", smiles=can, parent_smiles=Chem.MolToSmiles(parent),
-                       parent_name=(row.get("name") or "").strip()[:80],
+                       # COCONUT names sometimes carry embedded newlines, which
+                       # are legal inside a quoted CSV field but make wc -l and
+                       # every eyeball count of the file wrong
+                       parent_name=" ".join(
+                           (row.get("name") or "").split())[:80],
                        parent_id=(row.get("identifier") or "").strip(),
                        parent_mw=round(float(row.get("molecular_weight") or 0), 1),
                        cuts=cuts, parents=1,

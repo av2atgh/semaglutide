@@ -152,3 +152,36 @@ front of it.
 
 Deliverables: `statepref` tonight, `calib_A1` before midnight, the site B
 ensemble late Thursday morning, the aglycone screen Friday morning.
+
+## Actuals, Thursday 26 November 08:20
+
+Everything planned for Wednesday night and Thursday morning is done, and
+ahead of the estimate.
+
+| stage | planned | actual | notes |
+|---|---|---|---|
+| `statepref` | 4.5 h | 4.4 h | 17:11-21:36, 375 dockings at 49 s |
+| `calib_A1` | 3 h | 1.4 h | 21:36-22:59, two workers |
+| ensemble site B | 20 h | 8.8 h | 22:59-07:49, 2,400 dockings |
+| aglycone build | (not costed) | 23 min | 31,492 scaffolds from 121,621 sugar rows |
+| aglycone tier 1 | ~1 h | 12.5 min | 31,492 -> 8,000, 22.8 ms/compound |
+
+The ensemble came in at less than half its estimate because the 20 h figure
+assumed the 49 s/docking rate measured on `statepref`, whose compounds are
+heavier and whose receptor list is three long; the screen stages run nearer
+13 s. The two reference-compound control dockings that reinterpreted the whole
+ensemble cost about four minutes.
+
+Remaining: aglycone tier 2 on 8,000 compounds at the measured 10 s each,
+22 worker-hours, then docking the top 1,200.
+
+| when | workers | work |
+|---|---|---|
+| Thu 08:20-21:00 | 1 | aglycone tier 2 (12.7 of 22) |
+| Thu 21:00-Fri 01:45 | 2 | aglycone tier 2 finishes |
+| Fri 01:45-07:00 | 2 | aglycone docking (10.5 of 13) |
+| Fri 07:00-10:00 | 1 | aglycone docking finishes |
+
+So the last of the five items lands Friday mid-morning, against the Friday
+afternoon the original plan gave. Items 1, 2, 3 and 5 are complete and in the
+report; item 4 is the only one outstanding.
