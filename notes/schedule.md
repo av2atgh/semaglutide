@@ -185,3 +185,37 @@ Remaining: aglycone tier 2 on 8,000 compounds at the measured 10 s each,
 So the last of the five items lands Friday mid-morning, against the Friday
 afternoon the original plan gave. Items 1, 2, 3 and 5 are complete and in the
 report; item 4 is the only one outstanding.
+
+## Status, Friday 27 November 07:45: tier 2 costs 15.8 s, not 10
+
+Items 1, 2, 3 and 5 are complete and written into the report. Item 4, the
+aglycone screen, is the only one outstanding and it will land later than
+yesterday's note said.
+
+Tier 2 is measured at 15.8 s/compound on shard 0 (4,000 compounds, 63,346 s,
+3,963 kept) and 15.5 s on shard 1 from its CPU time, against the 10 s/compound
+the estimate used. Shard 1's elapsed time minus its CPU time is 45,731 s,
+which matches the governor's suspension window of 45,606 s, so the gap is the
+resource policy working and not a stall.
+
+That makes item 4 about 44 worker-hours, not 32:
+
+| part | estimate | actual |
+|---|---|---|
+| build | not costed | 0.4 h |
+| tier 1 | ~1 h | 0.2 h |
+| tier 2, 8,000 compounds | 22 h | 35 h |
+| docking 1,200 | 9 h | ~9 h (unstarted) |
+
+This is the third estimate for this item -- 12 h, then 32 h, now 44 -- and the
+error each time was in tier 2, which is the part that scales with the library
+rather than with the lead list. The measured per-compound cost is the number
+to use for any future library of this size.
+
+| when | workers | work |
+|---|---|---|
+| Fri 07:45-14:15 | 1 | tier 2 shard 1 finishes (1,500 left) |
+| Fri 14:15-21:00 | 1 | merge, then aglycone docking (6.75 of 9) |
+| Fri 21:00-22:00 | 2 | docking finishes |
+
+So the last item lands Friday evening rather than Friday mid-morning.
