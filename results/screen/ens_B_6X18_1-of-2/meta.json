@@ -1,0 +1,46 @@
+{
+ "target": "6X18",
+ "subsite": null,
+ "tag": "ens_B_6X18_1-of-2",
+ "n_docked": 600,
+ "n_pass": 16,
+ "box": {
+  "center": [
+   111.1,
+   152.5,
+   101.61
+  ],
+  "size": [
+   30.51,
+   53.08,
+   41.22
+  ]
+ },
+ "hotspots": [
+  "R:Trp214|aromatic",
+  "R:Trp214|hydrophobic",
+  "R:Arg299|hydrophobic",
+  "R:Arg299|ionic",
+  "R:Arg299|polar",
+  "R:Tyr205|aromatic",
+  "R:Tyr205|hydrophobic",
+  "R:Tyr205|polar",
+  "R:Glu68|hydrophobic",
+  "R:Glu68|ionic",
+  "R:Trp39|aromatic",
+  "R:Trp39|hydrophobic",
+  "R:Thr298|hydrophobic",
+  "R:Thr298|polar",
+  "R:Trp306|aromatic",
+  "R:Trp306|hydrophobic",
+  "R:Ser31|hydrophobic"
+ ],
+ "composite_weights": {
+  "dG": 1.0,
+  "rec": 1.0
+ },
+ "library": "data/libraries/prefilter_coconut_B/tier2.csv",
+ "seed": 42,
+ "exhaustiveness": 8,
+ "num_modes": 5
+}

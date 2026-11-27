@@ -1,0 +1,52 @@
+{
+ "shards": [
+  "results/screen/ens_B_6X1A_0-of-2",
+  "results/screen/ens_B_6X1A_1-of-2"
+ ],
+ "n_compounds": 1200,
+ "n_pass": 1001,
+ "meta": {
+  "target": "6X1A",
+  "subsite": null,
+  "tag": "ens_B_6X1A_0-of-2",
+  "n_docked": 600,
+  "n_pass": 495,
+  "box": {
+   "center": [
+    131.35,
+    116.78,
+    155.04
+   ],
+   "size": [
+    27.86,
+    20.41,
+    25.1
+   ]
+  },
+  "hotspots": [
+   "R:Trp33|aromatic",
+   "R:Trp33|hydrophobic",
+   "R:Trp203|aromatic",
+   "R:Trp203|hydrophobic",
+   "R:Phe381|aromatic",
+   "R:Phe381|hydrophobic",
+   "R:Phe230|aromatic",
+   "R:Phe230|hydrophobic",
+   "R:Leu217|hydrophobic",
+   "R:Leu32|hydrophobic",
+   "R:Arg380|hydrophobic",
+   "R:Arg380|ionic",
+   "R:Arg380|polar",
+   "R:Lys197|hydrophobic",
+   "R:Lys197|polar"
+  ],
+  "composite_weights": {
+   "dG": 1.0,
+   "rec": 1.0
+  },
+  "library": "data/libraries/prefilter_coconut_B/tier2.csv",
+  "seed": 42,
+  "exhaustiveness": 8,
+  "num_modes": 5
+ }
+}

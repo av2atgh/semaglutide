@@ -238,3 +238,20 @@ cost.
 Funnel, complete: 31,492 aglycones -> 8,000 (tier 1, 12.5 min) -> 7,936 aligned
 (tier 2) -> top 1,200 to docking, started 12:18. Governor suspended shard 1 at
 12:18:43, so docking runs one worker until 21:00.
+
+## Done, Friday 27 November 20:11: all five items complete
+
+Aglycone docking: shard 0 finished 16:26, the governor resumed shard 1 at
+16:27 (one worker still, since shard 0 had exited), shard 1 finished 20:11.
+1,199 of 1,200 scored, one lost to a conformer failure, 1,167 past the hotspot
+filter. Earlier than the 22:00 estimate because the suspended shard was
+resumed as soon as the other freed the worker slot, rather than at 21:00.
+
+Actual cost of item 4: tier 1 12.5 min, tier 2 ~24 h wall across two shards,
+docking 8 h wall. Three estimates were given for this item (12 h, 32 h, 44 h)
+and all three were wrong in tier 2, for the reason recorded above: a
+per-compound rate measured under contention applied to a stage whose worker
+count the policy varies.
+
+Result is written into the report (sec:aglycone, tab:aglyhits), caveat 3
+softened, front summary and conclusion updated, PDF rebuilt at 34 pages.

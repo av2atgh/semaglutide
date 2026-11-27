@@ -35,6 +35,7 @@ Confirmation structure & \texttt{6X18}: confirms, $\rho = +0.880$ (Sec.~\ref{sec
 Counter-screen & GCGR, GIPR, GLP-2R: mean 1.34 kcal/mol selective \\
 State preference & discriminates at AUC 0.834, dropped as redundant (Sec.~\ref{sec:statepref}) \\
 Companion screen & \texttt{coconut\_A1}: complete, calibrated, non-selective (Sec.~\ref{sec:a1}) \\
+Deglycosylated run & 31{,}492 aglycones, 1{,}199 docked; a tie mass-matched (Sec.~\ref{sec:aglycone}) \\
 Code state & commit \texttt{922c78d}; \texttt{scripts/run\_weekend.sh} \\
 \bottomrule
 \end{tabular}
@@ -1786,8 +1787,106 @@ used: the pharmacophore and shape tier reduced 31{,}492 aglycones to 8{,}000 in
 passed the best 1{,}200 to docking. Tier~2 cost 15.8~s per compound while the
 two shards shared the machine and 10.9~s per compound once one shard was alone
 on it, which is the whole of the discrepancy against the 10~s the schedule
-assumed. Docking those 1{,}200 into \texttt{6XOX} began at 12:18 on 27
-November; no screen result is claimed here yet.
+assumed. Docking those 1{,}200 into \texttt{6XOX} finished at 20:11 on 27
+November: 1{,}199 compounds scored, one lost to a conformer failure, and 1{,}167
+past the hotspot filter.
+
+\subsection{What the aglycones scored, and what they did not}
+
+The two runs cannot be compared on their raw lists. $\Delta G$ tracks mass
+harder in this library than in the original --- Spearman $-0.363$ against
+$-0.145$ --- because deglycosylation leaves a wide mass range and the top of
+the unrestricted aglycone list sits at 770--940~Da. On the pooled composite
+without a mass restriction the aglycones take 35 of the top 50, and that number
+means nothing: it is the size bias of caveat~4 reading back. The comparison
+below is therefore restricted to the 450--700~Da band, 689 aglycones against
+973 of the original compounds, with both runs rescored on one pooled $z$-scale.
+
+Mass-matched, the aggregate is a tie. The pooled top 50 in the band splits 26
+original to 24 aglycone, and the median composite differs by less than the
+replicate bar. The deglycosylated library is not a better library.
+
+What it does contain is the best single compound in the project, and the reason
+is specific. In the original screen $\Delta G$ and fingerprint recovery trade
+off against each other: its highest-recovery lead scores $-10.72$~kcal/mol and
+its best-scoring lead recovers 0.44, and \emph{no} compound of the 973 in the
+band reaches $\Delta G \leq -12$ and recovery $\geq 0.70$ together. Two
+aglycones do.
+
+\begin{table}[htbp]
+\centering
+\caption{The two aglycones that break the recovery/affinity trade-off, against
+the best of the original screen in the same mass band.}
+\label{tab:aglyhits}
+\begin{tabular}{llrrrrr}
+\toprule
+compound & class & $\Delta G$ & rec & hot & MW & Ertl \\
+\midrule
+AGL025550 & biflavone & $-13.25$ & \textbf{0.73} & 0.79 & 570 & 1.29 \\
+AGL001358 & biflavone & $-12.75$ & \textbf{0.75} & 0.79 & 584 & 1.25 \\
+\midrule
+CNP0259897 \org{oriciacridone A} & acridone & $-13.12$ & 0.57 & 0.57 & 637 & 1.71 \\
+CNP0283534 & --- & $-10.72$ & 0.79 & 0.93 & 684 & 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AGL025550 is C$_{30}$H$_{18}$O$_{12}$, the biflavone released by cleaving the
+single glucose from a recorded biflavonoid glucoside (\texttt{CNP0165729}); one
+cut, and the hydroxyl left behind is the flavonol 3-OH. AGL001358 is the
+methylated analogue from \texttt{CNP0331549}. Both are two flavone units joined
+by an aryl ether, which is a real and widespread plant chemotype.
+
+\medskip
+\noindent\textbf{The hypothesis that motivated the run failed.} The library was
+built on the saponins and ginsenosides, and in the 450--700~Da band those are
+what it mostly is: 2{,}940 oleanane, 860 dammarane and protostane, 717
+cycloartane and 598 cucurbitane triterpenoid aglycones. Of roughly 5{,}500
+triterpenoid aglycones in the band, 14 survived the prefilter into the docking
+set, and those 14 score at the band median exactly --- 0.16 against 0.16. The
+triterpenoid aglycones are not site B compounds, and the prefilter said so
+before the docking did.
+
+The top of the list is polyphenols instead: of the top 40 aglycones in the
+band, 11 are flavones, 4 anthraquinones and anthrones, 3 proanthocyanins, 2
+flavonols, 2 gallotannins, 2 chalcones and 1 flavanone. So the run answered a
+question it was not asked. Cleaving the sugars did open the chemotype, and the
+chemotype that then scored is not the one the argument was about.
+
+\medskip
+\noindent Three limits on reading these hits as candidates, and they are why the
+short list of Section~\ref{sec:conclusion} does not change:
+
+\begin{itemize}
+\item \textbf{Polyphenols are the standard false positive.} Biflavones,
+proanthocyanins and gallotannins bind many unrelated proteins, aggregate at
+assay concentrations, and are the recurring entries in every promiscuity
+catalogue. A docking score cannot distinguish a specific polyphenol from a
+non-specific one, and a polyphenol-rich top of a list is the expected output of
+a scoring function that rewards hydrogen-bond count. The high recovery of
+AGL025550 is partly that: twelve oxygens have many ways to satisfy a
+fingerprint.
+
+\item \textbf{These structures are inferred, not isolated.} Neither AGL025550
+nor AGL001358 returns a PubChem record. The glycoside parent is a recorded
+natural product; the free aglycone is a structure this pipeline generated on the
+assumption that a glycosidase will produce it. That assumption is reasonable and
+is the premise of the whole stage, but it is an assumption, and no organism
+provenance can be attached to a compound nobody has isolated.
+
+\item \textbf{They have not been counter-screened.} The leads of
+Section~\ref{sec:select} passed three off-targets and were scored across the
+conformational ensemble. The aglycones have had neither. They are single-%
+structure \texttt{6XOX} scores, which is the position the original leads were in
+before the selectivity and ensemble stages moved several of them.
+\end{itemize}
+
+Synthetic contamination also survives into this library, against what the
+92\%~NP-like figure suggests. AGL001595 reaches the top of the band on
+$\Delta G$ $-10.95$ and recovery 0.77, and it is
+C$_{30}$H$_{26}$N$_{4}$O$_{7}$: a dibenzoylated nucleoside analogue carrying a
+benzylurea. Its Ertl score is $-0.26$, so the NP-likeness filter catches it, but
+it would have been a lead without that filter.
 
 \section{Caveats, in order of seriousness}
 
@@ -1839,10 +1938,13 @@ NP-likeness averages 0.95 across the library but $-0.01$ across the 1{,}200
 screened, and 47 of the raw top 100 fall below zero --- several still carrying
 catalogue numbers from synthetic screening collections. Every number in this
 report is from the filtered list; the raw ranking should not be read without
-that filter. The deglycosylated library of Section~\ref{sec:aglycone} does not
-share the problem --- 29{,}019 of its 31{,}492 compounds are NP-like, 92\%
+that filter. The deglycosylated library of Section~\ref{sec:aglycone} has the
+problem far less --- 29{,}019 of its 31{,}492 compounds are NP-like, 92\%
 against 25\% here --- because a scaffold recovered by cleaving a recorded
-glycoside is a natural product by construction.
+glycoside is usually a natural product by construction. Not always: a
+dibenzoylated nucleoside analogue reached the top of its mass band, and was
+excluded only by the Ertl filter, so the filter remains load-bearing in both
+libraries.
 
 \item \textbf{Size bias.} As above: ligand efficiency ranks at chance, so the
 assay cannot compare compounds of very different mass.
@@ -2025,6 +2127,7 @@ case for promoting an A1 lead list, and the identities stay in
 \texttt{results/screen/coconut\_A1/scores.csv}.
 
 \section{The two subsites together}
+\label{sec:conclusion}
 
 The task was split because whole-epitope mimicry of semaglutide is
 geometrically impossible. Carrying both halves through to a counter-screen and
@@ -2104,11 +2207,21 @@ conformations; then \texttt{CNP0124657.1}, \texttt{CNP0167324} and
 \texttt{CNP0098059}. A cAMP assay on any of them, or on mulberrofuran~G,
 remains the only measurement that would convert any of this into a result.
 
+The deglycosylated run does not change that list. The best-scoring structure in
+the whole project is an aglycone, the biflavone AGL025550, and it is the only
+compound anywhere here that reaches $-13$~kcal/mol and 0.73 fingerprint
+recovery at once (Section~\ref{sec:aglycone}). It stays off the short list for
+three reasons stated there: it is a polyphenol, which is the standard false
+positive for a score that rewards hydrogen bonds; it has never been isolated,
+only inferred from a recorded glucoside; and it has been through neither the
+counter-screen nor the ensemble. It is the first compound to put through both,
+not a candidate.
+
 \section{Run record}
 
 Site B is complete: screen, calibration, NP filter, source-directed screen,
-counter-screen, two attempts at confirmation, a state-preference stage, and a
-two-structure ensemble. Site A1 is complete, calibration included. Both
+counter-screen, two attempts at confirmation, a state-preference stage, a
+two-structure ensemble, and a deglycosylated second library. Site A1 is complete, calibration included. Both
 counter-screens and all box transfers use the receptor superposition of
 Section~\ref{sec:boxbug}.
 
@@ -2124,15 +2237,18 @@ RDKit conformer crash that aborted a tier-2 shard at 92\% completion after
 Section~\ref{sec:boxbug}. Schedule and measured rates in
 \texttt{notes/schedule.md}.
 
-\paragraph{Added 25--26 November.} Four items, in the order run. The
+\paragraph{Added 25--27 November.} Four items, in the order run. The
 state-preference stage of caveat~1 (Section~\ref{sec:statepref}): 375
 dockings, the term discriminates and is dropped as redundant with $\Delta G$.
 Calibration of site A1 (Section~\ref{sec:calibA1}): the assay generalises to
 the polar subsite at composite AUC 0.757. The site B ensemble
 (Section~\ref{sec:ensemble}): 2{,}400 dockings, and a reference control that
 reverses the reading of the \texttt{6X1A} confirmation failures and largely
-answers caveat~5. The deglycosylated library (Section~\ref{sec:aglycone}):
-31{,}492 new scaffolds built, screen running.
+answers caveat~5. The deglycosylated library
+(Section~\ref{sec:aglycone}): 31{,}492 new scaffolds built and 1{,}199 docked.
+Mass-matched against the original screen it is a tie, it contains the two
+compounds that break the affinity/recovery trade-off, and the saponin and
+ginsenoside aglycones that motivated it scored at the median.
 
 A third incident belongs in the record alongside the other two. The first
 decision rule written for the state-preference term tested standalone
