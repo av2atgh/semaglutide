@@ -1778,8 +1778,16 @@ The commonest parent classes are exactly the motivating ones --- oleanane
 triterpenoids (3{,}443), iridoid monoterpenoids (1{,}630), dammarane and
 protostane triterpenoids (916, the ginsenosides), cycloartane triterpenoids
 (744), cholestane and furostane steroids --- so the run is a test of the
-saponin and ginsenoside aglycones specifically. It is running at the time of
-writing and no result is claimed here.
+saponin and ginsenoside aglycones specifically.
+
+The two prefilter tiers are complete. The same funnel as the main screen was
+used: the pharmacophore and shape tier reduced 31{,}492 aglycones to 8{,}000 in
+12.5~minutes, and the conformer-alignment tier placed 7{,}936 of those and
+passed the best 1{,}200 to docking. Tier~2 cost 15.8~s per compound while the
+two shards shared the machine and 10.9~s per compound once one shard was alone
+on it, which is the whole of the discrepancy against the 10~s the schedule
+assumed. Docking those 1{,}200 into \texttt{6XOX} began at 12:18 on 27
+November; no screen result is claimed here yet.
 
 \section{Caveats, in order of seriousness}
 

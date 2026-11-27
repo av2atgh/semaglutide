@@ -219,3 +219,22 @@ to use for any future library of this size.
 | Fri 21:00-22:00 | 2 | docking finishes |
 
 So the last item lands Friday evening rather than Friday mid-morning.
+
+## Correction, Friday 27 November 12:20: tier 2 was contention, not cost
+
+Tier 2 shard 1 finished at 12:17, not the 14:15 this morning's note predicted.
+From 07:45 to 12:17 it did its last 1,500 compounds at 10.9 s each, against the
+15.8 s measured on shard 0 and the 15.5 s measured on shard 1 overnight. The
+difference is contention: 15.8 s is the two-shard rate, 10.9 s the rate with
+one shard alone on the machine. The 10 s the original schedule assumed was
+close to right for a single worker; what the schedule got wrong was applying a
+single-worker rate to a two-shard stage, and the worker policy means a sharded
+stage spends most of a weekday as one worker anyway.
+
+So the number to carry forward for a library of this size is per-compound cost
+at the worker count that will actually be in force, not a bare per-compound
+cost.
+
+Funnel, complete: 31,492 aglycones -> 8,000 (tier 1, 12.5 min) -> 7,936 aligned
+(tier 2) -> top 1,200 to docking, started 12:18. Governor suspended shard 1 at
+12:18:43, so docking runs one worker until 21:00.
