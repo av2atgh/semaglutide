@@ -70,3 +70,13 @@ finds it in `~/anaconda3/envs/smina/bin` or via `$SMINA_BIN`).
 
 Nothing here is a structure typed from memory: ligands come from the PDB
 chemical component dictionary, control compounds from PubChem by name.
+
+## Licence
+
+Code, scripts and the written report are MIT licensed; see `LICENSE`.
+
+Third-party data retains its upstream licence and is not covered by the MIT
+grant: COCONUT 2 is CC0, LOTUS is CC BY 4.0, and the ChEMBL activity records
+under `data/ligands/` are CC BY-SA 3.0, whose share-alike condition travels
+with any redistribution of them. Structures are from the PDB. Provenance and
+download URLs for each are in `notes/libraries.md`.
