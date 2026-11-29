@@ -1,176 +1,407 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
+\usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{longtable}
 \usepackage{array}
 \usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
 \usepackage{microtype}
-\setlength{\parskip}{0.45em}
+\usepackage{abstract}
+\setlength{\parskip}{0.35em}
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\abstractnamefont}{\normalfont\bfseries}
+\renewcommand{\abstracttextfont}{\normalfont\small}
 
 \newcommand{\org}[1]{\textit{#1}}
+\newcommand{\dg}{\Delta G}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\kcal}{kcal\,mol$^{-1}$}
 
-\title{\textbf{Screen \texttt{coconut\_B}}\\[0.3em]
-\large Natural products that bind GLP-1R as orforglipron does}
+\title{\textbf{A calibrated docking screen for natural products that
+reproduce the orforglipron binding mode at GLP-1R}\\[0.35em]
+\large Discrimination without potency, selectivity at one subsite only}
 \author{Computational screen, repository \texttt{av2atgh/semaglutide}}
-\date{27 November 2026}
+\date{29 November 2026}
 
 \begin{document}
 \maketitle
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Screen reference & \texttt{coconut\_B} \\
-Target & GLP-1R, PDB \texttt{6XOX}, chain R; reference ligand \texttt{V6G} \\
-Library & COCONUT 2 \cite{coconut}, release 11-2026, 738{,}793 entries \\
-Compounds docked & 1{,}200 \\
-Calibrated discrimination & ROC AUC 0.853, EF10\% 2.7 \\
-Confirmation structure & \texttt{6X18}: confirms, $\rho = +0.880$ (Sec.~\ref{sec:ensemble}) \\
- & \texttt{6X1A}: excludes orforglipron itself; does not test this site \\
-Counter-screen & GCGR, GIPR, GLP-2R: mean 1.34 kcal/mol selective \\
-State preference & discriminates at AUC 0.834, dropped as redundant (Sec.~\ref{sec:statepref}) \\
-Companion screen & \texttt{coconut\_A1}: complete, calibrated, non-selective (Sec.~\ref{sec:a1}) \\
-Deglycosylated run & 31{,}492 aglycones, 1{,}199 docked; a tie mass-matched (Sec.~\ref{sec:aglycone}) \\
-Code state & commit \texttt{b8a6fad}; \texttt{scripts/run\_weekend.sh} \\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{abstract}
+\noindent Semaglutide buries 1669~\AA$^2$ of the glucagon-like peptide-1
+receptor (GLP-1R), about three times the surface a drug-like molecule can
+bury, so a small molecule cannot mimic the whole epitope. Two subsites are
+individually tractable: the 737~\AA$^2$ lipophilic pocket of the oral
+non-peptide agonist orforglipron, and the 512~\AA$^2$ polar subsite that
+receives peptide residues 7--12. Whether the recorded natural-product universe
+contains chemistry that binds either subsite in the manner of these reference
+ligands has not been asked systematically. Here 738{,}793 COCONUT entries were
+screened at both subsites with a docking score combined with recovery of the
+reference ligand's typed interaction fingerprint, the composite calibrated
+against measured actives, measured inactives and property-matched decoys
+before any screen output was read, and the surviving leads taken through a
+class~B1 counter-screen, a two-structure conformational ensemble, an
+active-versus-inactive state-preference test, a source-directed rescreen with
+the property window relaxed, and a deglycosylated second library of 31{,}492
+aglycones. The calibrated composite discriminates binders from decoys at ROC
+AUC 0.853 and carries no information about potency: against 50 compounds of
+measured EC$_{50}$ spanning 4.9 log units the score correlates at
+$R^2 = 0.055$, and the best lead receives a prediction interval five orders of
+magnitude wide. Three of the five scoring terms were removed by calibration and
+a fourth, state preference, was removed as redundant with $\dg$ --- a result
+about the pocket, which is open only in the active conformation. The chemistry
+recovered at the orforglipron pocket converges on two linked aromatic units at
+520--700~Da and concentrates in \org{Morus}; that subsite yields
+1.34~\kcal{} of mean selectivity over three off-target receptors, while the
+peptide subsite yields 0.17 and cannot do better, because the epitope it reads
+is conserved across the receptor family by function. Four compounds survive
+every independent test applied. A single cAMP dose--response would decide the
+question that no further computation can.
+\end{abstract}
 
-\section{The question, and what it had to be narrowed to}
+\tableofcontents
 
-Semaglutide~\cite{lau2015} buries 1669~\AA$^2$ of GLP-1R~\cite{zhang2021}, roughly three times what any
-drug-like molecule can bury. Whole-epitope mimicry is therefore not a chemical
-possibility but a geometric impossibility, and the task was split into the
-subsites a small molecule could plausibly occupy. This report covers the one
-that is a genuine small-molecule site: the pocket of orforglipron
-(LY3502970)~\cite{sun2020}, Eli Lilly's oral non-peptide agonist, which is
-883~Da and buries 737~\AA$^2$ across 23 residues. Seven of those residues are shared with
-subsite A1 of the semaglutide epitope (Leu141, Leu144, Tyr145, Tyr148,
-Met233, Leu384, Leu388), so a compound found here is not irrelevant to the
-peptide question.
+\section{Introduction}
+\label{sec:intro}
 
-The screen asks a narrower question than ``does it dock well''. For every pose
-it also computes the fraction of the orforglipron \emph{interaction
-fingerprint} that is reproduced --- bit by bit, where a bit is a receptor
-residue paired with an interaction type (hydrophobic, polar, ionic, aromatic),
-weighted by atom-pair count. That quantity, \texttt{rec}, is what encodes
-``binds the way the reference binds'' rather than merely ``binds''.
+\subsection{What is established}
 
-\section{Method}
+Semaglutide is a once-weekly acylated GLP-1 analogue~\cite{lau2015} and, with
+the receptor it acts on, among the most consequential metabolic drugs in
+current use. Its complex with GLP-1R has been determined by cryo-electron
+microscopy~\cite{zhang2021}, and the buried interface is 1669~\AA$^2$. A
+drug-like molecule of 500--900~Da buries of order 500--750~\AA$^2$. Mimicry of
+the whole epitope by a small molecule is therefore excluded on geometric
+grounds rather than being merely difficult, and any small-molecule question
+about this receptor is a question about a subsite.
+
+Two subsites have reference ligands. Orforglipron (LY3502970), an oral
+non-peptide agonist of 883~Da, occupies a 737~\AA$^2$ two-lobed lipophilic
+pocket across 23 residues~\cite{sun2020}; danuglipron occupies a related but
+conformationally distinct pocket in the same
+region~\cite{belousoff2020}. Separately, peptide residues 7--12 of semaglutide
+occupy a 512~\AA$^2$ polar subsite deep in the transmembrane bundle, which is
+the activation-critical part of the epitope~\cite{zhang2021}. Seven residues
+are shared between the orforglipron pocket and that peptide subsite (Leu141,
+Leu144, Tyr145, Tyr148, Met233, Leu384, Leu388), so the two are neighbours
+rather than independent targets. Inactive-state structures of the
+transmembrane domain, bound to negative allosteric modulators, are also
+available~\cite{song2017}.
+
+Three further facts frame the search. GLP-1R agonist pharmacology is
+demanding: among 787 compounds with measured cAMP EC$_{50}$ in
+ChEMBL~\cite{chembl} the median is 17.3~nM, and orforglipron itself is
+0.51~nM~\cite{sun2020} at a human plasma $C_\mathrm{max}$ of
+1.7--16.9~nM~\cite{pratt2023}. Natural-product chemical space is now
+catalogued at scale, 738{,}793 entries in COCONUT~2~\cite{coconut} with
+organism provenance in LOTUS~\cite{lotus}. And docking is known to separate
+binders from non-binders far better than it ranks affinity among binders,
+which bounds in advance what any screen of this kind can deliver.
+
+\subsection{What this work adds}
+
+The question asked here is narrower than ``does a natural product dock well at
+GLP-1R''. For every pose the fraction of the reference ligand's typed
+interaction fingerprint that is reproduced is also computed, so the ranking
+addresses whether a compound binds \emph{the way the reference binds}. That
+quantity, $\rec$, is defined in Section~\ref{sec:score}.
+
+Four elements distinguish this screen from a single docking run, and each
+produced a result that changed the reading of the others:
+
+\begin{itemize}\itemsep1pt
+\item \textbf{Calibration before interpretation.} The composite was fixed
+against labels and decoys that played no part in building it, and the decision
+rule for admitting a term is a rule about \emph{increment} over what the score
+already contains. Three of five candidate terms were removed by it.
+\item \textbf{A replicate error bar.} Recorded stereoisomers of the same
+skeleton give an internal replicate, and therefore a resolution limit that
+applies to every ranking reported.
+\item \textbf{Four independent tests of the leads} --- a class~B1
+counter-screen, a conformational ensemble with a reference control, a
+state-preference test against inactive-state structures, and placement in a
+second conformation --- rather than the score alone.
+\item \textbf{Two corrective rescreens} aimed at known blind spots of the
+property window: a source-directed set with the absorption caps removed, and a
+deglycosylated library, the original screen having contained no glycoside at
+all.
+\end{itemize}
+
+Three of these returned verdicts against the proposition they were built to
+support. Those verdicts are the substance of what follows.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Target sites and structures}
+\label{sec:targets}
+
+Site~B is the orforglipron pocket of \texttt{6XOX}~\cite{sun2020}, chain~R,
+reference ligand \texttt{V6G}. Site~A1 is the subsite of semaglutide residues
+7--12 in \texttt{7KI0}~\cite{zhang2021}. Docking boxes are the reference
+ligand's extent plus a 5~\AA{} pad unless stated. Supporting structures are
+\texttt{6X1A} (danuglipron) and \texttt{6X18} (GLP-1, no small molecule in
+site~B)~\cite{belousoff2020}; the counter-screen panel is GCGR
+\texttt{6LMK}~\cite{qiao2020}, GIPR \texttt{7DTY}~\cite{zhao2021} and GLP-2R
+\texttt{7D68}~\cite{sun2020glp2}; the inactive-state pair is \texttt{5VEW} and
+\texttt{5VEX}~\cite{song2017}. Buried areas are Shrake--Rupley~\cite{shrake}.
+
+Self-docking of the reference ligands reproduces the crystallographic poses at
+1.94~\AA{} RMSD (danuglipron) and 2.12~\AA{} (orforglipron), which is the
+precondition for the rest.
+
+\subsection{Library and property window}
+\label{sec:library}
+
+COCONUT~2 release 11-2026~\cite{coconut}, 738{,}793 entries, reduced to
+381{,}232 by a window the docking engine and absorption plausibility require:
+MW 250--950, 18--68 heavy atoms, rotatable bonds $\le 14$, clogP $\le 7.0$,
+hydrogen-bond donors $\le 6$, topological polar surface area $\le 200$, one
+component, no net charge. The mass range is wider than a conventional
+lead-like window because the working chemotype at this receptor is large: 42\%
+of measured GLP-1R agonists exceed 750~Da. Two consequences of the three
+absorption caps are taken up in Sections~\ref{sec:source}
+and~\ref{sec:aglycone}; both are blind spots of the window rather than of the
+score.
+
+\subsection{Score}
+\label{sec:score}
+
+Each pose receives an engine score $\dg$ from smina~\cite{smina} and a set of
+geometric descriptors. The fingerprint recovery $\rec$ is the weighted
+fraction of the reference ligand's interaction bits that the pose reproduces,
+where a bit is a receptor residue paired with an interaction type
+(hydrophobic, polar, ionic, aromatic) and the weight is the reference's
+atom-pair count for that bit. Hotspot recall is the unweighted fraction of the
+14 highest-weight bits recovered. Shape and pharmacophore overlap are computed
+against the reference pose.
+
+The composite is a mean of within-run $z$-scores, hence a ranking device
+without energy units:
+\begin{equation}
+\mathrm{composite} = \tfrac{1}{2}\big(z(-\dg) + z(\rec)\big).
+\label{eq:composite}
+\end{equation}
+Hotspot recall enters as a hard filter at $\ge 0.5$ rather than as a term.
+Shape and pharmacophore overlap are reported and not scored. The grounds for
+Eq.~\eqref{eq:composite} are in Section~\ref{sec:calib}.
 
 \subsection{Funnel}
+\label{sec:funnel}
 
 \begin{center}
+\small
 \begin{tabular}{@{}lrrl@{}}
 \toprule
 Stage & In & Out & Basis \\
 \midrule
-Dockable window & 738{,}793 & 381{,}232 & MW 250--950, 18--68 heavy atoms, rot.\ bonds $\le$ 14 \\
-Tier 1 & 381{,}232 & 8{,}000 & 3-point pharmacophore + Morgan similarity, 8.3~ms each \\
-Tier 2 & 8{,}000 & 1{,}200 & 10 conformers, Open3DAlign~\cite{o3a} onto the \texttt{V6G} pose \\
-Docking & 1{,}200 & ranked & smina~\cite{smina} in \texttt{6XOX}, exhaustiveness 8, 5 modes \\
-Natural products & 1{,}200 & 302 & Ertl NP-likeness~\cite{ertl} $\ge 1.0$ \\
+Property window & 738{,}793 & 381{,}232 & Section~\ref{sec:library} \\
+Tier 1 & 381{,}232 & 8{,}000 & 3-point pharmacophore $+$ Morgan similarity \\
+Tier 2 & 8{,}000 & 1{,}200 & 10 conformers, Open3DAlign~\cite{o3a} onto the reference pose \\
+Docking & 1{,}200 & ranked & smina~\cite{smina}, exhaustiveness 8, 5 modes \\
+Natural-product filter & 1{,}200 & 302 & Ertl NP-likeness~\cite{ertl} $\ge 1.0$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The size window is wider than the usual lead-like range because the chemotype
-that works at this receptor is large: 42\% of measured GLP-1R agonists exceed
-750~Da, and orforglipron itself is 883~Da. An earlier window of MW $\le$ 750
-excluded the working chemotype and was corrected.
+The same funnel was applied at site~A1 (1{,}196 docked) and to the
+deglycosylated library (1{,}199 docked).
 
-\subsection{Score}
+\subsection{Calibration design}
+\label{sec:calibdesign}
 
-The composite is a mean of within-run $z$-scores and therefore a ranking
-device with no energy units:
-\[
-\text{composite} \;=\; \tfrac{1}{2}\big(z(-\Delta G) + z(\text{rec})\big).
-\]
-Hotspot recall is applied as a hard filter ($\ge 0.5$ of the reference hotspot
-bits) rather than as a score term. Shape overlap and pharmacophore overlap are
-computed and reported but not scored. Why only two terms is the subject of the
-next section.
+Labels played no part in constructing the assay. For each site: 50 compounds
+with measured cAMP EC$_{50}\le 1~\mu$M and 50 with measured EC$_{50}$ or
+IC$_{50}\ge 10~\mu$M from ChEMBL~\cite{chembl}; plus property-matched decoys
+built in the DUD-E manner~\cite{dude} --- matched to each active on MW, clogP,
+hydrogen-bond donors and acceptors, rotatable bonds and charge, and required
+to be topologically distant (Morgan $r=2$ Tanimoto $\le 0.35$) from every
+active. All labels and decoys were docked and scored identically to the
+screen. A term is admitted to the composite only if it improves discrimination
+\emph{beyond} what the existing terms provide; standalone discrimination is
+not sufficient, for the reason demonstrated in Section~\ref{sec:statepref}.
 
-\subsection{Validation and calibration}
+\subsection{Internal error estimate}
+\label{sec:errbar}
+
+Among 362 distinct skeletons in the source-directed set
+(Section~\ref{sec:source}), 100 appear in LOTUS as 2--7 recorded
+stereoisomers. Docking one skeleton in two stereochemistries is the nearest
+available replicate, and the resulting spread sets the resolution of every
+ranking in this work (Table~\ref{tab:errbar}).
+
+\subsection{Transfer of docking boxes between receptors}
+\label{sec:boxtransfer}
+
+Counter-screens and cross-structure comparisons require the site~B box in a
+different receptor. Boxes are carried by superposing the receptor chains
+themselves: a BLOSUM62 alignment with affine gap penalties over the CA
+sequences, a Kabsch fit, and iterative outlier rejection so the transmembrane
+bundle drives the result. Across the panel this gives 230--251 residue pairs
+at 49--53\% identity, fits of 1.3--1.7~\AA, and mapped centres 3.0--4.3~\AA{}
+from the nearest receptor atom, against 3.09~\AA{} in the source structure. A
+mapped centre more than 8~\AA{} from the nearest atom aborts the stage. The
+provenance of this gate is given in Section~\ref{sec:incidents}.
+
+\subsection{Follow-up stages}
+\label{sec:stages}
+
+\paragraph{Counter-screen.} The 25 NP-filtered leads of each site docked into
+GCGR, GIPR and GLP-2R with the box transferred as above. A positive
+$\Delta$ denotes a weaker score at the off-target, hence selectivity for
+GLP-1R.
+
+\paragraph{Conformational ensemble.} All 1{,}200 site~B compounds re-docked
+into \texttt{6X1A} and \texttt{6X18}. Aggregates are the mean and the worst
+case over ensemble members; a positive engine score denotes a failed
+placement, not weak binding.
+
+\paragraph{State preference.} Each lead and 100 mass-matched measured labels
+docked into the active structure and into the two inactive-state
+structures~\cite{song2017}, giving
+\begin{equation}
+\mathrm{statepref} = \overline{\dg_\mathrm{inactive}} - \dg_\mathrm{active},
+\label{eq:statepref}
+\end{equation}
+positive for a compound preferring the active conformation, following the
+counter-screen's sign convention. The inactive constructs are
+transmembrane-domain-only from residue 136, so five of the 23 site~B contact
+residues and 18\% of the fingerprint weight are absent; all three receptors
+were therefore truncated to the 257 residues common to them (136--421), which
+cancels the missing walls from the difference at the cost of weakening every
+absolute $\dg$. The fused T4 lysozyme at 1002--1161 is removed and the
+receptors are docked apo, the modulators lying 25--28~\AA{} from the box
+centre. Labels are 50 measured agonists and 50 confirmed inverse agonists from
+the qHTS assay \texttt{CHEMBL2114788}, matched nearest-neighbour by mass to
+a mean $|\Delta\mathrm{MW}|$ of 1.9~Da.
+
+\paragraph{Source-directed set.} Compounds drawn from LOTUS for the eight
+genera behind the site~B leads, with only the bounds the engine needs applied
+and the three absorption caps removed: 1{,}016 compounds, of which the top 500
+by tier-2 alignment were docked under the same calibrated score.
+
+\paragraph{Deglycosylated library.} O-glycosidic bonds to ring sugars cleaved
+across the sugar-containing fraction of COCONUT. A ring sugar is a 5- or
+6-membered ring with exactly one oxygen, the remainder sp$^3$ non-aromatic
+carbon, bearing at least two exocyclic oxygens, with an anomeric carbon bonded
+both to the ring oxygen and to an exocyclic oxygen; that exocyclic bond is
+broken and the oxygen retained as a hydroxyl on the aglycone. C-glycosides are
+not cleaved, their C--C bond not being hydrolysed \emph{in vivo}, and linear
+sugars are not cleaved, the cut point being ill-defined; both are counted. An
+aglycone is retained only if it differs from its parent, is a single neutral
+fragment, falls in the window, and is not already a canonical SMILES in the
+screening set. The routine was verified against quercitrin$\,\to\,$quercetin,
+naringin$\,\to\,$naringenin, salicin$\,\to\,$saligenin and ginsenoside~Rg1 to
+its protopanaxatriol core.
+
+\subsection{Exposure model}
+\label{sec:exposuremodel}
+
+Two inputs are measured: the fractional appearance in plasma at peak of an
+ingested polyphenol dimer, 0.046\%, from procyanidin~B2
+pharmacokinetics~\cite{holt2002}; and the kuwanon~G content of \org{Morus
+alba} root bark, $24.1 \pm 23.2$~mg/g by HPLC-DAD over 57
+samples~\cite{morusHPLC}. Four inputs are modelled and the result is to be
+read as a sensitivity analysis over them: molecular mass 633~Da, the mean of
+the leads; unbound fraction 5\%; a target of free plasma concentration equal
+to EC$_{50}$ at peak, which is half-maximal occupancy at one instant and
+therefore generous; and content scenarios of 24, 5 and 0.5~mg/g standing for a
+marker compound, a secondary constituent and a minor one. A Monte Carlo over
+the same chain with distributions on all five terms is in
+Appendix~\ref{app:montecarlo}.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Calibration removes three of five terms}
 \label{sec:calib}
 
-Self-docking reproduces the crystallographic poses: danuglipron 1.94~\AA{}
-RMSD, orforglipron 2.12~\AA. This is the precondition for trusting anything
-downstream.
-
-Discrimination was then measured against labels that played no part in
-building the assay: 50 GLP-1R agonists with measured cAMP EC$_{50}\le 1~\mu$M
-and 50 compounds with measured EC$_{50}$ or IC$_{50}\ge 10~\mu$M, both from
-ChEMBL~\cite{chembl}; plus 85 natural-product decoys~\cite{dude} matched to each active on MW, clogP,
-HBD, HBA, rotatable bonds and charge, and required to be topologically distant
-(Morgan $r=2$ Tanimoto $\le 0.35$) from every active. All 185 were docked and
-scored identically to the screen.
-
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Discrimination of each term at site~B, over 50 measured actives, 50
+measured inactives and 85 property-matched topologically-distant decoys.}
+\label{tab:calib}
 \begin{tabular}{@{}lcc@{}}
 \toprule
 & ROC AUC vs & ROC AUC vs \\
 Term & matched decoys & measured inactives \\
 \midrule
-\textbf{composite} ($\Delta G$ + rec) & \textbf{0.853} & \textbf{0.735} \\
-$\Delta G$ alone & 0.836 & 0.738 \\
-rec alone & 0.747 & 0.659 \\
+\textbf{composite}, Eq.~\eqref{eq:composite} & \textbf{0.853} & \textbf{0.735} \\
+$\dg$ alone & 0.836 & 0.738 \\
+$\rec$ alone & 0.747 & 0.659 \\
 pharmacophore overlap & 0.672 & 0.557 \\
 hotspot recall & 0.620 & 0.640 \\
 shape overlap & 0.536 & 0.445 \\
 ligand efficiency & 0.555 & 0.360 \\
 \midrule
-composite, original five-term weights & 0.792 & 0.697 \\
+composite, five-term weights & 0.792 & 0.697 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Three conclusions were drawn before any screen output was read.
+Three conclusions were fixed before any screen output was examined.
 
-\textbf{The assay enriches.} EF10\% is 2.7 against property-matched decoys, so
-the ranking carries information.
+The assay enriches: EF10\% is 2.7 against property-matched decoys.
 
-\textbf{Two of the five original terms carry none.} Shape overlap and hotspot
-recall rank at chance and \emph{lowered} the composite when weighted, from
-0.853 to 0.792. They were removed from the score. Six weightings were compared
-on these 185 compounds, so the margin between $\Delta G$+rec (0.853) and
-$\Delta G$ alone (0.836) is inside the noise; the pair was kept on the
-mechanistic ground that rec is the only term that encodes the binding mode,
-which is the question being asked.
+Two of the five candidate terms carry no information. Shape overlap and
+hotspot recall rank at chance and \emph{lower} the composite when weighted
+into it, from 0.853 to 0.792; both were removed, hotspot recall being retained
+only as a hard filter. Six weightings were compared on these 185 compounds, so
+the margin between $\dg + \rec$ and $\dg$ alone lies inside the noise; the
+pair was kept on the mechanistic ground that $\rec$ is the only term encoding
+the binding mode, which is the question posed. Ligand efficiency ranks at or
+below chance.
 
-\textbf{Size is the residual confound.} Ligand efficiency ranks at or below
-chance and $\Delta G$ correlates with mass (Spearman $-0.366$). It does not
-explain the ranking reported here --- the top 100 average 581~Da against the
-actives' 671~Da --- but it means the assay cannot be trusted to compare
-compounds of very different size.
+Size is the residual confound. $\dg$ correlates with mass at Spearman
+$-0.366$. It does not generate the reported ranking --- the top 100 average
+581~Da against the actives' 671~Da --- but the assay cannot be used to compare
+compounds of very different mass.
 
-\section{Results}
+\subsection{The assay's resolution limit}
+\label{sec:resolution}
 
-\subsection{Top leads, with their natural sources}
+\begin{table}[htbp]
+\centering
+\caption{Within-skeleton spread over 100 skeletons recorded as 2--7
+stereoisomers, from the source-directed set of 500 docked compounds.}
+\label{tab:errbar}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Within-skeleton spread & median & 90th pct \\
+\midrule
+$\dg$ & 0.52~\kcal & 1.34 \\
+composite & 0.31 & 1.02 \\
+rank, of 500 & 50 & 133 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Natural-product-like entries only (Ertl NP-likeness $\ge 1.0$), ranked by the
-calibrated composite. $\Delta G$ in kcal\,mol$^{-1}$; rec is the fraction of
-the orforglipron contact fingerprint reproduced. Sources are from LOTUS\cite{lotus}
-(v11, frozen 2026-04-13), which records a provenance for 18 of the top 30;
-a blank means LOTUS holds no organism record, not that the compound is
-synthetic.
+The between-compound standard deviation of the composite is 0.88, so the assay
+separates distinct compounds about three times better than it separates one
+compound drawn twice. A rank difference below about 50 places carries no
+information, and a $\dg$ difference below about 0.5~\kcal{} carries none.
+This bound applies to every ranking reported here and is used throughout in
+place of an assumed threshold.
+
+\subsection{Site B: leads and a structural convergence}
+\label{sec:leads}
 
 \begin{center}
 \footnotesize
-\begin{longtable}{@{}rlrrr>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
-\caption{Top natural-product-like leads of screen \texttt{coconut\_B}. Sources for these entries are collected in Table~\ref{tab:sources}.}
+\begin{longtable}{@{}rlrrr>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\caption{Leading natural-product-like compounds at site~B, ranked by the
+calibrated composite. $\dg$ in \kcal; $\rec$ is the fraction of the
+orforglipron fingerprint reproduced. A blank source denotes no LOTUS record,
+not a synthetic origin.}
 \label{tab:leads}\\
 \toprule
-\# & Compound & MW & $\Delta G$ & rec & Class & Source organism \\
+\# & Compound & MW & $\dg$ & $\rec$ & Class & Source organism \\
 \midrule
 \endfirsthead
 \toprule
-\# & Compound & MW & $\Delta G$ & rec & Class & Source organism \\
+\# & Compound & MW & $\dg$ & $\rec$ & Class & Source organism \\
 \midrule
 \endhead
 1 & \textbf{Oriciacridone A} & 637 & $-13.12$ & 0.57 & acridone alkaloid dimer & \org{Vepris glaberrima} \\
@@ -197,34 +428,13 @@ synthetic.
 \end{longtable}
 \end{center}
 
-Where these compounds come from, how much of them the source material
-contains, and what exposure that implies are taken up in
-Section~\ref{sec:exposure}; Table~\ref{tab:sources} maps each lead number
-above to its source.
-
-Full tables, all under \texttt{results/screen/coconut\_B/}:
-
-\begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-File & Contents \\
-\midrule
-\texttt{leads\_with\_sources.csv} & top 30 with organism and family \\
-\texttt{top20\_nplike.csv} & top 20, natural-product-like \\
-\texttt{leads\_nplike.csv} & 60 leads, natural-product-like \\
-\texttt{scores.csv} & all 1{,}200 docked and scored \\
-\texttt{provenance.json} & organism lists and taxonomy \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{How the leads compare with the measured drugs}
+Against the reference sets, the leaders score better than the measured drugs
+on the term that discriminates.
 
 \begin{center}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-& $\Delta G$ (mean / best) & rec (mean / best) \\
+& $\dg$ (mean / best) & $\rec$ (mean / best) \\
 \midrule
 50 measured agonists & $-10.39$ / $-12.85$ & 0.619 / 0.828 \\
 85 matched NP decoys & $-8.98$ / $-10.94$ & 0.507 / 0.786 \\
@@ -234,154 +444,59 @@ Screen, all 1{,}200 & $-9.50$ / $-13.66$ & 0.502 / 0.793 \\
 \end{tabular}
 \end{center}
 
-The leaders score better than the measured drugs on the term that
-dis\-crim\-i\-nates, by 0.8--1.3~kcal\,mol$^{-1}$ in the top 15, and the best lead
-sits below every one of the 50 measured actives. They do so while being
-lighter, 581~Da against 671~Da in the top~100, so the mass bias is not
-what
-produces the ranking.
+The margin in the top 15 is 0.8--1.3~\kcal{} and the best lead scores below
+every one of the 50 measured actives, while the leaders are the lighter set,
+581~Da against 671~Da over the top 100. Two readings of
+Table~\ref{tab:leads} must be kept apart: ranked on $\dg$ the winners are the
+alkaloid and chalcone dimers at entries 1--5, while ranked on $\rec$ --- nearer
+the question posed --- they are the lignans, neolignans and oligomeric
+stilbenes at entries 11, 12 and 14, which reach $\rec$ 0.67--0.71 against the
+measured actives' mean of 0.619.
 
-Two readings of the list should be kept apart. Ranked by affinity, the winners
-are the alkaloid and chalcone dimers at entries 1--5. Ranked by how much of
-the orforglipron contact pattern they reproduce --- nearer the question asked
---- the winners are the lignans, neolignans and oligomeric stilbenes at
-entries 11, 12 and 14, which reach rec 0.67--0.71 against the measured
-actives' mean of 0.619.
-
-\section{Where these molecules come from}
-
-\begin{center}
-\begin{tabular}{@{}lrl@{}}
-\toprule
-Family & Leads & Note \\
-\midrule
-Moraceae & 7 & \org{Morus} (mulberry) --- all seven \\
-Ephedraceae & 2 & \org{Ephedra sinica} (ma huang) \\
-Trichocomaceae & 2 & \org{Aspergillus}, fungal \\
-Rubiaceae & 2 & \org{Corynanthe}, \org{Morinda citrifolia} \\
-Rutaceae & 1 & \org{Vepris glaberrima} \\
-Rhizophoraceae & 1 & \org{Cassipourea gummiflua} \\
-Axinellidae, Ancorinidae & 2 & marine sponges \\
-Fabaceae, Capparaceae, Euphorbiaceae & 3 & \org{Cassia fistula} and others \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{The mulberry result}
-
-Seven of the eighteen leads with a recorded source are from \org{Morus},
-mulberry: \org{M.\ macroura}, \org{M.\ alba} and \org{M.\ mongolica}. This is
-not a database artefact of the kind where one over-reported organism floods a
-list, because the seven are three distinct chemical entities, the chalcone
-dimer CNP0204112, the 2-arylbenzofurans CNP0367551 and CNP0198812, appearing
-with their stereoisomers.
-
-\org{Morus} is characterised by Diels--Alder adducts formed between a
-chalcone and a dehydroprenyl phenol --- the mulberrofuran, kuwanon and moracin
-families. Structurally these are precisely two aryl systems joined through a
-short semi-rigid bridge, which is the architecture the screen selects for (next
-section). The convergence is therefore chemically intelligible rather than
-coincidental: an entire plant genus specialises in making the shape this pocket
-wants.
-
-It is worth stating plainly what this is and is not. \org{Morus alba} leaf is
-a long-standing traditional treatment for diabetes and is sold as a
-glucose-lowering supplement, and its established mechanism is unrelated to
-this one: 1-deoxynojirimycin, an iminosugar $\alpha$-glucosidase inhibitor
-acting in the gut lumen. The present result does not support or extend that
-mechanism, and no claim is made that mulberry extracts act at GLP-1R. What the
-screen says is narrower: the Diels--Alder adduct chemotype of this genus is
-the natural chemistry that comes closest, in this assay, to the shape and
-contact pattern of orforglipron. That is a hypothesis about a chemotype, and
-it is testable in a cAMP assay.
-
-\section{The structural result}
-
-The top 50 converge on one architecture: \textbf{two linked aromatic units at
-520--700~Da}. Dimeric polyphenols, flavan-3-ol and proanthocyanidin dimers,
+\paragraph{One architecture.} The top 50 converge on two linked aromatic units
+at 520--700~Da: dimeric polyphenols, flavan-3-ol and proanthocyanidin dimers,
 neolignans, oligomeric stilbenes, 2-arylbenzofurans, and acridone and
 isoquinoline alkaloid dimers. Across the top 100, 58 are alkaloids and 25 are
-shikimates or phenylpropanoids, and \textbf{not one is a glycoside}, although
-glycosides are abundant in the library.
+shikimates or phenylpropanoids, and none is a glycoside although glycosides are
+abundant in the source database --- a fact that proved to be a property of the
+window rather than of the score (Section~\ref{sec:aglycone}). A two-lobed
+lipophilic pocket of 737~\AA$^2$ should select exactly this, and it is what
+orforglipron structurally is, so the convergence is mechanistically coherent.
+Coherence of this kind is weak evidence that the assay behaves as designed and
+no evidence about activity.
 
-This is what a two-lobed lipophilic pocket of 737~\AA$^2$ should select, and it
-is, structurally, what orforglipron itself is. The result is therefore
-mechanistically coherent rather than arbitrary --- which is weak evidence that
-the assay is doing what it was built to do, and no evidence at all about
-activity.
+\paragraph{Provenance.} Of the 18 leads with a LOTUS record, seven are
+\org{Morus} --- \org{M.\ macroura}, \org{M.\ alba}, \org{M.\ mongolica} --- and
+they are three distinct chemical entities with their stereoisomers rather than
+one over-reported compound. \org{Morus} is characterised by Diels--Alder
+adducts of a chalcone with a dehydroprenyl phenol: the mulberrofuran, kuwanon
+and moracin families, which are two aryl systems joined through a short
+semi-rigid bridge. The remaining sources are Ephedraceae, two
+\org{Aspergillus} entries, Rubiaceae, Rutaceae, Rhizophoraceae, two marine
+sponges and three others. Only the \org{Morus} and \org{Ephedra} material is
+consumed by anyone.
 
-\section{Natural sources, content, and the exposure that would be needed}
-\label{sec:exposure}
+\subsection{The property window, not the chemistry, excluded the best-known members of the winning family}
+\label{sec:source}
 
-\subsection{What the source material contains}
-
-Table~\ref{tab:sources} carries the lead numbers of Table~\ref{tab:leads}, so
-each row can be read back to the compound that produced it. Only two of the
-sourced leads come from material that anyone actually consumes: the
-\org{Morus} entries at leads 2--8 and 17, and \org{Ephedra} at leads 4 and 5.
-The rest are an African forest shrub, two marine sponges and a fungus, which
-are chemical sources rather than dietary ones.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Source material and content for the leads of Table~\ref{tab:leads}.
-The first column gives the rank in that table, so each row can be traced back
-to the compound that produced it.}
-\label{tab:sources}
-\footnotesize
-\begin{tabular}{@{}cll>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
-\toprule
-Lead \# & Compound & Source material & Content & Consumed as \\
-\midrule
-1 & Oriciacridone A & \org{Vepris glaberrima} bark & not quantified & not consumed \\
-2, 3, 17 & Chalcone dimer & \org{Morus macroura} & not quantified & not consumed \\
-4, 5 & Mahuannin D & \org{Ephedra sinica} & not quantified & decoction (restricted) \\
-6, 8 & 2-Arylbenzofurans & \org{M.\ alba}, \org{M.\ mongolica} root bark & not quantified & decoction, 6--15~g/day~\cite{tcmdose} \\
-10 & Proanthocyanin & \org{Cassipourea gummiflua} bark & not quantified & topical use \\
-13 & Waikikiamide B & \org{Aspergillus} sp. & fermentation & not consumed \\
-19 & Corynanthe alkaloid & \org{Corynanthe pachyceras} bark & not quantified & not consumed \\
-20 & Depsipeptide & \org{Pipestela candelabra} (sponge) & not quantified & not consumed \\
-\midrule
-\multicolumn{5}{@{}l@{}}{\footnotesize\itshape Reference compounds of the same family, not themselves screen hits:}\\
---$^\dagger$ & Kuwanon G & \org{Morus alba} root bark & $24.1 \pm 23.2$~mg/g~\cite{morusHPLC} & decoction, 6--15~g/day~\cite{tcmdose} \\
---$^\dagger$ & Mulberrofuran G & \org{Morus alba} root bark & not quantified & as above \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-{\footnotesize $^\dagger$Kuwanon G and mulberrofuran G are not hits of the
-main screen, which excluded both on property caps. They are the best-studied
-members of the \org{Morus} Diels--Alder adduct family and stand in for the
-screen's own \org{Morus} hits at leads 2, 3, 6, 8 and 17, whose individual
-contents are not published. The source-directed screen of
-Section~\ref{sec:source} has since scored both: mulberrofuran G ranks 6th of
-362 \org{Morus}-genus skeletons and kuwanon G 167th, so the two are no longer
-interchangeable and mulberrofuran G is the one to test. The kuwanon G figure
-is a mean over 57 samples by HPLC-DAD, with a standard deviation almost as
-large as the mean: content varies roughly tenfold between individual root
-barks. No mg/g figure for mulberrofuran G in root bark could be found; the
-published quantitative marker panels for this plant part do not include it.}
-
-The screen's own hits are mostly unquantified. This is the normal state of
-natural-product chemistry --- a compound is isolated and characterised once,
-and never measured again --- and it is a real limit on any dietary argument.
-
-
-\subsection{How the reference compounds compare with the hits}
-\label{sec:struct}
-
-Calling kuwanon G and mulberrofuran G stand-ins is a claim about chemistry
-and should be shown rather than asserted. Figure~\ref{fig:morus} puts them
-beside the three \org{Morus} hits they stand for.
+The two best-studied \org{Morus} Diels--Alder adducts are present in COCONUT
+and neither entered the screen: mulberrofuran~G failed the clogP cap by 0.10
+of a log unit at 7.10, and kuwanon~G failed clogP, donors and polar surface
+area at once. Oligomeric polyphenols are lipophilic and donor-rich by
+construction, so three standard absorption caps select against the chemotype
+that went on to win. Figure~\ref{fig:morus} and Table~\ref{tab:sim} establish
+that the screen's \org{Morus} hits and these two references belong to one
+family; the control is the last row of Table~\ref{tab:sim}, where the two
+references resemble each other less than two of the hits resemble them, so the
+family is chemically diverse rather than a series.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_morus.png}
 \caption{The screen's \org{Morus} hits (top) and the two reference compounds
 (bottom). Leads 6 and 8 share the 2-arylbenzofuran joined to a fused pyran
-that defines mulberrofuran G; lead 2 shares the chalcone carbonyl and the
-cyclohexene bridge formed in the Diels--Alder step that defines kuwanon G.
+that defines mulberrofuran~G; lead 2 shares the chalcone carbonyl and the
+cyclohexene bridge formed in the Diels--Alder step that defines kuwanon~G.
 All five are two aryl systems joined through a short semi-rigid linker.}
 \label{fig:morus}
 \end{figure}
@@ -389,8 +504,7 @@ All five are two aryl systems joined through a short semi-rigid linker.}
 \begin{table}[htbp]
 \centering
 \caption{Morgan ($r=2$) Tanimoto similarity between the \org{Morus} hits and
-the reference compounds. The last row is the control: the two reference
-compounds are no more similar to each other than the hits are to them.}
+the two reference compounds. The last row is the control.}
 \label{tab:sim}
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -405,342 +519,263 @@ mulberrofuran G vs kuwanon G & \multicolumn{2}{c}{0.282} \\
 \end{tabular}
 \end{table}
 
-The last row is what licenses the substitution. Mulberrofuran G and kuwanon G
-are both canonical \org{Morus} Diels--Alder adducts, yet resemble each other
-only at Tanimoto 0.282 --- this is a chemically diverse family, not a series.
-Two of the three hits resemble their reference more closely than that (0.425
-and 0.518 against mulberrofuran G), and the third resembles kuwanon G more
-closely (0.383). The hits therefore sit inside the family's own spread. The
-substitution is legitimate at the level of \emph{family}, which is the level
-at which the content figure is being used, and not at the level of scaffold
-or series, at which nothing here should be read.
+Rather than rerun the whole library with the caps relaxed, which would mostly
+add unabsorbable compounds from organisms nothing had implicated, the caps
+were relaxed only for the genera the screen itself nominated
+(Section~\ref{sec:stages}). Three results follow.
 
-Section~\ref{sec:source} revisits this with both compounds docked rather than
-assumed, and the family-level argument survives while the pairing does not:
-the two references differ by 161 rank places out of 362, so treating them as
-equivalent stand-ins --- which the rest of this section and
-Sections~\ref{sec:morus}--\ref{sec:kitchendose} do, having been written
-before either was scored --- overstates kuwanon G and understates
-mulberrofuran G.
+\textbf{The caps were removing the chemotype.} Of the top 50 of the
+source-directed screen, 45 would have been rejected by the main screen's
+window.
 
-\subsection{The reference compounds were excluded by the screening window}
-\label{sec:excluded}
+\textbf{The two reference compounds separate.} Collapsing each skeleton to its
+best stereoisomer leaves 362 entries, in which mulberrofuran~G ranks 6th at
+$\dg = -12.02$ and $\rec = 0.72$, and kuwanon~G ranks 167th at $-9.10$ and
+0.43. Mulberrofuran~G, excluded from the main screen by a tenth of a log unit,
+would have entered the top twelve of Table~\ref{tab:leads}. Kuwanon~G is by
+this assay an ordinary \org{Morus} polyphenol; it is the most cited member of
+the family and was nominated by the literature rather than by the screen,
+which is precisely the distinction the exercise was built to draw. Every
+calculation below that uses a measured content figure is nonetheless built on
+kuwanon~G, that being the only member with one.
 
-Checking the above exposed something that belongs in the caveats. Both
-reference compounds are present in COCONUT --- mulberrofuran G as
-\texttt{CNP0170527}, kuwanon G as \texttt{CNP0181016} --- and \textbf{neither
-entered the screen}. They were removed by the property window before tier~1:
+\textbf{The ceiling did not move.} The source-directed best $\dg$ of $-13.87$
+and best $\rec$ of 0.77 lie within the replicate bar of the main screen's
+$-13.66$ and 0.79. Relaxing the window recovered compounds that belonged in
+the lead list; it produced no better lead than the library already held. Of the
+twelve leading \org{Morus}-genus skeletons, five carry no trivial name in any
+public source, only \texttt{SCHEMBL} or \texttt{DTXSID} identifiers: recorded
+structures with no supplier.
 
-\begin{center}
-\begin{tabular}{@{}llr l@{}}
-\toprule
-Compound & Property & Value & Window \\
-\midrule
-mulberrofuran G & clogP & 7.10 & $\le 7.0$, failed by 0.10 \\
-\midrule
-kuwanon G & clogP & 7.33 & $\le 7.0$ \\
- & HBD & 8 & $\le 6$ \\
- & TPSA & 209 & $\le 200$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+A sampling caveat bounds the reading. \org{Morus} supplies 401 of the 500
+docked compounds against 30 for \org{Ephedra}, because LOTUS records far more
+\org{Morus} chemistry. The defensible statement is that within the nominated
+genera the \org{Morus} adducts and prenylated 2-arylbenzofurans are the
+best-scoring chemistry available, not that the genus is privileged among
+plants.
 
-Mulberrofuran G missed on a single descriptor by a tenth of a log unit.
-
-The window was set for compounds that could plausibly be absorbed, and the
-caps on clogP, hydrogen-bond donors and polar surface area are the standard
-ones. But oligomeric polyphenols are lipophilic and donor-rich by
-construction, so those three caps select against precisely the chemotype that
-went on to win the screen. The screen found the \org{Morus} Diels--Alder
-adducts despite a filter that removes the best-known members of the family.
-
-One consequence follows immediately: the convergence on this chemotype
-reported in Section~5 is, if anything, understated, since the family was
-sampled with its most prominent members missing.
-
-The remedy taken was not a re-run of the whole library with the caps relaxed,
-which would mostly have added unabsorbable compounds from organisms nothing
-had implicated. It was to relax the window only for the organisms the screen
-itself nominated, and screen those again. That is the subject of
-Section~\ref{sec:source}, and it settles the question these two compounds
-were standing in for.
-
-\subsection{The source-directed screen}
-\label{sec:source}
-
-The screen ran library $\to$ hits. Taking the result above seriously means
-running it the other way: hits $\to$ source organisms $\to$ everything those
-organisms make $\to$ screen again. Compounds were drawn from LOTUS for the
-eight genera behind the site B leads, with only the bounds the docking engine
-needs applied --- a size range, one component, no net charge --- and clogP,
-HBD, TPSA and rotatable bonds deliberately uncapped. That gave 1{,}016
-compounds, of which the top 500 by tier-2 alignment were docked in
-\texttt{6XOX} under the same calibrated score
-(\texttt{scripts/17\_build\_source\_set.py}).
-
-\paragraph{The window, not the chemistry, was the problem.} \textbf{45 of the
-top 50 of this screen would have been rejected by the main screen's property
-window.} The caps were removing the chemotype, exactly as
-Section~\ref{sec:excluded} suspected.
-
-\paragraph{Stereoisomer duplicates give the assay a precision.} 100 of the 362
-distinct skeletons among the 500 appear in LOTUS as 2--7 recorded
-stereoisomers. Docking the same skeleton twice with different stereochemistry
-is as close to a replicate as this design allows, and the spread is not small:
+\subsection{Site B confers selectivity across the class B1 family}
+\label{sec:select}
 
 \begin{center}
 \small
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Within-skeleton spread & median & 90th pct \\
-\midrule
-$\Delta G$ & 0.52 kcal/mol & 1.34 \\
-composite & 0.31 & 1.02 \\
-rank, of 500 & 50 & 133 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The between-compound standard deviation of the composite is 0.88. The assay
-therefore separates different compounds only about three times better than it
-separates the same compound drawn twice, so \textbf{a rank difference smaller
-than about 50 places carries no information}, and a $\Delta G$ difference
-below about 0.5~kcal/mol carries none either. This bound applies to every
-table in this report, including Table~\ref{tab:leads}. It is the only
-replicate-based error estimate available here, and it was not available before
-this screen produced the duplicates that yield it.
-
-\paragraph{The two reference compounds separate.} Ranks below collapse each
-skeleton to its best-scoring stereoisomer, leaving 362 entries.
-
-\begin{center}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Compound & Rank of 362 & $\Delta G$ & rec \\
+ & GCGR \texttt{6LMK} & GIPR \texttt{7DTY} & GLP-2R \texttt{7D68} \\
 \midrule
-\textbf{Mulberrofuran G} & \textbf{6} & $-12.02$ & 0.72 \\
-\textbf{Kuwanon G} & \textbf{167} & $-9.10$ & 0.43 \\
+Aligned identity to GLP-1R & 53\% & 51\% & 49\% \\
+Mean $\dg$ over the leads & $-10.63$ & $-9.59$ & $-9.99$ \\
+Mean $\Delta$ & $+0.78$ & $+1.84$ & $+1.40$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-This is the answer to the question the stand-ins were standing in for, and it
-splits them.
+Mean $\dg$ at GLP-1R is $-11.41$, so mean selectivity is 1.34~\kcal. Of the 25
+leads, 21 prefer GLP-1R; 11 clear 1~\kcal{} at all three panels, which is the
+threshold that signifies anything against the replicate spread of
+Table~\ref{tab:errbar}; and two prefer an off-target by at least 1~\kcal.
+The deltas scatter from $-2.27$ to $+3.33$, which is the behaviour of a
+functioning counter-screen. GCGR is the hard panel, as its 53\% identity
+predicts, and both promiscuous leads are promiscuous specifically against it,
+so any compound taken forward requires a measured GCGR counter-assay.
 
-\textbf{Mulberrofuran G earns its place.} Excluded from the main screen by
-0.10 of a log unit in clogP, it ranks sixth of 362 against its own genus, and
-its $\Delta G$ of $-12.02$ would have placed it inside the site B top twelve
-of Table~\ref{tab:leads}. Had the window been 7.1 rather than 7.0, this report
-would have been partly about it.
+Selectivity reorders the list, carrying information the composite does not
+contain. The lead with the highest fingerprint recovery in the screen is among
+the least selective, and the lowest-scoring of the twelve tested is the second
+most selective. On score and selectivity together the compounds left standing
+are oriciacridone~A and \texttt{CNP0292570}, which is not the pair either
+ranking alone would give. Of these, \texttt{CNP0292570} is later demoted on
+conformational grounds (Section~\ref{sec:ensemble}).
 
-\textbf{Kuwanon G does not.} It ranks 167th, mid-pack, at $\Delta G - 9.10$
-against the 50 measured agonists' mean of $-10.39$. By this assay it is an
-ordinary \org{Morus} polyphenol. It is the most cited member of the family and
-it was nominated by the literature, not by the screen --- which is precisely
-the distinction this exercise was built to be able to draw.
+\subsection{The ranking is conformationally robust, and an earlier contrary conclusion was wrong}
+\label{sec:ensemble}
 
-\paragraph{What the genus actually offers.}
+Two attempts to confirm the site~B ranking in \texttt{6X1A} had failed, the
+second with a box large enough to exclude box volume as the cause: Spearman
+$-0.178$ between structures, mean $|\Delta\Delta G|$ of 5.35~\kcal, four leads
+unplaceable, and $\dg$ tracking mass at $+0.577$ where it tracks mass at
+$+0.019$ in \texttt{6XOX}. The reading at the time was that the ranking is a
+property of one conformation.
 
-\begin{center}
-\footnotesize
-\begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{2.6cm}rrl@{}}
+A control run before interpreting the ensemble reverses that reading.
+
+\begin{table}[htbp]
+\centering
+\caption{The reference compounds across the three structures. A positive score
+is a failed placement, not a weak affinity.}
+\label{tab:refctl}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-\# & Compound & Organisms & MW & $\Delta G$ & rec \\
+$\dg$ (\kcal) & \texttt{6XOX} & \texttt{6X1A} & \texttt{6X18} \\
 \midrule
-1 & \textbf{Kuwanol E} & \org{M.\ alba} & 651 & $-12.79$ & 0.77 \\
-2 & \texttt{SRC00235} & \org{M.\ alba}, \org{mongolica} & 647 & $-12.98$ & 0.72 \\
-3 & \texttt{SRC00047} & five \org{Morus} spp. & 679 & $-12.80$ & 0.72 \\
-4 & \texttt{SRC00572} & \org{Morus} & 709 & $-11.99$ & 0.77 \\
-5 & \texttt{SRC00467} & \org{M.\ alba}, \org{lhou} & 631 & $\mathbf{-13.87}$ & 0.60 \\
-6 & \textbf{Mulberrofuran G} & \org{M.\ alba}, \org{lhou} & 563 & $-12.02$ & 0.72 \\
-7 & \textbf{Chalcomoracin} & three \org{Morus} spp. & 649 & $-12.26$ & 0.70 \\
-8 & \texttt{SRC00597} & \org{M.\ mongolica} & 695 & $-11.61$ & 0.74 \\
-9 & \texttt{SRC00498} & \org{M.\ insignis} & 649 & $-12.49$ & 0.66 \\
-10 & \textbf{Kuwanon R} & three \org{Morus} spp. & 663 & $-12.21$ & 0.67 \\
-11 & \textbf{Artonin I} & \org{M.\ alba} & 693 & $-12.28$ & 0.66 \\
-12 & \texttt{SRC00308} & \org{M.\ macroura} & 649 & $-12.15$ & 0.67 \\
+orforglipron & $\mathbf{-14.27}$ & $\mathbf{+5.56}$ & $-11.43$ \\
+danuglipron & $-9.96$ & $\mathbf{-13.09}$ & $-9.87$ \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Five of the twelve carry no trivial name in PubChem, only \texttt{SCHEMBL} or
-\texttt{DTXSID} identifiers: recorded structures with no supplier and, in
-practice, nothing to order.
+Orforglipron cannot be placed in \texttt{6X1A}, failing in the same manner as
+the 79 library compounds that fail there, and it is the compound that defines
+the site; danuglipron is the mirror image. The two structures are therefore not
+two views of one pocket but two conformational states, each excluding the
+other's reference ligand. A worst-case ranking over both would reject leads
+for failing a bar that orforglipron fails, and because those failures are
+large, such a ranking correlates $+0.823$ with \texttt{6X1A} alone against
+$+0.343$ with \texttt{6XOX}: it would replace the question with which
+compounds fit the danuglipron conformation. The ensemble is accordingly
+\texttt{6XOX} and \texttt{6X18}, the two structures in which the orforglipron
+pocket is open, with \texttt{6X1A} retained as a per-compound accessibility
+flag.
 
-\paragraph{Two things this does not show.} \org{Morus} holds 401 of the 500
-docked compounds, against 30 for \org{Ephedra} and 24 for \org{Vepris}, simply
-because LOTUS records far more \org{Morus} chemistry --- forty years of it. So
-``44 of the top 50 are \org{Morus}'' is partly sampling, and the defensible
-statement is narrower: within the genera this screen nominated, the
-\org{Morus} Diels--Alder adducts and prenylated 2-arylbenzofurans are the
-best-scoring chemotype available.
-
-And the ceiling did not move. The source screen's best $\Delta G$, $-13.87$,
-and best rec, 0.77, are within the error bar established above of the main
-screen's $-13.66$ and 0.79 over 1{,}200 compounds. Relaxing the window for
-these genera recovered compounds that belonged in the lead list; it did not
-produce a better lead than the library already held.
-
-\subsection{What GLP-1R requires}
-
-From the 787 measured agonists assembled for the calibration (ChEMBL cAMP
-assays)~\cite{chembl}:
-
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Ensemble over the 302 natural-product-like compounds, ranked on
+\texttt{6XOX} and \texttt{6X18}.}
+\label{tab:ensemble}
 \begin{tabular}{@{}lr@{}}
 \toprule
-Measured GLP-1R agonist potency & EC$_{50}$ \\
+quantity & value \\
 \midrule
-5th percentile & 0.08~nM \\
-median & 17.3~nM \\
-95th percentile & 408~nM \\
-fraction at or below 100~nM & 70\% \\
+Spearman, \texttt{6XOX} against \texttt{6X18} & $+0.603$ \\
+Spearman, \texttt{6XOX} against ensemble worst case & $+0.880$ \\
+Spearman, \texttt{6XOX} against ensemble mean & $+0.908$ \\
+median conformational spread per compound & 0.63~\kcal \\
+90th percentile & 1.51~\kcal \\
+replicate bar of Table~\ref{tab:errbar}, for comparison & 0.52~\kcal \\
+top 25 surviving the worst-case reranking & 13 of 25 \\
+leads that also fit \texttt{6X1A} & 21 of 25 \\
+compounds unplaceable in \texttt{6X1A} & 68 of 302 (23\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across the structures where the pocket is open, the conformational uncertainty
+is about the size of the assay's own reproducibility, and the worst-case
+ranking correlates $+0.880$ with the original. The head of the list is stable
+and the reshuffling concentrates in the middle, where gaps are inside the
+replicate bar in any case. The two failed confirmations were therefore the
+correct answer to a question that should not have been put to that structure:
+the mechanism diagnosed at the time was right and the verdict drawn from it
+was wrong. Danuglipron-like chemistry would require its own screen anchored on
+\texttt{6X1A}.
+
+\subsection{State preference discriminates and is redundant with affinity}
+\label{sec:statepref}
+
+An agonist should prefer an active-state structure to an inactive one, and an
+inverse agonist the reverse, which makes Eq.~\eqref{eq:statepref} the cheapest
+computational handle on the agonism question.
+
+\begin{table}[htbp]
+\centering
+\caption{State preference over 50 measured agonists and 50 mass-matched
+measured inverse agonists, 125 compounds docked into three receptors.}
+\label{tab:statepref}
+\begin{tabular}{@{}lr@{}}
+\toprule
+quantity & value \\
 \midrule
-Orforglipron, cAMP EC$_{50}$~\cite{sun2020} & 0.51~nM \\
-Orforglipron, human Phase 1 $C_\mathrm{max}$~\cite{pratt2023} & 1.5--14.9~ng/mL $=$ 1.7--16.9~nM \\
+mean statepref, agonists & $+1.21$ (sd 0.41) \\
+mean statepref, inverse agonists & $+0.31$ (sd 0.75) \\
+ROC AUC, statepref alone & 0.834 \\
+ROC AUC, $\dg$ in the truncated active structure alone & 0.878 \\
+\textbf{ROC AUC, statepref with $\dg$ regressed out} & \textbf{0.596} \\
+ROC AUC, $\dg$ and statepref together & 0.888 \\
+Pearson, $\dg$ against statepref & $+0.749$ \\
+\midrule
+control: statepref against mass, Spearman & $-0.064$ \\
+control: $\dg_\mathrm{active}$ against mass, Spearman & $-0.141$ \\
+control: $\dg_\mathrm{inactive}$ against mass, Spearman & $-0.257$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The size control behaved as designed. A per-compound difference cancels the
+assay's mass bias to first order, and statepref is the one quantity in this
+work that is not mass-confounded.
+
+The term is nonetheless excluded, and the reason is the decision rule of
+Section~\ref{sec:calibdesign}. A statepref is built from two $\dg$ values and
+so inherits most of $\dg$'s discrimination without carrying new information:
+it clears any standalone bar for free. With $\dg$ regressed out it falls to
+0.596, inside the band that disqualified shape overlap and hotspot recall, and
+its addition moves the combined AUC by 0.010, less than the noise of a
+100-compound label set. No lead is reranked on it.
+
+That redundancy is a result about the pocket rather than about the term. A
+compound scores well at site~B because the pocket is open, and the pocket is
+open only in the active conformation, the inactive transmembrane bundle
+collapsing it. At this site, state preference and affinity are one measurement.
+
+Read against a replicate bar of 0.97~\kcal{} measured from the four lead
+skeletons recorded as more than one stereoisomer, four leads prefer the active
+state beyond the bar, one prefers the inactive state, and 20 of 25 are
+indistinguishable from no preference. Because the term is redundant with
+$\dg$, none of this is independent evidence.
+
+\subsection{The score carries no potency information}
+\label{sec:potency}
+
+Every exposure estimate is hostage to one unknown, the potency of the leads.
+Fifty compounds in the calibration set have both a measured cAMP EC$_{50}$ and
+a pose docked under screen conditions, spanning 4.9 log units of potency,
+which is ample dynamic range for a predictive score.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Score & Pearson $r$ with $\log_{10}$EC$_{50}$ & Spearman & \\
+\midrule
+$\dg$ & $-0.235$ & $-0.264$ & right sign, $p = 0.064$ \\
+pharmacophore overlap & $+0.309$ & $+0.294$ & \emph{wrong} sign, $p = 0.038$ \\
+composite & $+0.184$ & $+0.250$ & \emph{wrong} sign \\
+$\rec$ & $+0.058$ & $+0.065$ & none \\
+hotspot recall & $+0.042$ & $+0.008$ & none \\
+ligand efficiency & $-0.063$ & $+0.053$ & none \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The working drug therefore occupies the receptor at single-digit to low
-double-digit nanomolar \emph{total} plasma concentration, sustained across a
-daily dosing interval, with a compound of sub-nanomolar intrinsic potency.
+Only $\dg$ points the right way, and not significantly; the composite that
+ranks the whole screen correlates with potency in the wrong direction. Binning
+is no kinder: among these measured actives the best-scoring band is the least
+potent, with median EC$_{50}$ of 63.5~nM at $\dg \le -11.5$ against 7.4~nM
+above $-10.5$. A regression fitted anyway returns $R^2 = 0.055$, a residual
+standard deviation of 1.30 log units, and for the best lead a point estimate of
+100~nM with a 95\% prediction interval from 0.29~nM to 35~$\mu$M.
 
-\subsection{What a plant can deliver}
+This is the expected outcome and does not conflict with Table~\ref{tab:calib},
+which rests on the same compounds. Gross shape complementarity differs between
+binders and non-binders, which is what ROC AUC 0.853 reports; affinity
+differences among binders lie in tenths of a kcal of desolvation, strain and
+entropy, which a scoring function does not resolve. The temptation the result
+forbids is interpolation: the best lead lies between the two reference ligands
+on $\dg$, and nothing follows from that.
 
-The honest way to estimate this is not to assume absorption but to borrow a
-measured value from the closest studied analogue. Procyanidin~B2 is a
-polyphenol dimer of 578~Da, close in size and class to these leads, and its
-human pharmacokinetics are known: a flavanol-rich cocoa supplying about
-256~mg of dimers gives a plasma peak near 41~nmol/L at two hours~\cite{holt2002}. In a 5~L
-plasma volume that is 0.21~$\mu$mol recovered from 443~$\mu$mol ingested, a
-fractional appearance at peak of \textbf{0.046\%}.
+What remains is a base rate rather than a prediction. Among measured actives
+docking in this range, 52\% have EC$_{50}\le 30$~nM, conditional on being
+active at all --- and drawn from molecules synthesised \emph{because} they were
+designed for this receptor. Structure-based screens of this kind convert hits
+to confirmed actives at roughly 1--10\%, which puts the probability that at
+least one of twelve leads clears 30~nM between 6\% and 47\%.
 
-Applying that fraction to a mulberry root bark decoction gives
-Table~\ref{tab:exposure}.
+\subsection{Exposure is not the limiting step; potency is}
+\label{sec:exposure}
 
-\begin{table}[htbp]
-\centering
-\caption{Estimated plasma exposure from a mulberry root bark decoction,
-using the measured fractional appearance of an ingested polyphenol dimer.}
-\label{tab:exposure}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Preparation & Kuwanon G ingested & Peak total plasma & Peak free$^\ddagger$ \\
-\midrule
-6~g root bark, complete extraction & 144~mg & 19~nM & 1.0~nM \\
-10~g, complete extraction & 240~mg & 32~nM & 1.6~nM \\
-15~g, complete extraction & 360~mg & 48~nM & 2.4~nM \\
-10~g, 30\% aqueous extraction & 72~mg & 10~nM & 0.5~nM \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-{\footnotesize $^\ddagger$Assuming 95\% plasma protein binding, which is
-conservative for a polyphenol; many bind albumin more tightly than that.
-Complete extraction is a deliberate upper bound: these adducts are lipophilic
-prenylated phenols and a water decoction will not extract them quantitatively,
-so the 30\% row is nearer reality.}
-
-\subsection{Reading the two numbers against each other}
-
-The result is not the one expected. Delivery is \emph{not} the limiting step:
-a realistic mulberry preparation puts a dimer into plasma at roughly 10--50~nM
-total, overlapping the 1.7--16.9~nM at which orforglipron works. Free
-concentration, 0.5--2.5~nM, is lower but still the same order as the
-therapeutic window.
-
-The limiting step is potency, and it is entirely unmeasured. Nothing in this
-work establishes that any lead is an agonist at all, let alone a potent one.
-A virtual-screening hit of this kind typically lands in the micromolar range
-on first testing; if that holds here, the required plasma concentration is
-1000~nM and the gap to what a plant delivers is a factor of 20--100, before
-accounting for the free fraction. If instead a lead were a 10--50~nM agonist,
-a concentrated root-bark extract would sit in a plausible range. The screen
-cannot distinguish these cases, and the difference between them is two orders
-of magnitude.
-
-Three further facts weigh against the dietary reading.
-
-\textbf{These compounds are reported not to reach the circulation intact.} A
-2026 review of kuwanon G~\cite{kuwanonReview} states that it has low oral
-bioavailability and does not reach the systemic circulation unchanged; the same is said of
-mulberrofuran G. The procyanidin~B2 figure used above is therefore an upper
-bound for this chemotype, not an estimate of it.
-
-\textbf{They are demonstrably promiscuous.} Kuwanon G, mulberrofuran G and
-albanol B are reported as PTP1B inhibitors and $\alpha$-glucosidase
-inhibitors~\cite{ptp1b}, and as tyrosinase inhibitors~\cite{tyrosinase}. A compound with three unrelated published
-activities at comparable potency is a frequent hitter, which is the concern
-raised in caveat~2 and is here supported by direct evidence rather than by
-chemotype alone.
-
-\textbf{Mulberry's known antidiabetic mechanism is a different one.}
-\org{Morus alba} is a long-standing traditional diabetes treatment and a
-marketed glucose-lowering supplement, but its established mechanism is
-1-deoxynojirimycin, an iminosugar $\alpha$-glucosidase inhibitor acting in the
-gut lumen. That mechanism neither supports nor is supported by the present
-result, and nothing here should be read as evidence that mulberry preparations
-act at GLP-1R.
-
-
-\subsection{How much would have to be eaten}
-\label{sec:dose}
-
-The question can be put the other way round: for a lead of unknown potency,
-what intake would be required to engage the receptor? Inverting the exposure
-model of Table~\ref{tab:exposure} gives Tables~\ref{tab:puredose}
-and~\ref{tab:sourcedose}.
-
-\paragraph{Assumptions, with measured and modelled kept apart.}
-Two inputs are measured. The fractional appearance of an ingested polyphenol
-dimer in plasma at peak is 0.046\%~\cite{holt2002}, and the kuwanon G content
-of \org{Morus alba} root bark is $24.1 \pm 23.2$~mg/g~\cite{morusHPLC}. Four
-are modelled, and the table should be read as a sensitivity analysis over
-them rather than as a prediction:
-
-\begin{itemize}\itemsep1pt
-\item \textbf{Molecular mass 633~Da}, the mean of the twenty leads in
-Table~\ref{tab:leads}.
-\item \textbf{Free fraction 5\%}, i.e.\ 95\% plasma protein binding. This is
-conservative for a polyphenol; tighter albumin binding would make the
-requirement larger.
-\item \textbf{Target: free plasma concentration equal to EC$_{50}$} at peak,
-which is half-maximal occupancy at one instant. This is generous. A glycaemic
-effect needs occupancy sustained across a dosing interval, so the true
-requirement is several-fold higher than every number below.
-\item \textbf{Content scenarios} of 24, 5 and 0.5~mg/g, standing for a major
-marker compound (the measured kuwanon G case), a secondary constituent, and a
-minor one. Most of the screen's hits were isolated once as novel compounds,
-which is characteristic of the minor case.
-\end{itemize}
+Borrowing the measured fractional plasma appearance of a polyphenol dimer
+(Section~\ref{sec:exposuremodel}), a realistic mulberry root-bark preparation
+places a dimer in plasma near 10--50~nM total and 0.5--2.5~nM free,
+overlapping the 1.7--16.9~nM at which orforglipron
+works~\cite{pratt2023}. Delivery is therefore not the obstacle it was expected
+to be. Inverting the model gives the intake that an assumed potency would
+require.
 
 \begin{table}[htbp]
 \centering
-\caption{Pure compound that would have to be absorbed-equivalent ingested,
-by assumed potency. The screen cannot place a lead on this axis; that is the
-point of the table.}
-\label{tab:puredose}
-\begin{tabular}{@{}lrl@{}}
-\toprule
-Assumed EC$_{50}$ & Pure compound ingested & Comparison \\
-\midrule
-10~nM & 1.4~g & a large but conceivable supplement dose \\
-30~nM & 4.2~g & at the limit of what is swallowable daily \\
-100~nM & 14~g & not a dose \\
-1~$\mu$M & 141~g & not a dose \\
-10~$\mu$M & 1.4~kg & not a dose \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Dried source material required, in grams per day, as a function of
-assumed potency and assumed content. The traditional \org{Morus} root bark
-decoction is 6--15~g/day~\cite{tcmdose}; the multiple of a 10~g dose is given
-in parentheses. Only the single bold cell is within reach of a concentrated
-preparation.}
+\caption{Dried source material required, g/day, against assumed potency and
+assumed content, with the multiple of a 10~g traditional
+dose~\cite{tcmdose} in parentheses. Only the bold cell is within reach of a
+concentrated preparation.}
 \label{tab:sourcedose}
 \footnotesize
 \begin{tabular}{@{}lrrrr@{}}
@@ -754,846 +789,48 @@ Content in source & EC$_{50}$ 10~nM & 30~nM & 100~nM & 1~$\mu$M \\
 \end{tabular}
 \end{table}
 
-\paragraph{Reading the table.}
-One cell out of twelve is reachable: a compound as potent as 10~nM, present at
-the measured 24~mg/g, would require about 59~g of dried root bark a day,
-roughly six times the traditional dose. That is not a food, but it is an
-ordinary concentrated extract --- a 6:1 extract at 10~g/day --- and so cannot
-be dismissed on exposure grounds alone.
+One cell of twelve is reachable, and it requires a compound both potent at the
+low-nanomolar level and present as a marker constituent. No lead is known to be
+either, and most of the screen's \org{Morus} hits are unquantified minor
+constituents, which is the lowest row. Three facts weigh further against a
+dietary reading: these adducts are reported not to reach the systemic
+circulation intact~\cite{kuwanonReview}, so the borrowed appearance fraction is
+an upper bound rather than an estimate; they are demonstrably promiscuous,
+with published PTP1B, $\alpha$-glucosidase~\cite{ptp1b} and
+tyrosinase~\cite{tyrosinase} activities at comparable potency; and the
+established antidiabetic mechanism of \org{Morus alba} is
+1-deoxynojirimycin, an iminosugar acting in the gut lumen, with a 2025
+bioequivalence trial finding purified 1-deoxynojirimycin to reproduce the
+extract's effect~\cite{bioeq2025}. The clinical record on this plant is
+therefore fully explained without the present hypothesis, which is untested
+rather than contradicted.
 
-Every other cell is between one and five orders of magnitude out of reach.
-Moving one step down the potency axis, to 30~nM, already demands 177~g/day;
-moving one step down the content axis, to a secondary constituent at 5~mg/g,
-demands 283~g/day. Since most of the screen's \org{Morus} hits are
-unquantified minor constituents rather than marker compounds, the lower rows
-are the more likely description of them, and those rows are kilograms.
+A further gap separates even the reachable cell from a traditional
+preparation. The adducts have clogP above 7 and a water decoction recovers an
+estimated 2--10\% of them, against the 30\% assumed above, which moves the
+requirement to kilograms of bark per day; ethanolic and deep-eutectic routes
+are substantially better~\cite{uaedes2026,parkkuwanon}, but no study optimises
+extraction for either reference compound by name, so no measured efficiency is
+available to replace the assumption. Whatever the traditional decoction of this
+plant part delivers, it cannot be these compounds in quantity.
 
-The conclusion is narrow and should not be widened. A dietary or decoction
-route to GLP-1R engagement is excluded for everything except a lead that is
-both potent at the low-nanomolar level and a major constituent of its source.
-No lead here is known to be either. The one combination that survives is also
-exactly the combination that a cAMP assay on purified kuwanon G and
-mulberrofuran G would confirm or eliminate in a week, which is a further
-argument for running it.
+\subsection{Site A1 calibrates and confirms, and cannot be selective}
+\label{sec:a1}
 
-\subsection{What this changes}
-
-The dietary question and the pharmacological question separate cleanly.
-
-As \emph{food or decoction}, the case is unproven and the prior is poor: an
-unmeasured potency, a chemotype that does not survive first-pass, and a plant
-whose known mechanism is something else. No dietary recommendation follows
-from this work.
-
-As \emph{chemical matter}, the position is better than the dietary arithmetic
-suggests. Mulberry root bark is a concentrated and commercially available
-source of a chemotype at 2.4\% of dry weight, kuwanon G and mulberrofuran G
-are purchasable as reference standards, and a cAMP assay on five or six
-purified \org{Morus} adducts would settle in a week what no amount of
-additional docking can. No kuwanon or mulberrofuran appears to have been
-tested at GLP-1R, so the experiment has not been done.
-
-That experiment is the recommendation of this report.
-
-
-\section{Literature on \org{Morus} extracts: leaf, bark, and how to get the
-adducts out}
-\label{sec:morus}
-
-Since the screen points at \org{Morus}, what is already known about its
-extracts bears on whether the hypothesis is testable and how. Two things
-emerge: the clinical literature is about a different plant part acting
-through a different mechanism, and the traditional preparation is the wrong
-solvent for the compounds of interest.
-
-\subsection{The two plant parts are chemically different}
-
-\begin{center}
-\footnotesize
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
-\toprule
-& Leaf & Root bark (Cortex Mori, Sang Bai Pi) \\
-\midrule
-Principal actives & 1-deoxynojirimycin (DNJ), an iminosugar; flavonol glycosides; chlorogenic acid & prenylated flavonoids; 2-arylbenzofurans; Diels--Alder adducts (kuwanons, mulberrofurans, sanggenons); morusin \\
-Polarity & polar, water-soluble & lipophilic, clogP 5--9 \\
-Clinically tested & yes, extensively & no controlled trials for glycaemia \\
-Relevant here & no & yes: all the screen's \org{Morus} hits \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-This division matters because the two literatures are routinely conflated
-under the name ``mulberry extract''.
-
-\subsection{What the clinical evidence actually shows}
-
-The controlled trials are of leaf or fruit extract and are consistent with a
-single mechanism, $\alpha$-glucosidase inhibition in the gut lumen by DNJ.
-
-\begin{itemize}\itemsep1pt
-\item Single doses of leaf extract standardised to 3, 6 or 9~mg DNJ lowered
-post-prandial glucose and insulin after a rice challenge in a crossover of
-12 subjects; 6~mg three times daily for 12 weeks was then tested in 76
-subjects with fasting glucose 110--140~mg/dL~\cite{asai2011}.
-\item An aqueous leaf extract at 2.5--5~g reduced glucose at 30 and 60~min
-after a maltose load in 50 healthy adults~\cite{mlae2013}.
-\item A 2025 randomised trial compared mulberry fruit extract against an
-equal dose of DNJ alone and found them bioequivalent, the effect ratio being
-0.903 (90\% CI 0.801--1.019)~\cite{bioeq2025}.
-\end{itemize}
-
-The last of these is the most informative and the least convenient. A formal
-bioequivalence test says that purified DNJ reproduces the extract's effect,
-which leaves little room for other constituents to be contributing. Nothing
-in the clinical literature points at the root bark adducts, and no controlled
-trial of root bark for glycaemic control appears to exist. The GLP-1R
-hypothesis of this report is therefore untested rather than contradicted ---
-but it is also unsupported by the clinical record, and the obvious reading of
-that record is that mulberry's known benefit is already fully explained.
-
-\subsection{Extraction: the traditional preparation is the wrong solvent}
-
-The adducts of interest have clogP above 7 (Section~\ref{sec:excluded}). A
-water decoction, which is how Sang Bai Pi is traditionally taken, is a poor
-match for them, and this is the quiet assumption behind the 30\% extraction
-row of Table~\ref{tab:exposure}. What the literature reports:
-
-\begin{center}
-\footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
-\toprule
-Method & Reported outcome & Note \\
-\midrule
-Water decoction & low for prenylated phenols & the traditional preparation; not optimised for these \\
-80\% ethanol vs water & ethanol higher in phenolics and flavonoids; root higher than leaf & solvent comparison across parts \\
-Methanol, then EtOAc partition & the classical isolation route & how kuwanon G was first obtained~\cite{parkkuwanon} \\
-70\% ethanol, 95~$^\circ$C, $3\times$ & used to obtain both adducts from root bark & hot ethanolic reflux \\
-Ethanol maceration, 30~min, RT & analytical profiling of prenylated polyphenols & preparative only \\
-UAE--DES, betaine--sucrose & 232.9~$\pm$~1.0~mg GAE/g total phenolics & best optimised route reported~\cite{uaedes2026} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The best-characterised modern route is ultrasound-assisted extraction into a
-natural deep eutectic solvent followed by macroporous resin
-enrichment~\cite{uaedes2026}. Screening 36 solvent systems, a betaine--sucrose
-eutectic was best, with an optimum at 35\% water, 57~$^\circ$C, a
-liquid-to-solid ratio of 90~mL/g, 20~min of sonication at 520~W. That work is
-on Cortex Mori specifically, and its purpose is instructive: it coupled the
-extract to affinity ultrafiltration LC--MS and molecular docking to find
-tyrosinase inhibitors. The same workflow aimed at GLP-1R is feasible and
-would be a direct experimental counterpart to this report.
-
-Two limits should be stated. The UAE--DES figure is total phenolics as gallic
-acid equivalents, not a yield of any individual adduct, and no study appears
-to optimise extraction for kuwanon G or mulberrofuran G by name. So the
-extraction literature establishes that ethanolic and eutectic routes are
-substantially better than water, but it does not yet give a number that can
-be put into the exposure model in place of the assumed 30\%.
-
-\subsection{Consequences for testing the hypothesis}
-
-Three follow directly.
-
-\textbf{Use the root bark, not the leaf.} The leaf carries DNJ and essentially
-none of the chemotype the screen selected. A trial of mulberry leaf extract
-would test the wrong hypothesis, and three already exist.
-
-\textbf{Use ethanol, not a decoction.} A 70--80\% ethanolic extract, or the
-UAE--DES route for scale, is what puts the adducts in solution. The 59~g/day
-figure of Table~\ref{tab:sourcedose} assumed complete extraction; it is
-unreachable by decoction and perhaps reachable by an ethanolic concentrate.
-
-\textbf{Or skip the extract entirely.} Kuwanon G and mulberrofuran G are
-commercially available as reference standards. Given that the question is
-whether a defined molecule activates a defined receptor, purified material in
-a cAMP assay answers it in one experiment, without any of the extraction
-uncertainty above. That remains the recommendation of Section~\ref{sec:dose}.
-
-
-\section{Kitchen-scale extraction, and whether a decoction is any good}
-\label{sec:kitchen}
-
-\paragraph{What this section is for.} These protocols produce material for
-chemistry: something to weigh, dissolve and submit to an assay. Nothing in
-this report shows that any of these compounds does anything in a person, the
-GLP-1R hypothesis is untested, and Section~\ref{sec:morus} notes that
-mulberry's one established benefit is already fully attributed to a different
-molecule in a different plant part. A home extract is also an uncharacterised
-mixture: without HPLC, the content of the target compound in it is unknown,
-and the 24~mg/g figure this report uses varies roughly tenfold between
-individual root barks.
-
-\subsection{Is a decoction any good? No}
-
-The short answer is that it is the worst available option by more than an
-order of magnitude, and that the exposure model of Section~\ref{sec:exposure}
-was generous to it.
-
-The compounds are the problem. Kuwanon G and mulberrofuran G sit at clogP
-7.3 and 7.1, and a decoction asks water to dissolve them. The Delaney
-solubility model returns $10^{-8.7}$ and $10^{-8.1}$~mol/L, which is not a
-usable number --- the model is far outside its domain on a polyphenol with
-eight hydroxyls, and it certainly understates the truth --- but it points the
-right way. Prenylated flavonoids of this class typically fall in the range
-1--50~$\mu$g/mL in water. Taking that bracket, a 10~g bark decoction in
-500~mL recovers roughly 2--10\% of the 241~mg present, against the 30\%
-assumed in Table~\ref{tab:exposure}, and the compounds that do come across
-are the polar minority: the glycosides, the simple phenolic acids and, in
-leaf, the DNJ.
-
-What that does to the one reachable cell of Table~\ref{tab:sourcedose}:
-
-\begin{center}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Preparation & Bark required per day & As a multiple of 10~g \\
-\midrule
-Complete extraction (Table~\ref{tab:sourcedose} assumption) & 59~g & 5.9$\times$ \\
-70--80\% ethanol, three macerations & 74~g & 7.4$\times$ \\
-40\% vodka, single maceration & 118~g & 12$\times$ \\
-Water decoction at 5\% & 1.2~kg & 118$\times$ \\
-Water decoction at 2\% & 2.9~kg & 295$\times$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-So the choice of solvent decides the question. An ethanolic extract keeps the
-requirement inside the range a concentrated preparation could reach; a
-decoction moves it to kilograms of bark a day and takes it off the table
-entirely. This also means the traditional use of Sang Bai Pi, which is a
-decoction, cannot have been delivering these compounds in quantity, whatever
-else it was doing.
-
-\subsection{Protocols}
-
-Quantities are given for 10~g of coarsely ground dried root bark and scale
-linearly.
-
-\paragraph{A. Decoction (the control, and the one to beat).}
-10~g bark in 500~mL water, brought to a simmer and held 30~min, strained.
-Included because it is what the traditional literature means, and because an
-honest comparison needs it. Expect single-digit percent recovery of the
-target compounds.
-
-\paragraph{B. Spirit maceration (the practical kitchen route).}
-The target is 60--80\% ethanol by volume, which is where phenolic extraction
-peaks. From a 95\% neutral spirit, mix 75~mL spirit with 25~mL water for
-roughly 71\%. A 40\% vodka cannot reach that range and will underperform, but
-works at reduced yield.
-
-\begin{enumerate}\itemsep1pt
-\item Grind 10~g bark coarsely. Surface area matters more than fineness;
-powder clogs the filter.
-\item Add 100~mL of 70\% ethanol in a jar with a tight lid, a 1:10 ratio.
-\item Either stand three days at room temperature with a daily shake, or
-warm to 50--60~$^\circ$C for two hours by standing the sealed jar in a pan of
-hot water \emph{removed from the heat source}.
-\item Strain through a coffee filter and press the solids.
-\item Repeat twice more on the pressed solids with fresh solvent, and combine
-the three filtrates. The second and third passes matter: a single maceration
-leaves a large fraction behind.
-\end{enumerate}
-
-\paragraph{C. Ultrasonic assist.}
-A 40~kHz ultrasonic jewellery cleaner is the kitchen counterpart of the
-UAE--DES method in~\cite{uaedes2026}. Use 1:20 bark to 70\% ethanol, three
-cycles of 20~min, keeping the bath below 60~$^\circ$C. This reaches in an
-hour roughly what three days of maceration achieves.
-
-\paragraph{D. Concentration.}
-Pour the combined filtrate into a wide shallow dish and leave it in front of
-a fan at room temperature in a ventilated room until it reduces to a sticky
-dark resin. \textbf{Never evaporate ethanol over a hob, a flame, or in an
-oven.} Ethanol vapour is heavier than air, collects at bench level and
-ignites readily; this is the one genuinely dangerous step in the procedure
-and it is dangerous only if heat is applied.
-
-\paragraph{E. What cannot be done in a kitchen.}
-The classical route to these compounds goes through an ethyl acetate
-partition of the crude extract~\cite{parkkuwanon}, and the modern one through
-macroporous resin enrichment~\cite{uaedes2026}. Neither belongs in a domestic
-setting, and without one of them the product remains a crude mixture in which
-the target compounds are a minor component. Quantifying what is actually in
-it requires HPLC against an authentic standard.
-
-
-\subsection{Estimated daily dose of the kitchen extract}
-\label{sec:kitchendose}
-
-Carrying the whole chain through gives a number, with the caution that it
-rests on one measured potency-free assumption after another. The chain is:
-bark content $\to$ what ethanol pulls out $\to$ how concentrated the resin is
-$\to$ how much reaches plasma $\to$ how much is unbound $\to$ how that
-compares with EC$_{50}$. Every link has a spread, so rather than multiply
-point estimates the calculation was run as a Monte Carlo over 200{,}000 draws.
-
-\begin{center}
-\footnotesize
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
-\toprule
-Input & Distribution & Basis \\
-\midrule
-Kuwanon G in bark & lognormal, mean 24.1, sd 23.2~mg/g & measured~\cite{morusHPLC} \\
-Crude resin yield & uniform 8--18\% w/w & modelled, typical ethanolic bark extract \\
-Extraction efficiency & uniform 60--85\% & modelled, three macerations \\
-Plasma appearance at peak & lognormal, mean 0.046\% & measured~\cite{holt2002}, sd set to 65\% \\
-Unbound fraction & uniform 2--10\% & modelled, polyphenol protein binding \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The resin itself comes out at a median of \textbf{99~mg of kuwanon G per
-gram} (10--90\%: 33--294), i.e.\ a crude ethanolic extract is roughly a tenth
-target compound by weight, a four-fold enrichment over the bark.
+The peptide subsite behaves as the opposite of site~B in every respect
+measured. It is cleaner chemistry: 948 of 1{,}196 docked compounds pass the
+NP-likeness filter, against 302 of 1{,}200 at site~B, so the synthetic
+contamination that afflicts the larger lipophilic pocket is absent here. It
+confirms in a second structure, where the earlier site~B attempt had not:
+Spearman $+0.810$ between \texttt{7KI0} and \texttt{6X18}, mean
+$|\Delta\Delta G|$ of 0.41~\kcal, and nothing unplaceable.
 
 \begin{table}[htbp]
 \centering
-\caption{Daily dose of crude ethanolic extract required for free plasma
-concentration to reach EC$_{50}$ at peak, by assumed potency. Median and
-10--90\% interval over the Monte Carlo. The screen cannot place a lead on the
-potency axis.}
-\label{tab:kitchendose}
-\begin{tabular}{@{}lrlrr@{}}
-\toprule
-Assumed EC$_{50}$ & Resin, g/day & (10--90\%) & Bark equivalent & P(dose $\le$ 20~g/day) \\
-\midrule
-10~nM & \textbf{16.5} & 3.9--70 & 130~g & 57\% \\
-30~nM & 49 & 12--211 & 389~g & 21\% \\
-100~nM & 165 & 39--704 & 1.3~kg & 3\% \\
-300~nM & 494 & 118--2112 & 3.9~kg & $<$1\% \\
-1~$\mu$M & 1645 & 393--7038 & 13~kg & $<$1\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{The answer, such as it is.} If a lead is a 10~nM agonist, the
-daily dose of kitchen extract is about \textbf{17~g of resin}, a heaped
-tablespoon, from roughly 130~g of root bark. That is a real quantity: large,
-unpleasant, but not impossible. At 30~nM it is 49~g/day and becomes
-impractical; at 100~nM and beyond it is not a dose at all.
-
-\paragraph{Why the interval is so wide.} The 10--90\% spread at 10~nM covers
-4 to 70~g, a factor of eighteen, and it is dominated by two terms. Bark
-content has a standard deviation nearly equal to its mean, so the particular
-root bark in hand may carry a tenth or three times the typical amount; and
-the plasma appearance fraction is borrowed from a different molecule in a
-different matrix. Note also that the median bark equivalent here, 130~g, is
-larger than the 74~g of Section~\ref{sec:kitchen}: that figure used the
-\emph{mean} content, while a lognormal with this spread has a median well
-below its mean, so the typical bark is poorer than the average bark.
-
-\paragraph{What the number is worth.} Table~\ref{tab:kitchendose} is an
-honest propagation of the uncertainty that exists, and it is still the wrong
-kind of answer, because the quantity that dominates everything is not in the
-table: the potency, which is unmeasured and whose plausible range spans the
-whole first column. A dose cannot be specified from a docking score. What the
-table does establish is a decision rule --- if the purified compound turns out
-weaker than about 30~nM in a cAMP assay, no preparation of this plant, kitchen
-or industrial, will reach the receptor, and the line of enquiry closes on a
-single measurement.
-
-\paragraph{Which compound the rule should be applied to.} This table is built
-on kuwanon G because kuwanon G is the compound with a measured bark content.
-Section~\ref{sec:source} has since shown it to be the weaker of the two
-references by a wide margin, 167th against 6th of 362, which makes
-mulberrofuran G the compound to put in the assay first. The two are of similar
-mass and both concentrate in root bark, so the shape of the calculation
-carries over; what does not carry over is the content term, since no measured
-mg/g figure for mulberrofuran G in root bark exists. Applied to
-mulberrofuran G this table therefore has one more unmeasured link than it has
-for kuwanon G, and quantifying that compound in the bark in hand is a
-prerequisite to any dose statement about it. The decision rule itself is
-indifferent to which compound it is applied to, and should be applied to
-mulberrofuran G.
-
-\subsection{Two things not to do}
-
-\textbf{Do not extract \org{Ephedra}.} Leads 4 and 5 come from
-\org{Ephedra sinica}, which contains ephedrine and pseudoephedrine. It is
-regulated in many jurisdictions, it has caused serious cardiovascular harm,
-and a kitchen extract has no dose control whatsoever. The mahuannin content
-of that plant is not a reason to go near it; buy the purified compound or
-leave it.
-
-\textbf{Do not treat the resin as a supplement.} It is a crude mixture of
-unknown composition from a plant whose root bark is a medicinal herb rather
-than a food, prepared to test a hypothesis that currently rests on a docking
-score. The route that answers the question is the one in
-Section~\ref{sec:dose}: buy kuwanon G and mulberrofuran G as reference
-standards, which are sold for exactly this purpose, and run a cAMP assay.
-
-
-\section{Can the potency be modelled from the Lilly compound?}
-\label{sec:potency}
-
-Every quantity in Sections~\ref{sec:exposure} and~\ref{sec:kitchen} is held
-hostage by one unknown, the potency of the leads. This section tries to
-supply it by calibrating the docking score against compounds whose potency is
-measured, orforglipron first among them, and reports that the attempt fails.
-
-\subsection{The anchors}
-
-\begin{center}
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Compound & Role & Crystal-pose score & Measured EC$_{50}$ \\
-\midrule
-Orforglipron (\texttt{V6G}, \texttt{6XOX}) & the Lilly compound & $-14.17$ & 0.51~nM~\cite{sun2020} \\
-Danuglipron (\texttt{UK4}, \texttt{6X1A}) & second chemotype & $-12.75$ & --- \\
-\midrule
-Best natural-product lead & Oriciacridone A & $-13.12$ & unknown \\
-Top-20 leads & & $-13.12$ to $-10.37$ & unknown \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The temptation is immediate: the best lead at $-13.12$ falls between the two
-reference ligands, so interpolation would put it in the low nanomolar range.
-That reasoning is what the rest of this section exists to refuse.
-
-\subsection{Testing the score against measured potency}
-
-Fifty compounds in the calibration set have both a measured cAMP EC$_{50}$
-and a pose docked under exactly the conditions used for the screen. Their
-potencies span 0.012~nM to 1~$\mu$M, 4.9 log units, which is ample dynamic
-range for a predictive score to show itself.
-
-\begin{center}
-\begin{tabular}{@{}lrrl@{}}
-\toprule
-Score & Pearson $r$ with $\log_{10}$EC$_{50}$ & Spearman & \\
-\midrule
-$\Delta G$ & $-0.235$ & $-0.264$ & right sign, $p = 0.064$ \\
-pharm & $+0.309$ & $+0.294$ & \emph{wrong} sign, $p = 0.038$ \\
-composite & $+0.184$ & $+0.250$ & \emph{wrong} sign \\
-rec & $+0.058$ & $+0.065$ & none \\
-hotspot recall & $+0.042$ & $+0.008$ & none \\
-ligand efficiency & $-0.063$ & $+0.053$ & none \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Only $\Delta G$ points the right way, and not significantly. The composite
-that ranks the whole screen correlates with potency in the \emph{wrong}
-direction. Binning rather than correlating gives the same verdict
-non-parametrically, and worse: among these measured actives the best-scoring
-band is the \emph{least} potent.
-
-\begin{center}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Docking score band & $n$ & Median measured EC$_{50}$ \\
-\midrule
-$\Delta G \le -11.5$ (the band of leads 1--5) & 6 & 63.5~nM \\
-$-11.5 < \Delta G \le -10.5$ & 20 & 113.5~nM \\
-$\Delta G > -10.5$ & 24 & \textbf{7.4~nM} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Fitting anyway, $\log_{10}(\mathrm{EC}_{50}/\mathrm{nM}) = -1.92 - 0.299\,
-\Delta G$, gives $R^2 = 0.055$ and a residual standard deviation of 1.30 log
-units. Applied to the best lead it returns a point estimate of 100~nM with a
-95\% prediction interval of \textbf{0.29~nM to 35~$\mu$M}, a span of about
-$10^5$. The model is not merely imprecise; it carries no information worth
-propagating into the dose tables.
-
-\subsection{Why this was the expected result}
-
-It is the same assay and the same 185 compounds that gave ROC AUC 0.853 in
-Section~\ref{sec:calib}. Both numbers are true and they are not in conflict.
-Docking discriminates binders from non-binders, because gross shape
-complementarity differs between them; it does not rank affinity among
-binders, because the differences there are tenths of a kcal in desolvation,
-strain and entropy that a scoring function does not resolve. Reporting the
-enrichment without the regression would have been the misleading half of the
-picture, and the interpolation between orforglipron and danuglipron offered
-at the start of this section is exactly the error the regression forbids.
-
-\subsection{What can be said instead: a prior, not a prediction}
-
-With no usable regression, the defensible statement is a base rate. Among
-measured actives docking in this range, 52\% have EC$_{50}\le 30$~nM, which
-is the threshold Section~\ref{sec:kitchendose} identified as the point below
-which no preparation of the plant reaches the receptor.
-
-That figure is conditional on the compound being an active at all, and it is
-drawn from molecules that were synthesised and tested \emph{because} they were
-designed for this receptor. A natural product that was never designed for
-anything has a far lower prior, and structure-based virtual screens of this
-kind convert hits into confirmed actives at roughly 1--10\%.
-
-\begin{center}
-\begin{tabular}{@{}rrr@{}}
-\toprule
-Assumed P(active at all) & P(a given lead $\le$ 30~nM) & P(at least one of 12 leads) \\
-\midrule
-1\% & 0.5\% & 6\% \\
-5\% & 2.6\% & 27\% \\
-10\% & 5.2\% & 47\% \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{Consequence}
-
-This is the honest state of the question. The only cell of
-Table~\ref{tab:sourcedose} that a plant could fill, and the 17~g/day estimate
-of Table~\ref{tab:kitchendose} that follows from it, both require a lead at
-or below roughly 10--30~nM, and the probability that any of the twelve
-natural-product leads clears that bar is somewhere between 6\% and 47\%
-depending on a base rate that is itself a guess.
-
-No further computation narrows this. The docking score has been asked what it
-knows about potency and has answered that it knows essentially nothing, which
-is a result about the method rather than about these molecules. A single cAMP
-dose-response on purified kuwanon G and mulberrofuran G would replace this
-entire section with a number.
-
-\section{Confirmation and counter-screen}
-\label{sec:confirm}
-
-Two tests were held back as the ones that could overturn the result. Both have
-now run. The counter-screen supports the result; the confirmation does not,
-and it has been run twice.
-
-\subsection{Selectivity across the class B1 family}
-\label{sec:select}
-
-The 25 NP-filtered leads were docked into the three closest class B1
-receptors, with the \texttt{6XOX} box carried into each by superposing the
-receptor chains (Section~\ref{sec:boxbug}). A positive $\Delta$ means weaker
-at the off-target, i.e.\ selective for GLP-1R.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & GCGR \texttt{6LMK} & GIPR \texttt{7DTY} & GLP-2R \texttt{7D68} \\
-\midrule
-Aligned identity to GLP-1R & 53\% & 51\% & 49\% \\
-Mean $\Delta G$ over the leads & $-10.63$ & $-9.59$ & $-9.99$ \\
-Mean $\Delta$ & $+0.78$ & $+1.84$ & $+1.40$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Mean $\Delta G$ at GLP-1R is $-11.41$, so mean selectivity is
-\textbf{1.34~kcal/mol}. Of the 25 leads, \textbf{21 prefer GLP-1R}; 11 clear
-1~kcal/mol at all three panels, which is the threshold that means anything
-against the 0.52~kcal/mol replicate spread of Section~\ref{sec:source}; and
-two score at least 1~kcal/mol \emph{better} at an off-target.
-
-\textbf{Caveat~2 of this report is relieved, not dismissed.} The worry was
-that a compound scoring equally at all four class B1 receptors would be
-reporting on itself rather than on GLP-1R. These do not score equally: the
-deltas scatter from $-2.27$ to $+3.33$, which is what a real counter-screen
-looks like and is not what the broken one produced. But 1.34~kcal/mol is about
-one log unit of affinity, a modest margin, and \textbf{GCGR is the hard one},
-as its 53\% identity predicts: mean $\Delta$ $+0.78$ against $+1.84$ at GIPR,
-and both promiscuous leads are promiscuous specifically against the glucagon
-receptor. Any compound taken forward needs a measured GCGR counter-assay.
-
-\paragraph{Selectivity reorders the list.} It is information the composite
-does not contain.
-
-\begin{center}
-\footnotesize
-\begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{3.1cm}rrrl@{}}
-\toprule
-Lead & Compound & Class & GCGR & GIPR & GLP-2R & Verdict \\
-\midrule
-1 & Oriciacridone A & dimeric acridone alkaloid & $+1.96$ & $+2.45$ & $+2.05$ & \textbf{selective} \\
-12 & \texttt{CNP0292570} & dibenzylbutyrolactone lignan & $+1.75$ & $+1.99$ & $+2.80$ & \textbf{selective} \\
-7 & \texttt{CNP0216679} & proanthocyanin & $+1.43$ & $+1.88$ & $+1.31$ & \textbf{selective} \\
-4 & \texttt{CNP0198812} & 2-arylbenzofuran & $+1.33$ & $+1.24$ & $+1.57$ & \textbf{selective} \\
-11 & \texttt{CNP0098059} & oligomeric stilbene & $+0.89$ & $+2.24$ & $+1.55$ & weak at GCGR \\
-6 & \texttt{CNP0563295} & flavan-3-ol dimer & $+0.78$ & $+1.37$ & $+0.64$ & not selective \\
-10 & \texttt{CNP0144995} & neolignan & $+0.73$ & $+2.79$ & $+2.78$ & weak at GCGR \\
-2 & \texttt{CNP0204112} & chalcone dimer & $+0.73$ & $+2.02$ & $+1.83$ & weak at GCGR \\
-9 & \texttt{CNP0367551} & 2-arylbenzofuran & $+0.25$ & $+0.88$ & $-0.29$ & not selective \\
-5 & \texttt{CNP0099843} & macrocyclic polyketide & $-0.05$ & $+0.93$ & $+1.00$ & not selective \\
---- & \texttt{CNP0544263} & --- & $\mathbf{-1.97}$ & $+1.42$ & $+0.77$ & GCGR-preferring \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Lead~1 holds up on both axes: the best $\Delta G$ in the screen and selective
-past the error bar at all three panels. But \textbf{lead~9, which has the best
-contact-fingerprint recovery in the entire screen at rec 0.67 and which
-Section~3 singled out as nearest the question asked, is among the least
-selective}, and lead~12, the lowest-scoring of the twelve, is the second most
-selective. Leads~3 and~8 of Table~\ref{tab:leads} are absent because the
-counter-screen takes the head of the NP-filtered list.
-
-On both filters together, the compounds left standing are
-\textbf{oriciacridone~A} and \textbf{\texttt{CNP0292570}} --- which is not the
-pair either ranking alone would have given.
-
-\subsection{Confirmation in a second structure fails, on box volume}
-\label{sec:confirmfail}
-
-\begin{quote}
-\small \textbf{Superseded in part.} This section records two failed
-confirmations in \texttt{6X1A} and reads them as a limitation of the assay.
-The mechanism described below is right, but the verdict is wrong: a control
-run later (Section~\ref{sec:ensemble}) shows orforglipron itself cannot be
-docked into \texttt{6X1A}, so that structure was never an independent view of
-this site and these failures carry no weight against the ranking. The section
-is kept because the box-volume diagnosis is correct and generally useful, and
-because the sequence in which the error was found is part of the record.
-\end{quote}
-
-The same 25 leads were re-docked in \texttt{6X1A}, the danuglipron complex, as
-an independent structure of the same site. The result does not confirm
-anything: Spearman correlation of $\Delta G$ between the two structures is
-$\mathbf{-0.389}$ --- negative --- mean $|\Delta\Delta G|$ is 8.92~kcal/mol,
-and six leads score \emph{positive}, up to $+23$~kcal/mol, which is not a weak
-binding but a failure to be placed at all.
-
-That pattern is diagnostic, and the diagnosis is not chemistry:
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
- & \texttt{6XOX} & \texttt{6X1A} \\
-\midrule
-$\Delta G$ vs molecular weight, Spearman & $+0.019$ & $\mathbf{+0.666}$ \\
-Box volume & 10{,}414~\AA$^3$ & 8{,}262~\AA$^3$ \\
-Smallest box dimension & 20.0~\AA & 16.4~\AA \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-In \texttt{6XOX} the score is independent of mass; in \texttt{6X1A} it tracks
-mass strongly. The six leads that failed average 705~Da, the seven that
-docked cleanly 563~Da. The box is built from the reference ligand's extent
-plus a 5~\AA{} pad, and danuglipron is a smaller molecule than orforglipron,
-so the \texttt{6X1A} box comes out 21\% smaller in volume and only 16.4~\AA{}
-across its tight axis. A 700~Da two-lobed polyphenol does not fit in it, and a
-compound that cannot be placed returns a clash-dominated positive score.
-
-\paragraph{The rerun, with a box that fits.} The stage was repeated with the
-pad raised to 7~\AA, giving a box of 14{,}272~\AA$^3$ and a tight axis of
-20.4~\AA, wider than \texttt{6XOX}'s own 20.0~\AA. The geometric defect is
-therefore removed, and \textbf{the confirmation still fails}:
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & \texttt{6X1A} pad 5 & \texttt{6X1A} pad 7 & \texttt{6XOX} \\
-\midrule
-Spearman $\Delta G$ vs \texttt{6XOX} & $-0.389$ & $-0.178$ & --- \\
-Mean $|\Delta\Delta G|$, kcal/mol & 8.92 & 5.35 & --- \\
-Leads that cannot be placed & 6 & 4 & 0 \\
-$\Delta G$ vs molecular weight & $+0.666$ & $+0.577$ & $+0.019$ \\
-Tight box axis & 16.4~\AA & 20.4~\AA & 20.0~\AA \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Widening the box recovered part of it --- mean $|\Delta\Delta G|$ fell by a
-third and two of the six unplaceable leads could be placed --- so the box was
-genuinely part of the problem. But the mass dependence barely moved and the
-rank correlation remains negative, which means \textbf{the diagnosis above was
-incomplete}. With a box that comfortably holds a 700~Da ligand, four leads
-still cannot be placed and the score still tracks mass. What excludes them is
-not the box but the pocket: in a rigid receptor, the side-chain positions of
-the danuglipron-bound conformation occlude the volume that the
-orforglipron-bound conformation opens.
-
-\paragraph{What this costs the result.} The site B ranking is specific to the
-\texttt{6XOX} conformation. It is not a ranking of compounds against GLP-1R,
-but against GLP-1R as orforglipron leaves it --- which is a defensible target,
-since that conformation is the one a competing oral agonist is known to
-stabilise, but it is a narrower claim than the report set out to make.
-
-This was read, when first written, as the largest caveat in the report. It is
-not, and the correction is in Section~\ref{sec:ensemble}: orforglipron cannot
-be placed in \texttt{6X1A} either, so the comparison never tested this
-ranking, and against a structure in which the pocket is open the ranking
-reproduces at $\rho = +0.880$. The narrower claim stands; the evidence offered
-here for it does not.
-
-Not everything fails to transfer. Four leads score \emph{better} in
-\texttt{6X1A} than in \texttt{6XOX} --- \texttt{CNP0167324} at $-13.05$
-against $-11.56$, \texttt{CNP0098059} at $-12.22$ against $-10.66$, and both
-stereoisomers of \texttt{CNP0124657} --- and \texttt{CNP0292570}, one of the
-two survivors of the counter-screen, scores $-11.04$ against $-10.37$. These
-five are the conformation-independent subset, and on the evidence available
-they are the ones worth buying first: they survive the counter-screen or the
-second structure or both, where the top of Table~\ref{tab:leads} survives only
-the score that produced it.
-
-\subsection{A box that was carried into solvent}
-\label{sec:boxbug}
-
-The counter-screen above is the second run of that stage. The first reported
-every lead as selective by 11 to 13~kcal/mol at all three receptors, with
-off-target $\Delta G$ of essentially zero for all 25 compounds --- a number a
-600~Da ligand in a protein pocket cannot produce, and a uniformity across
-structurally varied compounds that a real counter-screen never shows.
-
-The cause was a frame error. The box was carried into each panel by
-superposing \emph{semaglutide's} peptide in \texttt{7KI0} onto the panel
-agonist, while the box itself is defined in \texttt{6XOX}, which contains no
-peptide: a transform built in one frame and applied to a point from another.
-The mapped centres landed 11--15~\AA{} outside the panel receptors' own
-coordinates, so all 75 dockings ran in open solvent. The reported CA fit RMSD
-of 0.37--0.51~\AA{} looked reassuring throughout, because it was measuring the
-peptide fit, which was fine, and not the thing that was wrong.
-
-Boxes are now carried by superposing the receptor chains themselves, matched
-by a BLOSUM62 alignment of their CA sequences and refined by outlier rejection
-so the transmembrane bundle drives the fit: 230--251 residue pairs at 49--53\%
-identity, fit 1.3--1.7~\AA, and the mapped centre 3.0--4.3~\AA{} from the
-nearest receptor atom against 3.09~\AA{} in \texttt{6XOX} itself. A mapped
-centre more than 8~\AA{} from the nearest atom now aborts the stage instead of
-docking into vacuum. The same function serves site A1, where the box comes
-from \texttt{7KI0} and the peptide frame happened to be the right one, so A1
-would have produced plausible numbers by luck; it now resolves the source
-frame from the screen's own metadata.
-
-\section{Three follow-up stages: state preference, the A1 calibration, and
-the receptor ensemble}
-\label{sec:followup}
-
-Three stages were run on 25--26 November to attack the three largest caveats
-directly. Two returned a verdict against the thing they were built to
-establish, and the third resolved more than it was commissioned to.
-
-\subsection{State preference: the term works and is still dropped}
-\label{sec:statepref}
-
-Caveat~1 is that docking is not agonism. The cheapest computational handle on
-it is that a compound stabilising the active state should score better against
-an active-state structure than against an inactive one, and an inverse agonist
-should do the reverse:
-%
-\begin{equation}
-\mathrm{statepref} = \overline{\Delta G_\mathrm{inactive}} - \Delta G_\mathrm{active}
-\end{equation}
-%
-$\Delta G$ is more negative for a better binder, so a compound preferring the
-active conformation scores a \emph{positive} statepref, following the
-convention of the counter-screen where a positive delta likewise marks the
-weaker of two receptors.
-
-The active state is \texttt{6XOX}; the inactive states are \texttt{5VEW} and
-\texttt{5VEX}~\cite{song2017}. Three properties of those two structures
-decided the design.
-
-First, they are transmembrane-domain-only constructs beginning at residue 136,
-so the receptor N-terminal wall of the orforglipron pocket is absent:
-Ser31 and Trp33, and Trp33 alone carries 42 of the 322
-units of reference fingerprint weight and two of the 14 hotspot bits. ECL1
-also breaks, losing Met204, Tyr205 and Met233. Five of
-the 23 contact residues and 18\% of the fingerprint weight are simply not
-there. A $\Delta G$ measured against a pocket missing a wall, differenced
-against one measured with the wall present, reports the missing wall and not
-the change of state --- the same class of error as the solvent-box bug of
-Section~\ref{sec:boxbug}. So the active structure was truncated to the 257
-residues the inactive ones resolve (136--421) and all three were docked with
-identical residues present. Every absolute $\Delta G$ is weaker than the
-screen's as a result; the difference is the observable and the truncation
-cancels from it.
-
-Second, the constructs are thermostabilised and carry nine point mutations
-relative to \texttt{6XOX} inside the common range (193, 196, 225, 271, 317,
-318, 346, 347, 361). None is a site B contact residue, but 196 and 225 are
-each one position from one, so part of any measured difference is mutation
-rather than conformation, and this design cannot separate the two. Third, T4
-lysozyme is fused into the construct at 1002--1161; it is removed. The
-modulators themselves sit 25--28~\AA{} from the mapped box centre, a different
-site, and the receptors are docked apo.
-
-The labels needed no new download. The 103{,}901 records of
-\texttt{CHEMBL2114788} --- a qHTS of GLP-1R inverse agonists in inhibition
-mode --- were already in the raw ChEMBL sidecar, excluded only at parse time,
-and 6{,}432 of them are confirmed active. The two label sets barely overlap in
-mass, 706~Da mean for the agonists against 398 for the inverse agonists, so
-they were matched nearest-neighbour by molecular weight inside the overlap
-window, reaching a mean $|\Delta \mathrm{MW}|$ of 1.9~Da over 50 pairs.
-
-\begin{table}[htbp]
-\centering
-\caption{State preference over 50 measured agonists and 50 mass-matched
-measured inverse agonists, 125 compounds docked into three receptors.}
-\label{tab:statepref}
-\begin{tabular}{lr}
-\toprule
-quantity & value \\
-\midrule
-mean statepref, agonists & $+1.21$ (sd 0.41) \\
-mean statepref, inverse agonists & $+0.31$ (sd 0.75) \\
-ROC AUC, statepref alone & 0.834 \\
-ROC AUC, $\Delta G$ in the truncated active structure alone & 0.878 \\
-\textbf{ROC AUC, statepref with $\Delta G$ regressed out} & \textbf{0.596} \\
-ROC AUC, $\Delta G$ and statepref together & 0.888 \\
-Pearson, $\Delta G$ against statepref & $+0.749$ \\
-\midrule
-control: statepref against mass, Spearman & $-0.064$ \\
-control: $\Delta G_\mathrm{6XOX}$ against mass, Spearman & $-0.141$ \\
-control: $\Delta G_\mathrm{inactive}$ against mass, Spearman & $-0.257$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The size control worked exactly as the design intended. A per-compound
-difference cancels the assay's mass bias to first order, and statepref against
-mass is $-0.064$ where the raw $\Delta G$ terms run $-0.14$ to $-0.26$. This
-is the one term in the whole report that is not mass-confounded.
-
-It is dropped anyway, and the reason matters more than the result. The
-decision rule from calibration is a rule about increment, not about standalone
-discrimination: a term enters the score only if it adds to what the score
-already has. A statepref is built from two $\Delta G$ values, so it inherits
-most of $\Delta G$'s discrimination for free and clears any standalone bar
-without carrying new information. With $\Delta G$ regressed out it falls to
-0.596, inside the band that disqualified shape overlap (0.536) and hotspot
-recall (0.620), and adding it to $\Delta G$ moves the combined AUC from 0.878
-to 0.888 --- less than the noise of a 100-compound label set. The term does
-not enter the composite and no lead is reranked on it.
-
-That redundancy is a result about the pocket rather than about the term. A
-compound scores well in site B because the pocket is open, and it is open only
-in the active conformation; the inactive transmembrane bundle collapses it.
-State preference and affinity at this site are one measurement, not two.
-
-\textbf{Caveat~1 therefore stands in full.} Preferring the active conformation
-is necessary for an agonist and not sufficient, and a term redundant with
-affinity cannot separate an agonist from a tight-binding antagonist. A cAMP
-assay remains the only real answer.
-
-Read on the leads against a replicate bar of 0.97~kcal/mol --- measured from
-the four skeletons the lead list records as more than one stereoisomer, not
-assumed --- four prefer the active state beyond the bar (CNP0259897,
-oriciacridone~A, at $+1.86$; CNP0216679 at $+1.48$; CNP0124657.5 at $+1.19$;
-CNP0367551 at $+1.05$), one prefers the inactive state (CNP0099843 at
-$-1.02$), and 20 of 25 are indistinguishable from no preference. Only two
-reach the mean measured agonist. One stereoisomer pair is the error bar in
-miniature: CNP0124657.5 at $+1.19$ against CNP0124657.3 at $+0.23$, the same
-skeleton 0.97 apart. Because the term is redundant with $\Delta G$, none of
-this is independent evidence.
-
-\subsection{The A1 subsite does calibrate, and there the composite earns its keep}
-\label{sec:calibA1}
-
-The site A1 screen was never calibrated: no \texttt{calib\_A1} stage existed,
-which is why no A1 lead table was ever published (Section~\ref{sec:a1}). It
-has now run, with the same labels and the same decoy construction as site B:
-50 measured actives, 50 measured inactives, 86 property-matched
-topologically-distant natural-product decoys.
-
-\begin{table}[htbp]
-\centering
-\caption{Calibration at both sites, composite recomputed with the final
-$\{\Delta G, \mathrm{rec}\}$ weights at both.}
+\caption{Calibration at both subsites, composite recomputed with the final
+$\{\dg, \rec\}$ weights.}
 \label{tab:calibboth}
-\begin{tabular}{lrr}
+\begin{tabular}{@{}lrr@{}}
 \toprule
 ROC AUC & site B, 737~\AA$^2$ & site A1, 512~\AA$^2$ \\
  & lipophilic & polar \\
@@ -1601,477 +838,28 @@ ROC AUC & site B, 737~\AA$^2$ & site A1, 512~\AA$^2$ \\
 composite, against decoys & \textbf{0.854} & 0.756 \\
 composite, against measured inactives & 0.733 & \textbf{0.757} \\
 composite, combined set & 0.809 & 0.757 \\
-$\Delta G$ alone & 0.836 & 0.720 \\
-fingerprint recovery alone & 0.747 & 0.674 \\
+$\dg$ alone & 0.836 & 0.720 \\
+$\rec$ alone & 0.747 & 0.674 \\
 hotspot recall alone & 0.655 & 0.619 \\
 shape overlap alone & --- & 0.475 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The assay generalises. A1 is weaker against property-matched decoys, 0.756
-against 0.854, which is what a smaller and more polar subsite should give:
-there is less shape and lipophilicity to discriminate on, so a property-matched
-natural product is harder to separate from an active. It is slightly better
-against measured inactives. Both sites clear the 0.70 bar.
+The assay generalises, both subsites clearing the 0.70 bar, and the internal
+structure differs in a way worth recording as a method result: at A1 the
+composite exceeds both of its parts, whereas at site~B $\dg$ alone nearly
+matches it. Fingerprint recovery carries real weight at a polar subsite and
+little at a lipophilic pocket, consistent with A1 discriminating on specific
+polar contacts rather than on bulk burial. The terms dropped in
+Section~\ref{sec:calib} stay dropped at both.
 
-The internal structure differs in a way worth recording as a method result. At
-A1 the composite (0.757) beats both of its parts, $\Delta G$ at 0.720 and
-recovery at 0.674; at site B $\Delta G$ alone (0.836) nearly matches the
-composite (0.854). Fingerprint recovery carries real weight at a polar subsite
-and little at a lipophilic pocket, which is consistent with A1 discriminating
-on specific polar contacts rather than on bulk burial. The terms dropped from
-the composite stay dropped at both sites: shape overlap is at chance at A1,
-0.475, and hotspot recall is 0.619.
-
-One limit cannot be designed away. The only labels available are
-small-molecule GLP-1R agonists, and those bind site B, not the peptide
-subsite. So this shows the scoring machinery transfers to a 512~\AA$^2$ polar
-subsite; it does not show that these compounds bind A1, and part of the 0.757
-is simply that good binders are good binders. There are no small molecules
-known to bind the semaglutide peptide epitope, so no better label set exists.
-
-\subsection{The receptor ensemble, and a control that should have come first}
-\label{sec:ensemble}
-
-Caveat~5 was the largest in this report: the ranking is produced in one rigid
-structure and two attempts to confirm it in \texttt{6X1A} failed
-(Section~\ref{sec:confirmfail}). The remedy queued was ensemble docking. All
-1{,}200 screened compounds were re-docked into \texttt{6X1A} and into
-\texttt{6X18}, a third active-state structure which is agonist-bound and has
-no small molecule in site B at all.
-
-Before reading the ensemble, both reference compounds were docked into all
-three structures --- a control that should have preceded the first
-confirmation attempt.
-
-\begin{table}[htbp]
-\centering
-\caption{The reference compounds across the three structures. A positive score
-is a failed placement, not a weak affinity.}
-\label{tab:refctl}
-\begin{tabular}{lrrr}
-\toprule
-$\Delta G$ (kcal/mol) & \texttt{6XOX} & \texttt{6X1A} & \texttt{6X18} \\
-\midrule
-orforglipron & $\mathbf{-14.27}$ & $\mathbf{+5.56}$ & $-11.43$ \\
-danuglipron & $-9.96$ & $\mathbf{-13.09}$ & $-9.87$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Orforglipron cannot be placed in \texttt{6X1A} at all.} It fails in
-the same way as the 79 library compounds that fail there, and it is the
-compound that defines this site; its self-dock in \texttt{6XOX} is $-14.27$
-with 0.86 fingerprint recovery, better than any compound in the screen.
-Danuglipron is the mirror image: $-13.09$ at 0.81 recovery in its own
-structure, $-9.96$ in \texttt{6XOX}.
-
-So \texttt{6XOX} and \texttt{6X1A} are not two views of one pocket. They are
-two conformational states, each of which excludes the other's reference
-ligand. Ranking leads on the worst case over both would reject them for
-failing a bar orforglipron itself fails; and because those failures are large,
-a worst-case-of-three ranking correlates $+0.823$ with \texttt{6X1A} alone
-against $+0.343$ with \texttt{6XOX}, quietly replacing the question with
-``which compounds fit the danuglipron conformation''. The ensemble is
-therefore \texttt{6XOX} and \texttt{6X18}, the two structures in which the
-orforglipron pocket is open, and \texttt{6X1A} is carried as a per-compound
-conformational-accessibility flag rather than as a term in the ranking.
-
-\begin{table}[htbp]
-\centering
-\caption{Ensemble over the 302 natural-product-like compounds, ranked on
-\texttt{6XOX} and \texttt{6X18}.}
-\label{tab:ensemble}
-\begin{tabular}{lr}
-\toprule
-quantity & value \\
-\midrule
-Spearman, \texttt{6XOX} against \texttt{6X18} & $+0.603$ \\
-Spearman, \texttt{6XOX} against ensemble worst case & $+0.880$ \\
-Spearman, \texttt{6XOX} against ensemble mean & $+0.908$ \\
-median conformational spread per compound & 0.63~kcal/mol \\
-90th percentile & 1.51~kcal/mol \\
-stereoisomer replicate error bar, for comparison & 0.52~kcal/mol \\
-top 25 surviving the worst-case reranking & 13 of 25 \\
-leads that also fit \texttt{6X1A} & 21 of 25 \\
-compounds that cannot be placed in \texttt{6X1A} & 68 of 302 (23\%) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Caveat~5 is substantially resolved rather than merely mitigated.}
-Across the structures where the pocket is open, the median conformational
-spread per compound is 0.63~kcal/mol against a stereoisomer replicate bar of
-0.52: the conformational uncertainty is about the size of the assay's own
-reproducibility. The worst-case ranking correlates $+0.880$ with the original.
-The top of the list is stable --- oriciacridone~A moves from rank 1 to rank 5
-and fits both conformations, CNP0204112.2 takes rank 1 --- and the
-reshuffling is concentrated in the middle of the list where the gaps are
-inside the error bar anyway.
-
-This also settles what the two failed confirmations in \texttt{6X1A} meant.
-They were not a defect in the assay. They were the correct answer to a
-question that should not have been asked of it, and
-Section~\ref{sec:confirmfail} had the mechanism right and the verdict wrong.
-The site B screen is a screen for orforglipron-like binders, which is what was
-asked for; \texttt{6X1A} is a different pharmacology, and danuglipron-like
-compounds would need their own screen anchored on that structure.
-
-\subsection{The deglycosylated library the screen never saw}
-\label{sec:aglycone}
-
-An earlier draft recommended a dedicated aglycone run on the grounds that
-glycosides are rejected wholesale by the screening window. On building it the
-situation turned out to be stronger than that: \texttt{coconut\_screen.csv}
-contains \emph{no} glycosides at all. The column
-\texttt{np\_classifier\_is\_glycoside} is false for all 381{,}232 rows. Not
-one glycoside was down-ranked by the score --- the window removed every one of
-them on size and rotatable bonds, both contributed by the sugar rather than by
-the scaffold. Of 738{,}793 COCONUT entries, 121{,}621 are sugar-containing, so
-roughly one compound in six was excluded before the assay saw it.
-
-That is the wrong way round for this question. In an organism the glycoside is
-frequently the storage or transport form; gut and tissue glycosidases cleave
-the sugar, and what reaches a receptor is the aglycone. So the screen was
-blind not to an unpromising chemotype but to the scaffolds underneath an
-abundant one.
-
-Cleavage is deliberately conservative. Only O-glycosidic bonds to a ring sugar
-are cut --- a 5- or 6-membered ring with exactly one oxygen and the rest sp$^3$
-non-aromatic carbon, carrying at least two exocyclic oxygens, with an anomeric
-carbon bonded both to the ring oxygen and to an exocyclic oxygen --- and the
-oxygen stays with the aglycone as a hydroxyl, which is what a glycosidase
-does. C-glycosides are left alone: their C--C bond is not hydrolysed in vivo
-and cutting it would invent a compound nobody is exposed to. Linear sugars are
-left alone too, because the cleavage point is not well defined without
-deciding where the chain ends. Both are counted rather than silently dropped.
-The routine was checked against known cases before use: quercitrin to
-quercetin, naringin to naringenin, salicin to saligenin, and ginsenoside~Rg1
-to its protopanaxatriol core at 477~Da.
-
-\begin{table}[htbp]
-\centering
-\caption{The deglycosylated library.}
-\label{tab:aglycone}
-\begin{tabular}{lr}
-\toprule
-quantity & value \\
-\midrule
-COCONUT entries read & 738{,}793 \\
-sugar-containing & 121{,}621 \\
-aglycones kept, new to the screen & \textbf{31{,}492} \\
-already present in the screening set & 7{,}896 \\
-in the 450--700~Da band & 12{,}968 \\
-NP-like, Ertl $\geq 1.0$ & 29{,}019 (92\%) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Two features make this library a better substrate than the original. The
-450--700~Da band holds 12{,}968 compounds, which is the mass range where site
-B has signal and where the main library was thin. And 92\% are NP-like against
-25\% of the 1{,}200 screened at site B, so caveat~3 largely does not apply: a
-scaffold recovered by cleaving a recorded glycoside is a natural product by
-construction.
-
-The commonest parent classes are exactly the motivating ones --- oleanane
-triterpenoids (3{,}443), iridoid monoterpenoids (1{,}630), dammarane and
-protostane triterpenoids (916, the ginsenosides), cycloartane triterpenoids
-(744), cholestane and furostane steroids --- so the run is a test of the
-saponin and ginsenoside aglycones specifically.
-
-The two prefilter tiers are complete. The same funnel as the main screen was
-used: the pharmacophore and shape tier reduced 31{,}492 aglycones to 8{,}000 in
-12.5~minutes, and the conformer-alignment tier placed 7{,}936 of those and
-passed the best 1{,}200 to docking. Tier~2 cost 15.8~s per compound while the
-two shards shared the machine and 10.9~s per compound once one shard was alone
-on it, which is the whole of the discrepancy against the 10~s the schedule
-assumed. Docking those 1{,}200 into \texttt{6XOX} finished at 20:11 on 27
-November: 1{,}199 compounds scored, one lost to a conformer failure, and 1{,}167
-past the hotspot filter.
-
-\subsection{What the aglycones scored, and what they did not}
-
-The two runs cannot be compared on their raw lists. $\Delta G$ tracks mass
-harder in this library than in the original --- Spearman $-0.363$ against
-$-0.145$ --- because deglycosylation leaves a wide mass range and the top of
-the unrestricted aglycone list sits at 770--940~Da. On the pooled composite
-without a mass restriction the aglycones take 35 of the top 50, and that number
-means nothing: it is the size bias of caveat~4 reading back. The comparison
-below is therefore restricted to the 450--700~Da band, 689 aglycones against
-973 of the original compounds, with both runs rescored on one pooled $z$-scale.
-
-Mass-matched, the aggregate is a tie. The pooled top 50 in the band splits 26
-original to 24 aglycone, and the median composite differs by less than the
-replicate bar. The deglycosylated library is not a better library.
-
-What it does contain is the best single compound in the project, and the reason
-is specific. In the original screen $\Delta G$ and fingerprint recovery trade
-off against each other: its highest-recovery lead scores $-10.72$~kcal/mol and
-its best-scoring lead recovers 0.44, and \emph{no} compound of the 973 in the
-band reaches $\Delta G \leq -12$ and recovery $\geq 0.70$ together. Two
-aglycones do.
-
-\begin{table}[htbp]
-\centering
-\caption{The two aglycones that break the recovery/affinity trade-off, against
-the best of the original screen in the same mass band.}
-\label{tab:aglyhits}
-\begin{tabular}{llrrrrr}
-\toprule
-compound & class & $\Delta G$ & rec & hot & MW & Ertl \\
-\midrule
-AGL025550 & biflavone & $-13.25$ & \textbf{0.73} & 0.79 & 570 & 1.29 \\
-AGL001358 & biflavone & $-12.75$ & \textbf{0.75} & 0.79 & 584 & 1.25 \\
-\midrule
-CNP0259897 \org{oriciacridone A} & acridone & $-13.12$ & 0.57 & 0.57 & 637 & 1.71 \\
-CNP0283534 & --- & $-10.72$ & 0.79 & 0.93 & 684 & 0.26 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-AGL025550 is C$_{30}$H$_{18}$O$_{12}$, the biflavone released by cleaving the
-single glucose from a recorded biflavonoid glucoside (\texttt{CNP0165729}); one
-cut, and the hydroxyl left behind is the flavonol 3-OH. AGL001358 is the
-methylated analogue from \texttt{CNP0331549}. Both are two flavone units joined
-by an aryl ether, which is a real and widespread plant chemotype.
-
-\medskip
-\noindent\textbf{The hypothesis that motivated the run failed.} The library was
-built on the saponins and ginsenosides, and in the 450--700~Da band those are
-what it mostly is: 2{,}940 oleanane, 860 dammarane and protostane, 717
-cycloartane and 598 cucurbitane triterpenoid aglycones. Of roughly 5{,}500
-triterpenoid aglycones in the band, 14 survived the prefilter into the docking
-set, and those 14 score at the band median exactly --- 0.16 against 0.16. The
-triterpenoid aglycones are not site B compounds, and the prefilter said so
-before the docking did.
-
-The top of the list is polyphenols instead: of the top 40 aglycones in the
-band, 11 are flavones, 4 anthraquinones and anthrones, 3 proanthocyanins, 2
-flavonols, 2 gallotannins, 2 chalcones and 1 flavanone. So the run answered a
-question it was not asked. Cleaving the sugars did open the chemotype, and the
-chemotype that then scored is not the one the argument was about.
-
-\medskip
-\noindent Three limits on reading these hits as candidates, and they are why the
-short list of Section~\ref{sec:conclusion} does not change:
-
-\begin{itemize}
-\item \textbf{Polyphenols are the standard false positive.} Biflavones,
-proanthocyanins and gallotannins bind many unrelated proteins, aggregate at
-assay concentrations, and are the recurring entries in every promiscuity
-catalogue. A docking score cannot distinguish a specific polyphenol from a
-non-specific one, and a polyphenol-rich top of a list is the expected output of
-a scoring function that rewards hydrogen-bond count. The high recovery of
-AGL025550 is partly that: twelve oxygens have many ways to satisfy a
-fingerprint.
-
-\item \textbf{These structures are inferred, not isolated.} Neither AGL025550
-nor AGL001358 returns a PubChem record. The glycoside parent is a recorded
-natural product; the free aglycone is a structure this pipeline generated on the
-assumption that a glycosidase will produce it. That assumption is reasonable and
-is the premise of the whole stage, but it is an assumption, and no organism
-provenance can be attached to a compound nobody has isolated.
-
-\item \textbf{They have not been counter-screened.} The leads of
-Section~\ref{sec:select} passed three off-targets and were scored across the
-conformational ensemble. The aglycones have had neither. They are single-%
-structure \texttt{6XOX} scores, which is the position the original leads were in
-before the selectivity and ensemble stages moved several of them.
-\end{itemize}
-
-Synthetic contamination also survives into this library, against what the
-92\%~NP-like figure suggests. AGL001595 reaches the top of the band on
-$\Delta G$ $-10.95$ and recovery 0.77, and it is
-C$_{30}$H$_{26}$N$_{4}$O$_{7}$: a dibenzoylated nucleoside analogue carrying a
-benzylurea. Its Ertl score is $-0.26$, so the NP-likeness filter catches it, but
-it would have been a lead without that filter.
-
-\section{Caveats, in order of seriousness}
-
-\begin{enumerate}
-\item \textbf{Docking is not agonism.} The assay scores a shape and a contact
-pattern. Nothing here distinguishes an agonist from an antagonist or from a
-non-functional binder, and GLP-1R activation requires a specific displacement
-of the transmembrane bundle that no static score reports.
-
-This is a limit of the design, not of the problem: every structure used here
-is an active state, agonist-bound and G-protein-coupled, so an antagonist
-occupying the same pocket scores identically to an agonist. The partial remedy has now been
-tried and has failed to help (Section~\ref{sec:statepref}). Each lead and 100
-mass-matched measured labels were docked into the inactive structures
-\texttt{5VEW} and \texttt{5VEX}~\cite{song2017} as well as the active one, and
-the resulting state-preference term separates measured agonists from measured
-inverse agonists at ROC AUC 0.834 with no mass confound at all, Spearman
-$-0.064$ against molecular weight.
-
-It is dropped nonetheless, because it is not independent of what the score
-already has: with $\Delta G$ regressed out of it the term falls to 0.596,
-inside the band that disqualified shape overlap and hotspot recall, and adding
-it to $\Delta G$ moves the combined AUC by 0.010. A compound scores well in
-site B because the pocket is open, and the pocket is open only in the active
-conformation, so state preference and affinity at this site are one
-measurement rather than two.
-
-So this caveat is undiminished, and one apparent escape from it is now closed.
-Even had the term been independent, the proxy would have been weak: it compares
-shape complementarity to two static snapshots rather than the free energy of a
-conformational equilibrium, and it cannot see partial or biased agonism. A cAMP
-assay remains the only real answer.
-
-\item \textbf{The winning chemotype is the classic false-positive chemotype.}
-Proanthocyanidins, oligomeric stilbenes and polyphenols generally bind many
-proteins non-specifically and interfere with assay readouts. The counter-screen
-against GCGR~\cite{qiao2020}, GIPR~\cite{zhao2021} and
-GLP-2R~\cite{sun2020glp2} has now run (Section~\ref{sec:select}) and
-partly answers this: 21 of 25 leads prefer GLP-1R and the deltas scatter, so
-the leads are not simply promiscuous. The margin is modest, 1.34~kcal/mol on
-average and under 1~kcal/mol at GCGR for more than half of them, and docking
-selectivity is not assay selectivity --- it says nothing about redox activity,
-aggregation or readout interference, which is how this chemotype usually
-produces false positives.
-
-\item \textbf{The library is contaminated and the screen enriches for the
-contamination.} COCONUT holds compounds that are not natural products. Ertl
-NP-likeness averages 0.95 across the library but $-0.01$ across the 1{,}200
-screened, and 47 of the raw top 100 fall below zero --- several still carrying
-catalogue numbers from synthetic screening collections. Every number in this
-report is from the filtered list; the raw ranking should not be read without
-that filter. The deglycosylated library of Section~\ref{sec:aglycone} has the
-problem far less --- 29{,}019 of its 31{,}492 compounds are NP-like, 92\%
-against 25\% here --- because a scaffold recovered by cleaving a recorded
-glycoside is usually a natural product by construction. Not always: a
-dibenzoylated nucleoside analogue reached the top of its mass band, and was
-excluded only by the Ertl filter, so the filter remains load-bearing in both
-libraries.
-
-\item \textbf{Size bias.} As above: ligand efficiency ranks at chance, so the
-assay cannot compare compounds of very different mass.
-
-\item \textbf{Rigid receptor, one structure, 3.1~\AA{} --- now largely
-answered, and demoted.} Side chains do not move, and side-chain positions at
-this resolution carry real uncertainty. This was the largest caveat in earlier
-drafts, on the evidence that confirmation in \texttt{6X1A} failed twice at two
-box sizes (Section~\ref{sec:confirmfail}). The ensemble stage and a reference
-control have changed that reading (Section~\ref{sec:ensemble}).
-
-Orforglipron itself cannot be docked into \texttt{6X1A}: it scores $+5.56$
-there, a failed placement, against $-14.27$ in \texttt{6XOX}. Danuglipron is
-the mirror image. The two structures are distinct conformational states, each
-excluding the other's reference ligand, so \texttt{6X1A} was never a check on
-this ranking and the failed confirmations were the right answer to the wrong
-question. Across the two structures in which the orforglipron pocket is
-actually open, \texttt{6XOX} and \texttt{6X18}, the median conformational
-spread per compound is 0.63~kcal/mol against a stereoisomer replicate bar of
-0.52, and the worst-case ranking correlates $+0.880$ with the original.
-
-What remains is genuine but much smaller: two structures are not a
-conformational ensemble, both are cryo-EM active states of the same receptor,
-and side chains are still rigid within each. \textbf{The ranking should be read
-as applying to the orforglipron-bound conformation of GLP-1R}, which is what
-the question asked for. A danuglipron-like screen would need its own anchor.
-
-\item \textbf{The property window selects against the winning chemotype.}
-Both reference compounds of the \org{Morus} family, kuwanon G and
-mulberrofuran G, are in COCONUT and neither entered the screen: the caps on
-clogP, hydrogen-bond donors and polar surface area removed them, mulberrofuran
-G by 0.10 of a log unit. Oligomeric polyphenols are lipophilic and donor-rich
-by construction, so the filter is biased against the class that won. The
-source-directed screen of Section~\ref{sec:source} addresses this for the
-nominated genera and shows the bias was real --- 45 of its top 50 would have
-failed the window --- and that mulberrofuran G belonged in the lead list while
-kuwanon G did not. It remains uncorrected for the other 738{,}000 compounds.
-
-\item \textbf{Provenance is incomplete.} LOTUS records a source for 18 of the
-top 30. A blank in the source column means no LOTUS record, not a synthetic
-origin.
-\end{enumerate}
-
-\section{The companion screen, site A1}
-\label{sec:a1}
-
-Site A1 is the other half of the original question: the semaglutide peptide
-subsite, residues 7--12 of the peptide in \texttt{7KI0}, 512~\AA$^2$, the
-activation-critical deep part of the bundle. It is complete, and its result is
-the opposite of site B's in both respects.
-
-\subsection{It is cleaner chemistry than site B}
-
-1{,}196 compounds docked, from the same library and funnel.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
- & Site A1 & Site B \\
-\midrule
-Pocket area & 512~\AA$^2$ & 737~\AA$^2$ \\
-Best $\Delta G$ & $-12.15$ & $-13.66$ \\
-Best rec & 0.73 & 0.79 \\
-Mean molecular weight & 456~Da & 545~Da \\
-NP-like, Ertl $\ge 1.0$ & \textbf{948 of 1{,}196} & 302 of 1{,}200 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The smaller, more polar subsite scores weaker, as less buried surface must,
-but it selects \textbf{genuine natural products}: 79\% of what it ranks passes
-the NP-likeness filter against 25\% at site B. The synthetic contamination that
-caveat~3 describes is a site B problem, driven by the large lipophilic pocket
-preferring the dimeric polyphenols and catalogue compounds that fill it. Site
-A1 does not have it.
-
-\subsection{It confirms in a second structure, where site B does not}
-
-The 25 leaders were re-docked in \texttt{6X18}, the native GLP-1 complex.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
- & A1: \texttt{7KI0} $\to$ \texttt{6X18} & B: \texttt{6XOX} $\to$ \texttt{6X1A} \\
-\midrule
-Spearman $\Delta G$ & $\mathbf{+0.810}$ & $-0.178$ \\
-Mean $|\Delta\Delta G|$ & \textbf{0.41} kcal/mol & 5.35 \\
-Leads that cannot be placed & \textbf{0} & 4 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-This is what a confirmation is supposed to look like: the ranking is
-reproduced across an independent structure to within half a kilocalorie, with
-nothing failing to place. Whatever site A1 is measuring, it is not an artifact
-of one set of coordinates.
-
-\subsection{And it is not selective, for a reason that cannot be engineered away}
-\label{sec:a1select}
-
-The same counter-screen was run against the same three receptors.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & GCGR \texttt{6LMK} & GIPR \texttt{7DTY} & GLP-2R \texttt{7D68} \\
-\midrule
-Mean $\Delta G$ over the A1 leads & $\mathbf{-10.97}$ & $-10.71$ & $-10.23$ \\
-Mean $\Delta$ & $-0.17$ & $+0.09$ & $+0.57$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Mean $\Delta G$ at GLP-1R is $-10.80$, so \textbf{the A1 leads bind the
-glucagon receptor slightly better than they bind GLP-1R}. Mean selectivity is
-0.17~kcal/mol, a third of the replicate error bar of
-Section~\ref{sec:source}. Nine of 25 are nominally selective at all three
-panels, \textbf{none clears 1~kcal/mol at all three}, and three prefer an
-off-target by more than 1~kcal/mol. Compare site B: 21 of 25, eleven past
-1~kcal/mol, mean 1.34.
-
-\paragraph{This was predictable from the sequences, and it is the point.} The
-A1 subsite is the one that receives the agonist's N-terminus, and that
-epitope is conserved across the family by function:
+Selectivity, however, fails at A1 and fails for a reason that cannot be
+engineered away. Mean $\dg$ over the A1 leads is $-10.97$ at GCGR against
+$-10.80$ at GLP-1R, so the leads prefer the glucagon receptor slightly; mean
+selectivity is 0.17~\kcal, a third of the replicate bar, none of the 25 clears
+1~\kcal{} at all three panels, and three prefer an off-target by more than
+1~\kcal.
 
 \begin{center}
 \small
@@ -2087,52 +875,136 @@ GLP-2 & \texttt{H A D G S F S D E M} \\
 \end{tabular}
 \end{center}
 
-All four receptors evolved to bind the same motif, and the pocket that reads
-it is correspondingly conserved. \textbf{A small molecule that successfully
+All four receptors evolved to bind the same N-terminal motif and the pocket
+that reads it is correspondingly conserved. A small molecule that successfully
 mimics peptide residues 7--12 therefore cannot be selective: the better it
-does the job, the less it can discriminate between the four receptors that all
-do that job.} The non-selectivity is not a deficiency of these particular
-compounds or of this screen. It is a property of the target choice.
+performs that mimicry, the less it discriminates among the four receptors that
+perform the same function. The non-selectivity is a property of the target
+choice rather than of these compounds or this screen.
 
-\paragraph{The consequence for the original question.} Site A1 was selected as
-the subsite that matters most --- activation-critical, the deep part of the
-bundle, the thing semaglutide does that a surface binder would not. That
-judgement was right about mechanism and wrong about druggability, and the two
-pull in opposite directions: the subsite most responsible for activation is
-the one least able to confer selectivity. A natural product acting there would
-be a pan-class-B1 agonist, which is not a semaglutide mimic but something with
-a different and worse pharmacology --- glucagon receptor agonism in particular
-opposes the metabolic effect being sought.
+One limit no calibration removes: the only labels in existence are
+small-molecule GLP-1R agonists, and those bind site~B. The A1 calibration
+shows the scoring machinery transfers to a small polar subsite; it does not
+show that these compounds bind that subsite, and part of the 0.757 is simply
+that good binders are good binders. Combined with the selectivity result, there
+is no case for promoting an A1 lead list, and the identities are retained in
+the data release only.
 
-\subsection{What is missing from this section}
+\subsection{A deglycosylated library: the window had removed every glycoside}
+\label{sec:aglycone}
 
-\textbf{Site A1 was not calibrated when this section was written; it is
-now.} The runner originally had a \texttt{calib\_B} stage and no
-\texttt{calib\_A1}, so there were no property-matched decoys, no ROC curve and
-no enrichment factor for this subsite, and no A1 lead table was given. The
-stage has since run (Section~\ref{sec:calibA1}) and the assay enriches at this
-subsite too: composite ROC AUC 0.757, above the 0.70 bar, with the composite
-beating both of its components rather than trailing $\Delta G$ as it does at
-site B.
+No glycoside was down-ranked by the score at site~B, because none was present:
+the glycoside flag of the source database is false for all 381{,}232 compounds
+that passed the window. Of 738{,}793 COCONUT entries, 121{,}621 are
+sugar-containing, so roughly one compound in six was removed before scoring,
+on size and rotatable bonds --- both contributed by the sugar rather than by
+the scaffold. For this question that is the wrong way round. In an organism the
+glycoside is frequently the storage or transport form, gut and tissue
+glycosidases cleave the sugar, and what reaches a receptor is the aglycone. The
+scaffolds beneath an abundant chemotype were therefore absent from the screen,
+rather than present and unpromising.
 
-Two things nonetheless keep the A1 lead identities out of this report. The
-weaker one is that 0.757 is below site B's 0.809 and the enrichment factor is
-lower. The stronger one is a limit no calibration can remove: the only labels
-in existence are small-molecule GLP-1R agonists, and those bind site B, so the
-A1 calibration shows the scoring machinery transfers to a small polar subsite
-without showing that these compounds bind \emph{this} subsite. Combined with
-the selectivity result below --- A1 cannot discriminate within the class B1
-family, for a reason that is mechanistic rather than technical --- there is no
-case for promoting an A1 lead list, and the identities stay in
-\texttt{results/screen/coconut\_A1/scores.csv}.
+\begin{table}[htbp]
+\centering
+\caption{The deglycosylated library and its docked subset.}
+\label{tab:aglycone}
+\begin{tabular}{@{}lr@{}}
+\toprule
+quantity & value \\
+\midrule
+COCONUT entries read & 738{,}793 \\
+sugar-containing & 121{,}621 \\
+aglycones retained, new to the screen & \textbf{31{,}492} \\
+already present in the screening set & 7{,}896 \\
+in the 450--700~Da band & 12{,}968 \\
+NP-like, Ertl $\ge 1.0$ & 29{,}019 (92\%) \\
+\midrule
+docked, of 1{,}200 selected & 1{,}199 \\
+past the hotspot filter & 1{,}167 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{The two subsites together}
-\label{sec:conclusion}
+Commonest parent classes are the motivating ones: oleanane triterpenoids
+(3{,}443), iridoid monoterpenoids (1{,}630), dammarane and protostane
+triterpenoids (916, the ginsenosides), cycloartane triterpenoids (744), and
+cholestane and furostane steroids. The run is thus a test of the saponin and
+ginsenoside aglycones specifically.
 
-The task was split because whole-epitope mimicry of semaglutide is
-geometrically impossible. Carrying both halves through to a counter-screen and
-a second structure gives a cleaner answer than either half alone, because they
-fail in complementary ways:
+\paragraph{Mass-matched, the deglycosylated library is a tie.} The two runs
+cannot be compared on raw lists: $\dg$ tracks mass harder here than in the
+original, Spearman $-0.363$ against $-0.145$, and the unrestricted top of the
+aglycone list sits at 770--940~Da, so its taking 35 of the pooled top 50 is the
+size confound of Section~\ref{sec:calib} reading back. Restricted to the
+450--700~Da band, 689 aglycones against 973 original compounds and both
+rescored on one pooled $z$-scale, the pooled top 50 splits 26 original to 24
+aglycone and the median composite differs by less than the replicate bar.
+
+\paragraph{It contains the best single compound in the work.} At site~B,
+$\dg$ and $\rec$ trade off: the highest-recovery original lead scores
+$-10.72$~\kcal, the best-scoring one recovers 0.44, and none of the 973 in the
+band reaches $\dg \le -12$ with $\rec \ge 0.70$. Two aglycones do.
+
+\begin{table}[htbp]
+\centering
+\caption{The two aglycones that break the recovery/affinity trade-off,
+against the best of the original screen in the same mass band.}
+\label{tab:aglyhits}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+compound & class & $\dg$ & $\rec$ & hot & MW & Ertl \\
+\midrule
+AGL025550 & biflavone & $-13.25$ & \textbf{0.73} & 0.79 & 570 & 1.29 \\
+AGL001358 & biflavone & $-12.75$ & \textbf{0.75} & 0.79 & 584 & 1.25 \\
+\midrule
+CNP0259897 \org{oriciacridone A} & acridone & $-13.12$ & 0.57 & 0.57 & 637 & 1.71 \\
+CNP0283534 & --- & $-10.72$ & 0.79 & 0.93 & 684 & 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AGL025550 is C$_{30}$H$_{18}$O$_{12}$, the biflavone released by cleaving a
+single glucose from a recorded biflavonoid glucoside, the retained hydroxyl
+being the flavonol 3-OH; AGL001358 is the methylated analogue. Both are two
+flavone units joined by an aryl ether, a widespread plant chemotype.
+
+\paragraph{The motivating hypothesis failed.} In the 450--700~Da band the
+library is mostly triterpenoid aglycones --- 2{,}940 oleanane, 860 dammarane
+and protostane, 717 cycloartane, 598 cucurbitane. Of roughly 5{,}500 in the
+band, 14 survived the prefilter into the docking set, and those 14 sit at the
+band median. The saponin and ginsenoside aglycones are not site~B compounds,
+a conclusion already implicit in the prefilter's rejection rate. The head of the
+list is polyphenols: of the top 40 aglycones in the band, 11 are flavones, 4
+anthraquinones and anthrones, 3 proanthocyanins, 2 flavonols, 2 gallotannins, 2
+chalcones, 1 flavanone. Cleaving the sugars opened the chemotype, and the
+chemotype that then scored is not the one the argument concerned.
+
+Three limits keep these hits off the candidate list of
+Section~\ref{sec:discussion}. Biflavones, proanthocyanins and gallotannins bind
+many unrelated proteins and aggregate at assay concentrations, and a
+polyphenol-rich list head is the expected output of a score that rewards
+hydrogen-bond count --- the high recovery of AGL025550 is partly that, twelve
+oxygens having many ways to satisfy a fingerprint. Neither best aglycone has a
+public compound record: the glycoside parent is a recorded natural product, the
+free aglycone is a structure generated on the assumption that a glycosidase
+produces it, so no organism provenance attaches to it. And neither has been
+counter-screened or scored across the ensemble, which is the position the
+original leads occupied before those stages moved several of them.
+
+Synthetic contamination also survives deglycosylation, against what the
+92\%~NP-like figure suggests: AGL001595 reaches the top of the band at
+$\dg = -10.95$ and $\rec = 0.77$ and is C$_{30}$H$_{26}$N$_{4}$O$_{7}$, a
+dibenzoylated nucleoside analogue carrying a benzylurea. Its Ertl score of
+$-0.26$ excludes it, so the filter remains load-bearing in both libraries.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the two subsites yield}
+
+Splitting the question was forced by geometry, and carrying both halves through
+to a counter-screen and a second structure gives a sharper answer than either
+half alone, because they fail differently.
 
 \begin{center}
 \small
@@ -2143,37 +1015,35 @@ fail in complementary ways:
 Druggable area & 737~\AA$^2$, lipophilic, two-lobed & 512~\AA$^2$, polar, deep \\
 Chemistry recovered & dimeric polyphenols, 545~Da & natural products, 456~Da \\
 Library cleanliness & 25\% NP-like & \textbf{79\% NP-like} \\
-Calibrated, composite ROC & \textbf{0.854} vs decoys & 0.756 vs decoys \\
-Composite against its parts & trails $\Delta G$ (0.836) & \textbf{beats both} \\
-Second structure & confirms, $\rho = +0.880$\footnotemark{} & confirms, $\rho = +0.810$ \\
-Selectivity & \textbf{1.34 kcal/mol, 21 of 25} & 0.17 kcal/mol, 0 past 1 \\
+Composite ROC vs decoys & \textbf{0.854} & 0.756 \\
+Composite against its parts & trails $\dg$ (0.836) & \textbf{exceeds both} \\
+Second structure & confirms, $\rho = +0.880$ & confirms, $\rho = +0.810$ \\
+Selectivity & \textbf{1.34~\kcal, 21 of 25} & 0.17~\kcal, 0 past 1 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\footnotetext{Against \texttt{6X18}, in the ensemble of
-Section~\ref{sec:ensemble}. Earlier drafts recorded ``does not confirm'' here,
-on the \texttt{6X1A} result; orforglipron cannot be docked into
-\texttt{6X1A} either, so that structure does not test this ranking.}
+Both subsites are conformationally robust; only site~B confers selectivity.
+Site A1's failure is not repairable by further computation on the same design,
+because the subsite was chosen for being activation-critical and that is
+exactly what makes it conserved across the family. A natural product acting
+there would be a pan-class-B1 agonist, and glucagon receptor agonism in
+particular opposes the metabolic effect sought. The judgement that selected A1
+was right about mechanism and wrong about druggability, and the two pull in
+opposite directions.
 
-\textbf{Both subsites are conformationally robust. Site B gives selectivity;
-site A1 does not.} This is a change from earlier drafts, which had site B
-failing conformationally and the two sites failing in complementary ways. The
-ensemble and its reference control removed site B's half of that symmetry:
-what looked like a conformational failure was a comparison against a structure
-that excludes the reference compound. Site A1's failure is unchanged and is
-not repairable by more compute on the same design: it needs a different
-subsite, the one chosen being conserved by function across the family.
+The useful conclusion concerns where to look rather than what to buy. The
+orforglipron pocket is the only one of the two worth screening for a selective
+natural product, which also means that of the two tasks originally posed --- a
+semaglutide mimic and an orforglipron mimic --- the second was the tractable
+one and the first was not.
 
-The useful conclusion is therefore about where to look rather than what to
-buy. \textbf{The orforglipron pocket is the only one of the two worth
-screening for a selective natural product}, which also means the second of the
-two original tasks --- the Eli Lilly oral compound --- was the tractable one
-and the first was not. And the best candidates from it are not the top of the
-score table but the compounds that survive independent tests. Three filters
-now exist --- the class B1 counter-screen, the two-structure ensemble, and
-placement in the danuglipron conformation --- and the list the earlier draft
-gave does not survive all of them intact.
+\subsection{Which compounds survive}
+
+Three independent filters now exist beyond the score: the class~B1
+counter-screen, the two-structure ensemble, and placement in the danuglipron
+conformation. The ranking that the score alone produced does not survive them
+intact.
 
 \begin{center}
 \small
@@ -2192,77 +1062,420 @@ oriciacridone~A & 1 & 5 & yes & \textbf{holds} \\
 \end{tabular}
 \end{center}
 
-\texttt{CNP0292570} is the one real casualty: it moves 169 ranks, far beyond
-the 50-rank replicate bar, on a conformational spread of 1.74~kcal/mol against
-a replicate bar of 0.52. It scored the highest fingerprint recovery in the
-screen, 0.71, and it is conformationally fragile. \texttt{CNP0124657.1} moves
-the other way. All of them can be placed in the danuglipron conformation even
-though orforglipron cannot, which is a point in their favour that the
-reference compound does not earn.
+\texttt{CNP0292570} is the one real casualty, moving 169 ranks on a
+conformational spread of 1.74~\kcal{} against a replicate bar of 0.52. It
+carried the highest fingerprint recovery in the screen and is conformationally
+fragile, and it was one of the two survivors of the counter-screen, so two
+independent tests disagree about it. Every compound in the table can be placed
+in the danuglipron conformation although orforglipron cannot, which is a point
+in their favour that the reference compound does not earn.
 
-The short list is therefore \textbf{oriciacridone~A}, which is rank 1 or rank
-5 depending on the aggregate, selective at all three off-target receptors,
-state-preferring beyond the replicate bar, and placeable in both
-conformations; then \texttt{CNP0124657.1}, \texttt{CNP0167324} and
-\texttt{CNP0098059}. A cAMP assay on any of them, or on mulberrofuran~G,
-remains the only measurement that would convert any of this into a result.
+The short list is oriciacridone~A --- rank 1 or 5 depending on the aggregate,
+selective at all three panels, state-preferring beyond the bar, placeable in
+both conformations --- then \texttt{CNP0124657.1}, \texttt{CNP0167324} and
+\texttt{CNP0098059}, with mulberrofuran~G as the one commercially available
+compound the work promotes. The deglycosylated run does not alter this list:
+the best-scoring structure anywhere in the work is the biflavone AGL025550, and
+it is withheld for the three reasons of Section~\ref{sec:aglycone}. It is the
+first compound to put through the counter-screen and the ensemble, not a
+candidate.
 
-The deglycosylated run does not change that list. The best-scoring structure in
-the whole project is an aglycone, the biflavone AGL025550, and it is the only
-compound anywhere here that reaches $-13$~kcal/mol and 0.73 fingerprint
-recovery at once (Section~\ref{sec:aglycone}). It stays off the short list for
-three reasons stated there: it is a polyphenol, which is the standard false
-positive for a score that rewards hydrogen bonds; it has never been isolated,
-only inferred from a recorded glucoside; and it has been through neither the
-counter-screen nor the ensemble. It is the first compound to put through both,
-not a candidate.
+\subsection{Limitations}
+\label{sec:limits}
 
-\section{Run record}
+\begin{enumerate}\itemsep2pt
+\item \textbf{Docking is not agonism, and this is undiminished.} The assay
+scores a shape and a contact pattern. Every structure used is an active state,
+so an antagonist occupying the pocket scores as an agonist does. The one
+available computational escape has been tried and closed: state preference
+discriminates at ROC AUC 0.834 with no mass confound, and is redundant with
+$\dg$ (Section~\ref{sec:statepref}). Even had it been independent, it compares
+complementarity against two static snapshots rather than the free energy of a
+conformational equilibrium, and cannot register partial or biased agonism.
 
-Site B is complete: screen, calibration, NP filter, source-directed screen,
-counter-screen, two attempts at confirmation, a state-preference stage, a
-two-structure ensemble, and a deglycosylated second library. Site A1 is complete, calibration included. Both
-counter-screens and all box transfers use the receptor superposition of
-Section~\ref{sec:boxbug}.
+\item \textbf{The winning chemotype is the classic false-positive chemotype.}
+The counter-screen partly answers this --- 21 of 25 leads prefer GLP-1R and the
+deltas scatter --- but 1.34~\kcal{} is about one log unit of affinity, and
+docking selectivity is not assay selectivity: it reports nothing about redox
+activity, aggregation or readout interference, which is how polyphenols
+usually generate false positives.
 
-The run was executed under a resource policy of one worker during weekday
-daytimes and two otherwise --- the daytime window was 07:00--19:00 until 25
-November and 07:00--21:00 after it --- enforced continuously by
-\texttt{scripts/governor.sh}, which suspends and resumes the second shard
-rather than changing worker counts at stage boundaries --- shard assignments
-are fixed slices, so altering the count mid-stage would skip or repeat
-compounds. Two incidents cost time and are recorded in the git history: an
-RDKit conformer crash that aborted a tier-2 shard at 92\% completion after
-16.3 hours (fixed in \texttt{449724f}), and the box-transfer bug of
-Section~\ref{sec:boxbug}. Schedule and measured rates in
-\texttt{notes/schedule.md}.
+\item \textbf{The library is contaminated and the large pocket enriches for
+the contamination.} Ertl NP-likeness averages 0.95 across the library and
+$-0.01$ across the 1{,}200 docked at site~B, with 47 of the raw top 100 below
+zero. Every number reported here is from the filtered list. The deglycosylated
+library has the problem far less, at 92\% NP-like, but not absently
+(Section~\ref{sec:aglycone}).
 
-\paragraph{Added 25--27 November.} Four items, in the order run. The
-state-preference stage of caveat~1 (Section~\ref{sec:statepref}): 375
-dockings, the term discriminates and is dropped as redundant with $\Delta G$.
-Calibration of site A1 (Section~\ref{sec:calibA1}): the assay generalises to
-the polar subsite at composite AUC 0.757. The site B ensemble
-(Section~\ref{sec:ensemble}): 2{,}400 dockings, and a reference control that
-reverses the reading of the \texttt{6X1A} confirmation failures and largely
-answers caveat~5. The deglycosylated library
-(Section~\ref{sec:aglycone}): 31{,}492 new scaffolds built and 1{,}199 docked.
-Mass-matched against the original screen it is a tie, it contains the two
-compounds that break the affinity/recovery trade-off, and the saponin and
-ginsenoside aglycones that motivated it scored at the median.
+\item \textbf{Size bias.} Ligand efficiency ranks at chance and $\dg$
+correlates with mass, so compounds of very different mass are not comparable;
+all cross-library comparisons here are mass-matched for this reason.
 
-A third incident belongs in the record alongside the other two. The first
-decision rule written for the state-preference term tested standalone
-discrimination rather than increment, and on that rule the term passed at AUC
-0.834 and would have entered the composite. The rule was corrected before any
-lead was reranked; the term fails the corrected rule at 0.596.
+\item \textbf{Rigid receptors.} Two structures are not a conformational
+ensemble, both are cryo-EM active states of the same receptor, and side chains
+are rigid within each. The ranking applies to the orforglipron-bound
+conformation of GLP-1R, which is what was asked for.
 
-\paragraph{Still open.} A cAMP assay, which no amount of compute replaces;
-flexible-side-chain or molecular-dynamics ensembles rather than the
-two-structure ensemble used here; a screen anchored on \texttt{6X1A} if
-danuglipron-like chemistry is wanted; and the property window remains
-uncorrected for the 738{,}000 compounds outside the nominated genera.
+\item \textbf{The property window selects against the winning chemotype},
+demonstrated rather than suspected: 45 of the top 50 of the source-directed
+screen would have failed it. It is corrected only for the nominated genera and
+remains uncorrected for the rest of the library.
 
-\section{Reproducing this}
+\item \textbf{Provenance is incomplete.} LOTUS records a source for 18 of the
+top 30, and a blank denotes no record rather than a synthetic origin.
+
+\item \textbf{No potency can be assigned}, which is the limitation that
+subsumes the exposure arithmetic: the plausible range of lead potency spans
+the whole first column of Table~\ref{tab:sourcedose}.
+\end{enumerate}
+
+\subsection{Method results worth separating from the target results}
+
+Four findings concern the method rather than GLP-1R, and transfer.
+
+A decision rule for admitting a scoring term must test increment, not
+standalone discrimination. Any difference of two $\dg$ values inherits
+$\dg$'s discrimination and passes a standalone bar for free; the
+state-preference term passed at 0.834 and carries 0.596 once $\dg$ is
+regressed out.
+
+A reference-ligand control across candidate structures belongs before any
+cross-structure confirmation, not after. Two confirmation attempts were
+interpreted as a defect of the assay when the structure in question excludes
+the reference ligand itself.
+
+Recorded stereoisomers supply a replicate error bar at no cost, and without
+one, rank differences of a few tens of places invite over-reading.
+
+A score calibrated to discriminate binders should not be read as ranking
+affinity among them. Both properties were measured on the same 185 compounds
+and they are not in conflict.
+
+\subsection{What would settle the question}
+
+A cAMP dose--response on purified material. Oriciacridone~A and the three
+compounds beside it are the screen's own nominations; mulberrofuran~G is the
+one available for purchase as a reference standard, and it ranks sixth of 362
+against its own genus where the literature's preferred member of the family
+ranks 167th. No kuwanon or mulberrofuran appears to have been tested at
+GLP-1R, so the experiment is undone rather than negative. A measured GCGR
+counter-assay is required alongside it, GCGR being the panel at which the leads
+are weakest.
+
+Three computational extensions would be worth the time, and none replaces the
+assay: flexible-side-chain or molecular-dynamics ensembles in place of two
+static structures; a screen anchored on the danuglipron conformation if that
+pharmacology is of interest; and relaxation of the absorption caps across the
+whole library rather than the nominated genera. A fourth would not: no further
+docking narrows the potency question, which the score has been asked and has
+answered in the negative.
+
+\section*{Data, code, and record}
+\label{sec:incidents}
+\addcontentsline{toc}{section}{Data, code, and record}
+
+Code, scored outputs and the long-form record are in the repository
+\texttt{av2atgh/semaglutide}: the screen stages under \texttt{scripts/},
+scored tables under \texttt{results/screen/}, library provenance and licences
+in \texttt{notes/libraries.md}, interface areas and subsite decomposition in
+\texttt{notes/design.md}, and measured run rates in
+\texttt{notes/schedule.md}. Material outside the scope of the main text is
+retained in appendices: the extraction literature on \org{Morus} root bark
+(Appendix~\ref{app:morus}), extraction protocols with the propagated dose
+model built on them (Appendix~\ref{app:protocols}), and the execution record
+(Appendix~\ref{app:record}).
+
+Three errors were found and corrected during the work, and are recorded
+because each produced a plausible wrong answer rather than a crash. A docking
+box was carried between receptors by a transform built in the frame of a
+peptide absent from the source structure, placing all 75 counter-screen
+dockings in open solvent and returning uniform selectivity of 11--13~\kcal;
+the CA fit RMSD looked sound throughout because it measured the peptide fit,
+which was correct, and not the quantity that was wrong. Box transfer now
+superposes receptor chains and aborts beyond an 8~\AA{} centre gap
+(Section~\ref{sec:boxtransfer}). The first decision rule for the
+state-preference term tested standalone discrimination, on which the term
+passed and would have entered the composite; it was corrected before any lead
+was reranked (Section~\ref{sec:statepref}). And a conformer-generation crash
+aborted a prefilter shard at 92\% completion after 16.3 hours.
+
+
+\appendix
+\section{\org{Morus} extracts: plant part, clinical record, and extraction}
+\label{app:morus}
+
+The screen points at \org{Morus}, so what is already recorded about its
+extracts bears on whether the hypothesis is testable and how. Two facts
+dominate: the clinical literature concerns a different plant part acting
+through a different mechanism, and the traditional preparation is the wrong
+solvent for the compounds of interest.
+
+\subsection{The two plant parts are chemically different}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+& Leaf & Root bark (Cortex Mori, Sang Bai Pi) \\
+\midrule
+Principal actives & 1-deoxynojirimycin, an iminosugar; flavonol glycosides; chlorogenic acid & prenylated flavonoids; 2-arylbenzofurans; Diels--Alder adducts (kuwanons, mulberrofurans, sanggenons); morusin \\
+Polarity & polar, water-soluble & lipophilic, clogP 5--9 \\
+Clinically tested & yes, extensively & no controlled trials for glycaemia \\
+Relevant here & no & yes: all the screen's \org{Morus} hits \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The division matters because the two literatures are routinely conflated under
+the name ``mulberry extract''.
+
+\subsection{What the clinical evidence shows}
+
+The controlled trials use leaf or fruit extract and are consistent with a
+single mechanism, $\alpha$-glucosidase inhibition in the gut lumen by
+1-deoxynojirimycin. Single doses of leaf extract standardised to 3, 6 or 9~mg
+lowered post-prandial glucose and insulin after a rice challenge in a
+crossover of 12 subjects, and 6~mg three times daily for 12 weeks was then
+tested in 76 subjects with fasting glucose 110--140~mg/dL~\cite{asai2011}. An
+aqueous leaf extract at 2.5--5~g reduced glucose at 30 and 60~min after a
+maltose load in 50 healthy adults~\cite{mlae2013}. A 2025 randomised trial
+compared mulberry fruit extract against an equal dose of 1-deoxynojirimycin
+alone and found them bioequivalent, the effect ratio being 0.903 (90\% CI
+0.801--1.019)~\cite{bioeq2025}.
+
+The last is the most informative and the least convenient: a formal
+bioequivalence test says purified 1-deoxynojirimycin reproduces the extract's
+effect, which leaves little room for other constituents to contribute. Nothing
+in the clinical literature implicates the root bark adducts and no controlled
+trial of root bark for glycaemic control appears to exist, so the present
+hypothesis is untested rather than contradicted --- and also unsupported, the
+obvious reading of that record being that the plant's known benefit is already
+fully explained.
+
+\subsection{Extraction: the traditional preparation is the wrong solvent}
+
+The adducts have clogP above 7 and a water decoction asks water to dissolve
+them. The Delaney solubility model returns $10^{-8.7}$ and $10^{-8.1}$~mol/L
+for kuwanon~G and mulberrofuran~G, which is not a usable number --- the model
+is far outside its domain on a polyphenol carrying eight hydroxyls --- but it
+points the right way. Prenylated flavonoids of this class typically fall in
+1--50~$\mu$g/mL in water, so a 10~g bark decoction in 500~mL recovers roughly
+2--10\% of the compound present, against the 30\% assumed in
+Section~\ref{sec:exposure}, and what does cross is the polar minority.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+\toprule
+Method & Reported outcome & Note \\
+\midrule
+Water decoction & low for prenylated phenols & the traditional preparation \\
+80\% ethanol vs water & ethanol higher in phenolics and flavonoids; root higher than leaf & solvent comparison across parts \\
+Methanol, then EtOAc partition & the classical isolation route & how kuwanon G was first obtained~\cite{parkkuwanon} \\
+70\% ethanol, 95~$^\circ$C, $3\times$ & both adducts obtained from root bark & hot ethanolic reflux \\
+UAE--DES, betaine--sucrose & 232.9~$\pm$~1.0~mg GAE/g total phenolics & best optimised route reported~\cite{uaedes2026} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The best-characterised modern route is ultrasound-assisted extraction into a
+natural deep eutectic solvent followed by macroporous resin
+enrichment~\cite{uaedes2026}: of 36 solvent systems screened a
+betaine--sucrose eutectic was best, optimal at 35\% water, 57~$^\circ$C, a
+liquid-to-solid ratio of 90~mL/g and 20~min of sonication at 520~W. That work
+is on Cortex Mori specifically and coupled the extract to affinity
+ultrafiltration LC--MS and docking to find tyrosinase inhibitors; the same
+workflow aimed at GLP-1R would be a direct experimental counterpart to this
+report. Two limits: the figure is total phenolics as gallic acid equivalents
+rather than a yield of any individual adduct, and no study optimises
+extraction for either reference compound by name, so the literature
+establishes that ethanolic and eutectic routes beat water without supplying a
+number to replace the assumed 30\%.
+
+\subsection{Consequences for testing the hypothesis}
+
+Use the root bark, not the leaf: the leaf carries 1-deoxynojirimycin and
+essentially none of the selected chemotype, so a trial of leaf extract tests
+the wrong hypothesis and three already exist. Use ethanol, not a decoction:
+the 59~g/day figure of Table~\ref{tab:sourcedose} assumed complete extraction,
+which is unreachable by decoction and perhaps reachable by an ethanolic
+concentrate. Or omit the extract: both reference compounds are sold as
+reference standards, and purified material in a cAMP assay answers the
+question in one experiment without any extraction uncertainty.
+
+\section{Extraction protocols and a propagated dose estimate}
+\label{app:protocols}
+
+These protocols produce material for chemistry: something to weigh, dissolve
+and submit to an assay. Nothing in this work shows that any of these compounds
+does anything in a person, the GLP-1R hypothesis is untested, and
+Appendix~\ref{app:morus} records that the plant's one established benefit is
+already attributed to a different molecule in a different plant part. A home
+extract is also an uncharacterised mixture: without HPLC the content of the
+target compound is unknown, and the measured content varies roughly tenfold
+between individual root barks.
+
+\subsection{Solvent decides the question}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Preparation & Bark required per day & As a multiple of 10~g \\
+\midrule
+Complete extraction (Table~\ref{tab:sourcedose} assumption) & 59~g & 5.9$\times$ \\
+70--80\% ethanol, three macerations & 74~g & 7.4$\times$ \\
+40\% vodka, single maceration & 118~g & 12$\times$ \\
+Water decoction at 5\% & 1.2~kg & 118$\times$ \\
+Water decoction at 2\% & 2.9~kg & 295$\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An ethanolic extract keeps the requirement inside the range a concentrated
+preparation could reach; a decoction moves it to kilograms of bark per day.
+The traditional preparation of this plant part, which is a decoction,
+therefore cannot have delivered these compounds in quantity, whatever else it
+delivered.
+
+\subsection{Protocols}
+
+Quantities are for 10~g of coarsely ground dried root bark and scale linearly.
+
+\paragraph{A. Decoction, the control.} 10~g bark in 500~mL water, simmered
+30~min, strained. Included because it is what the traditional literature means
+and because an honest comparison needs it. Expect single-digit percent
+recovery of the target compounds.
+
+\paragraph{B. Spirit maceration.} The target is 60--80\% ethanol by volume,
+where phenolic extraction peaks; from a 95\% neutral spirit, 75~mL spirit with
+25~mL water gives roughly 71\%. A 40\% vodka cannot reach that range and
+underperforms. Grind 10~g bark coarsely --- surface area matters more than
+fineness, and powder clogs the filter. Add 100~mL of 70\% ethanol in a jar
+with a tight lid, a 1:10 ratio. Either stand three days at room temperature
+with a daily shake, or warm to 50--60~$^\circ$C for two hours by standing the
+sealed jar in a pan of hot water \emph{removed from the heat source}. Strain
+through a coffee filter and press the solids. Repeat twice on the pressed
+solids with fresh solvent and combine the three filtrates; a single maceration
+leaves a large fraction behind.
+
+\paragraph{C. Ultrasonic assist.} A 40~kHz ultrasonic bath is the domestic
+counterpart of the UAE--DES method~\cite{uaedes2026}. Use 1:20 bark to 70\%
+ethanol, three cycles of 20~min, keeping the bath below 60~$^\circ$C. This
+reaches in an hour roughly what three days of maceration achieves.
+
+\paragraph{D. Concentration.} Pour the combined filtrate into a wide shallow
+dish and leave it in front of a fan at room temperature in a ventilated room
+until it reduces to a sticky dark resin. \textbf{Never evaporate ethanol over
+a hob, a flame, or in an oven.} Ethanol vapour is heavier than air, collects
+at bench level and ignites readily; this is the one genuinely dangerous step,
+and it is dangerous only if heat is applied.
+
+\paragraph{E. What cannot be done domestically.} The classical route goes
+through an ethyl acetate partition of the crude
+extract~\cite{parkkuwanon} and the modern one through macroporous resin
+enrichment~\cite{uaedes2026}. Without one of them the product remains a crude
+mixture in which the target compounds are a minor component, and quantifying
+what is in it requires HPLC against an authentic standard.
+
+\subsection{Propagated dose estimate}
+\label{app:montecarlo}
+
+The chain runs: bark content $\to$ ethanol-extractable fraction $\to$ resin
+concentration $\to$ plasma appearance $\to$ unbound fraction $\to$ comparison
+with EC$_{50}$. Every link has a spread, so the calculation was run as a Monte
+Carlo over 200{,}000 draws rather than as a product of point estimates.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Input & Distribution & Basis \\
+\midrule
+Kuwanon G in bark & lognormal, mean 24.1, sd 23.2~mg/g & measured~\cite{morusHPLC} \\
+Crude resin yield & uniform 8--18\% w/w & modelled \\
+Extraction efficiency & uniform 60--85\% & modelled, three macerations \\
+Plasma appearance at peak & lognormal, mean 0.046\% & measured~\cite{holt2002}, sd set to 65\% \\
+Unbound fraction & uniform 2--10\% & modelled \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The resin comes out at a median of 99~mg of kuwanon~G per gram (10--90\%:
+33--294), so a crude ethanolic extract is roughly a tenth target compound by
+weight, a four-fold enrichment over the bark.
+
+\begin{table}[htbp]
+\centering
+\caption{Daily dose of crude ethanolic extract required for free plasma
+concentration to reach EC$_{50}$ at peak. Median and 10--90\% interval over
+the Monte Carlo. The screen cannot place a lead on the potency axis.}
+\label{tab:kitchendose}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+Assumed EC$_{50}$ & Resin, g/day & (10--90\%) & Bark equivalent & P(dose $\le$ 20~g/day) \\
+\midrule
+10~nM & \textbf{16.5} & 3.9--70 & 130~g & 57\% \\
+30~nM & 49 & 12--211 & 389~g & 21\% \\
+100~nM & 165 & 39--704 & 1.3~kg & 3\% \\
+300~nM & 494 & 118--2112 & 3.9~kg & $<$1\% \\
+1~$\mu$M & 1645 & 393--7038 & 13~kg & $<$1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At an assumed 10~nM the daily dose is about 17~g of resin from roughly 130~g
+of root bark: a real quantity, large and unpleasant but not impossible. At
+30~nM it is 49~g/day and impractical; at 100~nM and beyond it is not a dose.
+The 10--90\% spread at 10~nM covers a factor of eighteen and is dominated by
+two terms --- bark content, whose standard deviation nearly equals its mean,
+and a plasma appearance fraction borrowed from a different molecule in a
+different matrix. The median bark equivalent of 130~g exceeds the 74~g above
+because that figure used the mean content while a lognormal of this spread has
+a median well below its mean: the typical bark is poorer than the average
+bark.
+
+The table is an honest propagation of the uncertainty that exists and is still
+the wrong kind of answer, because the dominant quantity is absent from it. Its
+value is a decision rule: if the purified compound is weaker than about 30~nM
+in a cAMP assay, no preparation of this plant reaches the receptor and the
+line of enquiry closes on one measurement. The rule is built on kuwanon~G,
+that being the compound with a measured content, but
+Section~\ref{sec:source} ranks mulberrofuran~G far above it, so the rule
+should be applied to mulberrofuran~G --- for which no measured content exists,
+making quantification in the bark at hand a prerequisite to any dose statement
+about it.
+
+\subsection{Two cautions}
+
+\org{Ephedra sinica}, the source of leads 4 and 5, contains ephedrine and
+pseudoephedrine, is regulated in many jurisdictions, has caused serious
+cardiovascular harm, and offers no dose control in a crude extract. Its
+mahuannin content is not a reason to prepare one.
+
+A crude resin is not a supplement. It is a mixture of unknown composition from
+a medicinal plant part rather than a food, prepared to test a hypothesis that
+currently rests on a docking score. The route that answers the question is
+purified material in a cAMP assay.
+
+\section{Execution record}
+\label{app:record}
+
+Site~B is complete: screen, calibration, natural-product filter,
+source-directed screen, counter-screen, two confirmation attempts, a
+state-preference stage, a two-structure ensemble, and a deglycosylated second
+library. Site~A1 is complete, calibration included. All box transfers use the
+receptor superposition of Section~\ref{sec:boxtransfer}.
+
+Execution was under a resource policy of one worker during weekday daytimes
+and two otherwise --- the daytime window 07:00--19:00 until 25 November and
+07:00--21:00 after it --- enforced continuously by a governor that suspends
+and resumes the second shard rather than altering worker counts at stage
+boundaries, shard assignments being fixed slices that would skip or repeat
+compounds if the count changed mid-stage. Stage counts: 375 dockings for state
+preference, 2{,}400 for the ensemble, 500 for the source-directed set, 1{,}199
+for the deglycosylated library. Measured rates and schedule actuals are in
+\texttt{notes/schedule.md}; the three corrected errors are in the Data, code
+and record section above.
 
 \begin{center}
 \small
@@ -2279,14 +1492,13 @@ Calibration & \texttt{scripts/05\_calibrate.py --target 6XOX --tag calib\_B} \\
 Screen & \texttt{scripts/04\_screen.py --target 6XOX --tag coconut\_B} \\
 Source set & \texttt{scripts/17\_build\_source\_set.py} \\
 Counter-screen & \texttt{scripts/06\_selectivity.py --from results/screen/coconut\_B} \\
+State preference & \texttt{scripts/07\_statepref.py}, \texttt{18\_statepref\_report.py} \\
+Ensemble & \texttt{scripts/08\_ensemble.py} \\
+Aglycone library & \texttt{scripts/19\_build\_aglycone\_set.py} \\
 Whole run & \texttt{scripts/run\_weekend.sh} \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-Design notes, with the interface areas, subsite decomposition and the full
-calibration tables: \texttt{notes/design.md}. Library provenance, licences and
-download URLs: \texttt{notes/libraries.md}.
 
 
 \begin{thebibliography}{99}
@@ -2344,7 +1556,8 @@ frozen 2026-04-13, CC~BY~4.0.
 \href{https://doi.org/10.5281/zenodo.19360665}{10.5281/zenodo.19360665}.
 
 \bibitem{chembl} ChEMBL, \url{https://www.ebi.ac.uk/chembl}. GLP-1R target
-\texttt{CHEMBL1784}, 113{,}886 activity records retrieved 2026-11-21.
+\texttt{CHEMBL1784}, 113{,}886 activity records retrieved 2026-11-21; qHTS
+assay \texttt{CHEMBL2114788}.
 
 \bibitem{smina} Koes DR, Baumgartner MP, Camacho CJ. Lessons learned in
 empirical scoring with smina from the CSAR 2011 benchmarking exercise.
@@ -2372,14 +1585,13 @@ protein atoms. \emph{J.\ Mol.\ Biol.} \textbf{79}, 351 (1973).
 medicinal parts of \emph{Morus alba} L.\ using HPLC-DAD with chemometric
 analysis. \emph{Molecules} \textbf{25}, 5592 (2020).
 \href{https://doi.org/10.3390/molecules25235592}{10.3390/molecules25235592}.
-Source of the kuwanon G figure, mean over 57 root bark samples.
+Source of the kuwanon G content, mean over 57 root bark samples.
 
-\bibitem{holt2002} Holt RR, Lazarus SA, Sullards MC, Zhu QY, Schramm DD,
-Hammerstone JF, Fraga CG, Schmitz HH, Keen CL. Procyanidin dimer B2
+\bibitem{holt2002} Holt RR, \emph{et al.} Procyanidin dimer B2
 [epicatechin-(4$\beta$-8)-epicatechin] in human plasma after the consumption of
 a flavanol-rich cocoa. \emph{Am.\ J.\ Clin.\ Nutr.} \textbf{76}, 798 (2002).
-\href{https://doi.org/10.1093/ajcn/76.4.798}{10.1093/ajcn/76.4.798}, PMID
-12324293. Source of the 0.046\% fractional plasma appearance.
+\href{https://doi.org/10.1093/ajcn/76.4.798}{10.1093/ajcn/76.4.798}. Source of
+the 0.046\% fractional plasma appearance.
 
 \bibitem{kuwanonReview} Therapeutic potential of kuwanon G: from bioactivities
 to network-level mechanisms. \emph{Molecules} \textbf{31}, 2292 (2026).
@@ -2403,9 +1615,9 @@ healthy participants. \emph{Diabetes Obes.\ Metab.} (2023).
 human $C_\mathrm{max}$ range.
 
 \bibitem{tcmdose} Dosage for Cortex Mori (Sang Bai Pi), 6--15~g/day as a
-decoction, taken from practitioner materia medica references rather than a
-pharmacopoeia monograph; the Chinese Pharmacopoeia figure was not confirmed.
-See also Hong Kong Chinese Materia Medica Standards, Cortex Mori, Vol.~3.
+decoction, from practitioner materia medica references rather than a
+pharmacopoeia monograph; see also Hong Kong Chinese Materia Medica Standards,
+Cortex Mori, Vol.~3.
 
 \bibitem{asai2011} Asai A, \emph{et al.} Effect of mulberry leaf extract with
 enriched 1-deoxynojirimycin content on postprandial glycemic control in
@@ -2423,8 +1635,8 @@ in humans (2025). PMID 40419090.
 
 \bibitem{parkkuwanon} Park KM, \emph{et al.} Kuwanon G: an antibacterial agent
 from the root bark of \emph{Morus alba} against oral pathogens.
-\emph{J.\ Ethnopharmacol.} (2003). Cited here for the methanol/ethyl acetate
-isolation route, not for the antibacterial result.
+\emph{J.\ Ethnopharmacol.} (2003). Cited for the methanol/ethyl acetate
+isolation route.
 
 \bibitem{uaedes2026} Ultrasound-assisted deep eutectic solvent extraction and
 macroporous resin enrichment of polyphenols from Cortex Mori: screening of
